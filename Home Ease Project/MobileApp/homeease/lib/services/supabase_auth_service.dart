@@ -150,6 +150,8 @@ class SupabaseAuthService {
               final hourlyRate = double.tryParse(rateRaw.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 500.0;
               final bioText = tradeData?['bio']?.toString() ?? bio ?? 'Professional service provider in Abbottabad';
               final locText = tradeData?['locality']?.toString() ?? locality ?? 'Mandian';
+              final cnicText = tradeData?['cnic']?.toString();
+              final cnicDocUrl = tradeData?['cnicDocUrl']?.toString() ?? tradeData?['cnicPath']?.toString();
 
               await sb.from('worker_profiles').upsert({
                 'id': generatedId,
@@ -160,6 +162,9 @@ class SupabaseAuthService {
                 'bio': bioText,
                 'rating': 5.0,
                 'verified': false,
+                'verification_status': 'PendingVerification',
+                if (cnicText != null && cnicText.isNotEmpty) 'cnic': cnicText,
+                if (cnicDocUrl != null && cnicDocUrl.isNotEmpty) 'cnic_doc_url': cnicDocUrl,
               });
             } catch (we) {
               debugPrint('Supabase worker_profiles population note: $we');

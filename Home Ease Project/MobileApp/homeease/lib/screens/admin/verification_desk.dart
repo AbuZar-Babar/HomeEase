@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../models/worker_profile.dart';
@@ -64,6 +66,11 @@ class _VerificationDeskState extends State<VerificationDesk> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (worker.cnicDocUrl != null &&
+                    worker.cnicDocUrl!.isNotEmpty) ...[
+                  _buildCnicImagePreview(worker.cnicDocUrl!),
+                  const SizedBox(height: 12),
+                ],
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
@@ -140,6 +147,36 @@ class _VerificationDeskState extends State<VerificationDesk> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildCnicImagePreview(String path) {
+    final isRemote =
+        path.startsWith('http://') || path.startsWith('https://');
+    final hasLocalFile =
+        !isRemote && !kIsWeb && File(path).existsSync();
+
+    if (!isRemote && !hasLocalFile) {
+      return const SizedBox.shrink();
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        height: 150,
+        width: double.infinity,
+        child: isRemote
+            ? Image.network(
+                path,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              )
+            : Image.file(
+                File(path),
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
+      ),
     );
   }
 

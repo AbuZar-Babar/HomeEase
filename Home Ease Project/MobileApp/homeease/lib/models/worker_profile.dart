@@ -37,6 +37,7 @@ class WorkerProfile {
   final double hourlyRate;
   final List<String> availabilitySlots;
   final String? cnic;
+  final String? cnicDocUrl;
 
   const WorkerProfile({
     this.id = '',
@@ -66,6 +67,7 @@ class WorkerProfile {
     this.hourlyRate = 0.0,
     this.availabilitySlots = const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
     this.cnic,
+    this.cnicDocUrl,
   });
 
   /// Formatted NADRA CNIC number adhering to Abbottabad standard format: 13101-XXXXXXX-X.
@@ -285,6 +287,7 @@ class WorkerProfile {
       hourlyRate: hourlyRate,
       availabilitySlots: availabilitySlots,
       cnic: map['cnic']?.toString() ?? profileMap?['cnic']?.toString(),
+      cnicDocUrl: map['cnic_doc_url']?.toString() ?? map['cnicDocUrl']?.toString(),
     );
   }
 
@@ -293,6 +296,7 @@ class WorkerProfile {
     return {
       'id': id,
       'cnic': formattedCnic,
+      if (cnicDocUrl != null) 'cnic_doc_url': cnicDocUrl,
       'skills': skillTags,
       'experience_years': experienceYears,
       'hourly_rate': hourlyRate > 0
@@ -349,6 +353,7 @@ class WorkerProfile {
     String? phone,
     double? hourlyRate,
     String? cnic,
+    String? cnicDocUrl,
   }) {
     return WorkerProfile(
       id: id ?? this.id,
@@ -378,6 +383,7 @@ class WorkerProfile {
       phone: phone ?? this.phone,
       hourlyRate: hourlyRate ?? this.hourlyRate,
       cnic: cnic ?? this.cnic,
+      cnicDocUrl: cnicDocUrl ?? this.cnicDocUrl,
     );
   }
 }

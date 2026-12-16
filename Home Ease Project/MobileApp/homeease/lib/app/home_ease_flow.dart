@@ -22,6 +22,7 @@ import '../screens/sign_up_screen.dart';
 import '../screens/splash_screen.dart';
 import '../screens/worker_availability_screen.dart';
 import '../screens/worker_dashboard_screen.dart';
+import '../screens/worker_verification_gate_screen.dart';
 import '../screens/worker_detail_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/worker_job_feed_screen.dart';
@@ -46,7 +47,8 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
   
   // Role & Session State
   String _currentUserRole = 'Household';
-  String _workerVerificationStatus = 'PendingVerification'; // 'PendingVerification', 'Verified', 'RejectedVerification'
+  String _workerVerificationStatus = 'PendingVerification'; // 'PendingVerification', 'Verified', 'Rejected', 'RejectedVerification'
+  String? _submittedWorkerCnic;
   String _selectedRoleForSignUp = 'Household';
   
   // Live Workers & Data State
@@ -94,6 +96,16 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
     }
     setState(() {
       _stage = stage;
+    });
+  }
+
+  Future<void> _syncWorkerVerificationStatus() async {
+    final workerId = SupabaseAuthService().currentUser?.id;
+    if (workerId == null || workerId.isEmpty) return;
+    final status = await WorkerRepository().fetchWorkerVerificationStatus(workerId);
+    if (!mounted) return;
+    setState(() {
+      _workerVerificationStatus = status;
     });
   }
 
@@ -353,6 +365,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
               setState(() {
                 _currentUserRole = 'Worker';
               });
+              _syncWorkerVerificationStatus();
               _goTo(AppStage.workerDashboard);
             } else {
               setState(() {
@@ -381,6 +394,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
             setState(() {
               _currentUserRole = 'Worker';
             });
+            _syncWorkerVerificationStatus();
             _loadLiveBookings();
             _goTo(AppStage.workerDashboard);
           },
@@ -433,6 +447,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
               } else {
                 setState(() {
                   _workerVerificationStatus = 'PendingVerification';
+                  _submittedWorkerCnic = data['cnic']?.toString();
                 });
                 _goTo(AppStage.workerDashboard);
               }
@@ -831,6 +846,27 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
         );
         
       case AppStage.workerDashboard:
+        if (_workerVerificationStatus != 'Verified') {
+          return WorkerVerificationGateScreen(
+            verificationStatus: _workerVerificationStatus,
+            workerName: SupabaseAuthService().currentUser?.fullName,
+            cnic: _submittedWorkerCnic,
+            onRefreshStatus: () async {
+              await _syncWorkerVerificationStatus();
+              await _loadLiveBookings();
+            },
+            onLogout: () async {
+              await SupabaseAuthService().signOut();
+              if (!mounted) return;
+              setState(() {
+                _currentUserRole = 'Household';
+                _workerVerificationStatus = 'PendingVerification';
+                _submittedWorkerCnic = null;
+              });
+              _goTo(AppStage.signIn, clearHistory: true);
+            },
+          );
+        }
         final currentWorkerId = SupabaseAuthService().currentUser?.id ?? '00000000-0000-0000-0000-000000000010';
         final workerBookings = _bookings.where((b) => IdMapping.matchesWorker(b.workerId, currentWorkerId)).toList();
         return WorkerDashboardScreen(
@@ -964,16 +1000,6 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
                 );
               }
             });
-            
-            // If it's a verification notification, let's trigger self-verification as user requested
-            if (notif.type == 'Verification' && _workerVerificationStatus == 'PendingVerification') {
-              setState(() {
-                _workerVerificationStatus = 'Verified';
-              });
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Self-verification: Profile verified by admin simulator.')),
-              );
-            }
           },
         );
 

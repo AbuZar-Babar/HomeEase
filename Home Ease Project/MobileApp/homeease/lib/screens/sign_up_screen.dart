@@ -1,7 +1,10 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../services/hardware_interoperability.dart';
 import '../theme/home_ease_theme.dart';
 import '../widgets/animated_scale_button.dart';
 
@@ -36,9 +39,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
   // Worker specific fields
   final TextEditingController _rateController = TextEditingController();
   final TextEditingController _experienceController = TextEditingController();
+  final TextEditingController _cnicController = TextEditingController();
   final TextEditingController _bioController = TextEditingController();
   String _selectedCategory = 'Cleaner';
   String? _cnicDocumentPath;
+  String? _cnicLocalPreviewPath;
+  bool _isUploadingCnic = false;
 
   final List<String> _serviceCategories = [
     'Cleaner',
@@ -65,15 +71,42 @@ class _SignUpScreenState extends State<SignUpScreen> {
     _passController.dispose();
     _rateController.dispose();
     _experienceController.dispose();
+    _cnicController.dispose();
     _bioController.dispose();
     super.dispose();
   }
 
-  void _attachCnicDocument() {
-    HapticFeedback.lightImpact();
+  String? _normalizeCnic(String raw) {
+    final digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.length != 13) return null;
+    return '${digits.substring(0, 5)}-${digits.substring(5, 12)}-${digits.substring(12)}';
+  }
+
+  Future<void> _pickCnicDocument(bool fromCamera) async {
+    HapticFeedback.selectionClick();
+    final localPath = fromCamera
+        ? await HardwareInteroperability.pickImageFromCamera()
+        : await HardwareInteroperability.pickImageFromGallery();
+
+    if (localPath == null || !mounted) return;
+
     setState(() {
-      _cnicDocumentPath = 'cnic_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      _cnicLocalPreviewPath = localPath;
+      _cnicDocumentPath = localPath;
+      _isUploadingCnic = true;
     });
+
+    final uploaded = await HardwareInteroperability.uploadPhotoToStorage(
+      filePath: localPath,
+      bucket: 'verification-docs',
+    );
+
+    if (!mounted) return;
+    setState(() {
+      _cnicDocumentPath = uploaded;
+      _isUploadingCnic = false;
+    });
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: const Row(
@@ -86,6 +119,64 @@ class _SignUpScreenState extends State<SignUpScreen> {
         backgroundColor: HomeEaseTheme.statusVerified,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+
+  void _attachCnicDocument() {
+    HapticFeedback.lightImpact();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: HomeEaseTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Upload NADRA CNIC Photo',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: HomeEaseTheme.brand,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Capture or choose a clear photo of your CNIC for admin verification.',
+                style: TextStyle(fontSize: 13, color: HomeEaseTheme.muted),
+              ),
+              const SizedBox(height: 16),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: HomeEaseTheme.primaryLight,
+                  child: Icon(Icons.camera_alt_rounded, color: HomeEaseTheme.brand),
+                ),
+                title: const Text('Take Photo (Camera)', style: TextStyle(fontWeight: FontWeight.w600)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pickCnicDocument(true);
+                },
+              ),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: HomeEaseTheme.primaryLight,
+                  child: Icon(Icons.photo_library_rounded, color: HomeEaseTheme.brand),
+                ),
+                title: const Text('Choose from Gallery', style: TextStyle(fontWeight: FontWeight.w600)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pickCnicDocument(false);
+                },
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -136,8 +227,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
 
     if (isWorker) {
+      final normalizedCnic = _normalizeCnic(_cnicController.text.trim());
       if (_rateController.text.trim().isEmpty ||
           _experienceController.text.trim().isEmpty ||
+          normalizedCnic == null ||
           _cnicDocumentPath == null) {
         HapticFeedback.heavyImpact();
         ScaffoldMessenger.of(context).showSnackBar(
@@ -146,7 +239,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
               children: [
                 Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
                 SizedBox(width: 10),
-                Expanded(child: Text('Please enter expected rate, experience, and upload CNIC.')),
+                Expanded(
+                  child: Text(
+                    'Please enter rate, experience, valid 13-digit CNIC, and upload CNIC photo.',
+                  ),
+                ),
               ],
             ),
             backgroundColor: HomeEaseTheme.statusConflict,
@@ -172,10 +269,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
       data['category'] = _selectedCategory;
       data['rate'] = _rateController.text.trim();
       data['experience'] = _experienceController.text.trim();
+      data['cnic'] = _normalizeCnic(_cnicController.text.trim());
       data['bio'] = _bioController.text.trim().isNotEmpty
           ? _bioController.text.trim()
           : 'Dedicated service professional';
       data['cnicPath'] = _cnicDocumentPath;
+      data['cnicDocUrl'] = _cnicDocumentPath;
     }
 
     widget.onCreateAccount(_selectedRole, data);
@@ -667,6 +766,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
         const SizedBox(height: 14),
 
+        const SizedBox(height: 14),
+
+        // NADRA CNIC Number
+        _buildTextField(
+          controller: _cnicController,
+          label: 'NADRA CNIC Number',
+          hint: 'e.g. 13101-1234567-1',
+          icon: Icons.badge_outlined,
+          keyboardType: TextInputType.number,
+          action: TextInputAction.next,
+        ),
+
+        const SizedBox(height: 14),
+
         // Bio
         _buildTextField(
           controller: _bioController,
@@ -712,14 +825,33 @@ class _SignUpScreenState extends State<SignUpScreen> {
             child: _cnicDocumentPath != null
                 ? Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: HomeEaseTheme.statusVerified.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
+                      if (_cnicLocalPreviewPath != null &&
+                          !kIsWeb &&
+                          File(_cnicLocalPreviewPath!).existsSync())
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.file(
+                            File(_cnicLocalPreviewPath!),
+                            width: 48,
+                            height: 48,
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      else
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: HomeEaseTheme.statusVerified.withValues(alpha: 0.15),
+                            shape: BoxShape.circle,
+                          ),
+                          child: _isUploadingCnic
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Icon(Icons.check_circle_rounded, color: HomeEaseTheme.statusVerified, size: 22),
                         ),
-                        child: const Icon(Icons.check_circle_rounded, color: HomeEaseTheme.statusVerified, size: 22),
-                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -745,7 +877,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       IconButton(
                         icon: const Icon(Icons.close_rounded, size: 20, color: HomeEaseTheme.muted),
                         onPressed: () {
-                          setState(() => _cnicDocumentPath = null);
+                          setState(() {
+                            _cnicDocumentPath = null;
+                            _cnicLocalPreviewPath = null;
+                          });
                         },
                       ),
                     ],

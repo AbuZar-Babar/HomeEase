@@ -419,6 +419,40 @@ class WorkerRepository {
     return List.unmodifiable(sourceList);
   }
 
+  /// Fetches the live verification status ('Verified', 'PendingVerification', 'Rejected')
+  /// for a worker from Supabase `worker_profiles`, falling back to local cache.
+  Future<String> fetchWorkerVerificationStatus(String workerId) async {
+    final targetUuid = IdMapping.toWorkerUuid(workerId);
+    final sb = client;
+
+    if (sb != null && IdMapping.isUuid(targetUuid)) {
+      try {
+        final response = await sb
+            .from('worker_profiles')
+            .select('verified, verification_status')
+            .eq('id', targetUuid)
+            .maybeSingle();
+
+        if (response != null) {
+          final rawStatus = response['verification_status']?.toString();
+          final isVerified = response['verified'] == true;
+          if (rawStatus != null && rawStatus.isNotEmpty) {
+            return rawStatus;
+          }
+          return isVerified ? 'Verified' : 'PendingVerification';
+        }
+      } catch (e) {
+        debugPrint('WorkerRepository.fetchWorkerVerificationStatus error: $e');
+      }
+    }
+
+    final idx = _fallbackWorkers.indexWhere((w) => IdMapping.matchesWorker(w.id, workerId));
+    if (idx != -1) {
+      return _fallbackWorkers[idx].verificationStatus;
+    }
+    return 'PendingVerification';
+  }
+
   /// Updates a worker's verification status ('Verified', 'Rejected', 'PendingVerification').
   Future<WorkerProfile?> updateWorkerVerificationStatus({
     required String workerId,
