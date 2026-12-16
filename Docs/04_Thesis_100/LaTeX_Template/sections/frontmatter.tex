@@ -1,0 +1,102 @@
+%% =====================================================================
+%%  FRONT MATTER -- title pages, declaration, approval, executive summary,
+%%  abstract, acknowledgement, abbreviations, table of contents and lists.
+%% =====================================================================
+\maketitle
+\frontmatter
+
+%% ---------------- Declaration ----------------
+\frontpage{Declaration}
+
+We hereby declare that this software, neither whole nor as a part has been
+copied out from any source. It is further declared that we have developed this
+software and accompanied report entirely on the basis of our personal efforts.
+If any part of this project is proved to be copied out from any source or found
+to be reproduction of some other, we will stand by the consequences. No portion
+of the work presented has been submitted of any application for any other
+degree or qualification of this or any other university or institute of
+learning.
+
+\vspace{1cm}
+\studentsignatures
+
+%% ---------------- Certificate of Approval ----------------
+\frontpage{Certificate of Approval}
+
+It is to certify that the final year project of \thedegreeshort{}
+``\theprojecttitle'' was developed by \studentnames{} under the supervision of
+``\MakeUppercase{\thesupervisor}''%
+\ifdefempty{\thecosupervisor}{}{ and co-supervisor ``\MakeUppercase{\thecosupervisor}''}
+and that in their opinion; it is fully adequate, in scope and quality for the
+degree of \thedegree.
+
+\vspace{2cm}
+\begin{center}
+\rule{6cm}{0.4pt}\\ \textbf{Supervisor}\\[2.2cm]
+\rule{6cm}{0.4pt}\\ \textbf{External Examiner}\\[2.2cm]
+\rule{6cm}{0.4pt}\\ \textbf{Head of Department}\\ \textbf{(Department of Computer Science)}
+\end{center}
+
+%% ---------------- Executive Summary ----------------
+\frontpage{Executive Summary}
+
+\begin{guide}
+Write the executive summary in one page or less, in proper paragraphs (no bullets):
+problem, shortcomings of existing systems, proposed solution, modules/technologies, and outcomes.
+\end{guide}
+
+Write the executive summary of HomeEase here.
+
+%% ---------------- Abstract ----------------
+\frontpage{Abstract}
+
+\begin{guide}
+Write the abstract as \textbf{one paragraph} of about 10 sentences (Rationale, Existing system, Targeted challenges, Gap, Objectives, Significance).
+\end{guide}
+
+Write the abstract of HomeEase here.
+
+%% ---------------- Acknowledgement ----------------
+\frontpage{Acknowledgement}
+
+All praise is to Almighty Allah who bestowed upon us a minute portion of His
+boundless knowledge by virtue of which we were able to accomplish this
+challenging task.
+
+We are greatly indebted to our project supervisor ``\thesupervisor''%
+\ifdefempty{\thecosupervisor}{}{ and our co-supervisor ``\thecosupervisor''}.
+Without their personal supervision, advice and valuable guidance, completion of
+this project would have been doubtful. We are deeply indebted to them for their
+encouragement and continual help during this work.
+
+We are also thankful to our parents and family who have been a constant source
+of encouragement for us and brought us the values of honesty and hard work.
+
+\vspace{1cm}
+\studentsignatures
+
+%% ---------------- Abbreviations ----------------
+\frontpage{Abbreviations}
+
+\begin{center}
+\begin{tabular}{|p{3cm}|p{10cm}|}
+\hline
+\textbf{API}   & Application Programming Interface \\ \hline
+\textbf{FR}    & Functional Requirement \\ \hline
+\textbf{FYP}   & Final Year Project \\ \hline
+\textbf{NFR}   & Non-Functional Requirement \\ \hline
+\textbf{RLS}   & Row-Level Security \\ \hline
+\textbf{SDD}   & Software Design Description \\ \hline
+\textbf{SRS}   & Software Requirements Specification \\ \hline
+\textbf{UI/UX} & User Interface / User Experience \\ \hline
+\textbf{UML}   & Unified Modeling Language \\ \hline
+\end{tabular}
+\end{center}
+
+%% ---------------- Table of contents and lists (automatic) ----------------
+\clearpage
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables

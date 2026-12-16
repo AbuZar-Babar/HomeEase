@@ -38,3 +38,14 @@ coverage/
 .vite/
 .cache/
 .gmp_cache/
+
+# AI agent workspaces, Flutter/Dart caches & LaTeX build outputs
+.agents/
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+.oleafly/build/
+*.backup
+*.bkp
+.*.bkp
