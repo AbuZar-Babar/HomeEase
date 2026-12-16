@@ -7,6 +7,7 @@ import '../services/booking_repository.dart';
 import '../services/dispute_repository.dart';
 import '../services/localization_service.dart';
 import '../services/notification_service.dart';
+import '../services/supabase_auth_service.dart';
 import '../services/worker_repository.dart';
 import '../theme/home_ease_theme.dart';
 import 'admin/analytics_desk.dart';
@@ -172,7 +173,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         disputeId: dispute.id,
         resolutionStatus: resolutionStatus,
         resolutionNotes: notes,
-        adminId: 'admin_1',
+        adminId: SupabaseAuthService().currentUser?.id ?? 'admin_1',
       );
 
       await BookingRepository().updateBookingDisputeResolution(

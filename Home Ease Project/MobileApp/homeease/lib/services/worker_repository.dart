@@ -432,11 +432,31 @@ class WorkerRepository {
 
     if (sb != null && IdMapping.isUuid(targetUuid)) {
       try {
-        await sb.from('worker_profiles').update({
-          'verified': isVerified,
-          'verification_status': effectiveStatus,
-          'updated_at': DateTime.now().toIso8601String(),
-        }).eq('id', targetUuid);
+        final response = await sb
+            .from('worker_profiles')
+            .update({
+              'verified': isVerified,
+              'verification_status': effectiveStatus,
+              'updated_at': DateTime.now().toIso8601String(),
+            })
+            .eq('id', targetUuid)
+            .select('*, profiles(id, full_name, email, phone, avatar_url, role)')
+            .maybeSingle();
+
+        if (response != null) {
+          final updated = WorkerProfile.fromMap(response);
+          final idx = _fallbackWorkers.indexWhere(
+            (w) =>
+                IdMapping.matchesWorker(w.id, workerId) ||
+                IdMapping.matchesWorker(w.id, updated.id),
+          );
+          if (idx != -1) {
+            _fallbackWorkers[idx] = updated;
+          } else {
+            _fallbackWorkers.insert(0, updated);
+          }
+          return updated;
+        }
       } catch (e) {
         debugPrint('WorkerRepository.updateWorkerVerificationStatus error: $e');
       }

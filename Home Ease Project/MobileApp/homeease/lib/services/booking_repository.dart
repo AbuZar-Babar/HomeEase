@@ -530,32 +530,38 @@ class BookingRepository {
     String paymentStatus = 'confirmed',
   }) async {
     final targetUuid = IdMapping.toBookingUuid(bookingId);
+    final trimmedTxId = txId.trim();
     final sb = client;
 
     if (sb != null && isUuid(targetUuid)) {
       try {
+        final updateMap = <String, dynamic>{
+          'status': 'completed',
+          'payment_status': paymentStatus,
+          'payment_method': paymentMethod.toLowerCase(),
+          if (trimmedTxId.isNotEmpty) 'transaction_id': trimmedTxId,
+        };
+
         final response = await sb
             .from('bookings')
-            .update({
-              'status': 'completed',
-              'payment_status': paymentStatus,
-              'payment_method': paymentMethod.toLowerCase(),
-            })
+            .update(updateMap)
             .eq('id', targetUuid)
             .select('*')
-            .single();
+            .maybeSingle();
 
-        final updated = Booking.fromMap(response);
+        if (response != null) {
+          final updated = Booking.fromMap(response);
 
-        // Sync fallback cache
-        final idx = _fallbackBookings.indexWhere((b) => IdMapping.matchesBooking(b.id, bookingId));
-        if (idx != -1) {
-          _fallbackBookings[idx] = updated;
-        } else {
-          _fallbackBookings.insert(0, updated);
+          // Sync fallback cache
+          final idx = _fallbackBookings.indexWhere((b) => IdMapping.matchesBooking(b.id, bookingId));
+          if (idx != -1) {
+            _fallbackBookings[idx] = updated;
+          } else {
+            _fallbackBookings.insert(0, updated);
+          }
+
+          return updated;
         }
-
-        return updated;
       } catch (e) {
         debugPrint('BookingRepository.completeBookingPayment error: $e');
       }
@@ -564,10 +570,12 @@ class BookingRepository {
     // Local fallback update
     final idx = _fallbackBookings.indexWhere((b) => IdMapping.matchesBooking(b.id, bookingId));
     if (idx != -1) {
-      final updated = _fallbackBookings[idx].copyWith(
+      final existing = _fallbackBookings[idx];
+      final updated = existing.copyWith(
         status: 'Completed',
         paymentStatus: paymentStatus,
         paymentMethod: paymentMethod.toLowerCase(),
+        transactionId: trimmedTxId.isNotEmpty ? trimmedTxId : existing.transactionId,
       );
       _fallbackBookings[idx] = updated;
       return updated;
@@ -588,6 +596,7 @@ class BookingRepository {
       status: 'Completed',
       paymentMethod: paymentMethod.toLowerCase(),
       paymentStatus: paymentStatus,
+      transactionId: trimmedTxId.isNotEmpty ? trimmedTxId : null,
       createdAt: DateTime.now(),
     );
     _fallbackBookings.insert(0, fallbackUpdated);
@@ -604,6 +613,8 @@ class BookingRepository {
     String? transactionId,
   }) async {
     final targetUuid = IdMapping.toBookingUuid(bookingId);
+    final trimmedTxId = transactionId?.trim();
+    final trimmedReceipt = receiptPath?.trim();
     final sb = client;
 
     if (sb != null && isUuid(targetUuid)) {
@@ -612,11 +623,11 @@ class BookingRepository {
           'payment_status': 'payment_sent',
           'payment_method': paymentMethod.toLowerCase(),
         };
-        if (receiptPath != null && receiptPath.isNotEmpty) {
-          updateMap['receipt_url'] = receiptPath;
+        if (trimmedReceipt != null && trimmedReceipt.isNotEmpty) {
+          updateMap['receipt_url'] = trimmedReceipt;
         }
-        if (transactionId != null && transactionId.isNotEmpty) {
-          updateMap['transaction_id'] = transactionId;
+        if (trimmedTxId != null && trimmedTxId.isNotEmpty) {
+          updateMap['transaction_id'] = trimmedTxId;
         }
 
         final response = await sb
@@ -624,18 +635,20 @@ class BookingRepository {
             .update(updateMap)
             .eq('id', targetUuid)
             .select('*')
-            .single();
+            .maybeSingle();
 
-        final updated = Booking.fromMap(response);
+        if (response != null) {
+          final updated = Booking.fromMap(response);
 
-        final idx = _fallbackBookings.indexWhere((b) => IdMapping.matchesBooking(b.id, bookingId));
-        if (idx != -1) {
-          _fallbackBookings[idx] = updated;
-        } else {
-          _fallbackBookings.insert(0, updated);
+          final idx = _fallbackBookings.indexWhere((b) => IdMapping.matchesBooking(b.id, bookingId));
+          if (idx != -1) {
+            _fallbackBookings[idx] = updated;
+          } else {
+            _fallbackBookings.insert(0, updated);
+          }
+
+          return updated;
         }
-
-        return updated;
       } catch (e) {
         debugPrint('BookingRepository.markPaymentSent error: $e. Falling back to local cache.');
       }
@@ -647,8 +660,12 @@ class BookingRepository {
       final updated = existing.copyWith(
         paymentStatus: 'payment_sent',
         paymentMethod: paymentMethod.toLowerCase(),
-        receiptUrl: receiptPath ?? existing.receiptUrl,
-        transactionId: transactionId ?? existing.transactionId,
+        receiptUrl: (trimmedReceipt != null && trimmedReceipt.isNotEmpty)
+            ? trimmedReceipt
+            : existing.receiptUrl,
+        transactionId: (trimmedTxId != null && trimmedTxId.isNotEmpty)
+            ? trimmedTxId
+            : existing.transactionId,
       );
       _fallbackBookings[idx] = updated;
       return updated;
@@ -663,14 +680,14 @@ class BookingRepository {
       startTime: const TimeOfDay(hour: 9, minute: 0),
       endTime: const TimeOfDay(hour: 11, minute: 0),
       address: 'Abbottabad',
-      notes: transactionId != null ? 'TxID: $transactionId' : '',
+      notes: (trimmedTxId != null && trimmedTxId.isNotEmpty) ? 'TxID: $trimmedTxId' : '',
       agreedAmount: 2000.0,
       status: 'Accepted',
       paymentMethod: paymentMethod.toLowerCase(),
       paymentStatus: 'payment_sent',
       createdAt: DateTime.now(),
-      receiptUrl: receiptPath,
-      transactionId: transactionId,
+      receiptUrl: (trimmedReceipt != null && trimmedReceipt.isNotEmpty) ? trimmedReceipt : null,
+      transactionId: (trimmedTxId != null && trimmedTxId.isNotEmpty) ? trimmedTxId : null,
     );
     _fallbackBookings.insert(0, fallbackUpdated);
     return fallbackUpdated;
@@ -683,10 +700,13 @@ class BookingRepository {
     String? txId,
     String? paymentMethod,
   }) async {
+    final effectiveTxId = (txId != null && txId.trim().isNotEmpty)
+        ? txId.trim()
+        : 'P2P-${DateTime.now().millisecondsSinceEpoch}';
     return completeBookingPayment(
       bookingId: bookingId,
       paymentMethod: paymentMethod ?? 'p2p_transfer',
-      txId: txId ?? 'P2P-${DateTime.now().millisecondsSinceEpoch}',
+      txId: effectiveTxId,
       paymentStatus: 'confirmed',
     );
   }

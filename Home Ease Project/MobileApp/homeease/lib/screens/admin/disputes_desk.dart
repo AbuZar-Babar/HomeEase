@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/worker_profile.dart';
@@ -28,7 +31,69 @@ class _DisputesDeskState extends State<DisputesDesk> {
   int get _activeDisputesCount =>
       widget.disputes.where((d) => d.status.toLowerCase() == 'open').length;
 
+  Widget _buildEvidencePlaceholder(String displayLabel) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.receipt_long_rounded,
+                size: 44, color: HomeEaseTheme.brand),
+            const SizedBox(height: 8),
+            Text(
+              displayLabel,
+              style:
+                  const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Photographic verification proof attached by complainant',
+              style: TextStyle(fontSize: 11, color: HomeEaseTheme.muted),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEvidenceContent(String? rawPath) {
+    final path = (rawPath ?? '').trim();
+    final displayLabel = path.isNotEmpty ? path : 'evidence_attachment.jpg';
+
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      return Image.network(
+        path,
+        width: 320,
+        height: 160,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _buildEvidencePlaceholder(displayLabel),
+      );
+    }
+
+    if (!kIsWeb && path.isNotEmpty && File(path).existsSync()) {
+      return Image.file(
+        File(path),
+        width: 320,
+        height: 160,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _buildEvidencePlaceholder(displayLabel),
+      );
+    }
+
+    return _buildEvidencePlaceholder(displayLabel);
+  }
+
   void _showEvidenceDialog(BuildContext context, Dispute dispute) {
+    final shortId =
+        dispute.id.length > 8 ? dispute.id.substring(0, 8) : dispute.id;
     showDialog(
       context: context,
       builder: (ctx) {
@@ -46,8 +111,8 @@ class _DisputesDeskState extends State<DisputesDesk> {
                 Expanded(
                   child: Text(
                     LocalizationService.isUrdu
-                        ? 'ثبوت کی تصویر — شکایت #${dispute.id.substring(0, 8)}'
-                        : 'Evidence Attachment — Dispute #${dispute.id.substring(0, 8)}',
+                        ? 'ثبوت کی تصویر — شکایت #$shortId'
+                        : 'Evidence Attachment — Dispute #$shortId',
                     style: const TextStyle(
                         fontSize: 15, fontWeight: FontWeight.w700),
                   ),
@@ -60,34 +125,16 @@ class _DisputesDeskState extends State<DisputesDesk> {
               children: [
                 Container(
                   height: 160,
-                  width: double.infinity,
+                  width: 320,
                   decoration: BoxDecoration(
                     color: HomeEaseTheme.outline.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                         color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
                   ),
-                  child: Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.receipt_long_rounded,
-                            size: 48, color: HomeEaseTheme.brand),
-                        const SizedBox(height: 8),
-                        Text(
-                          dispute.evidencePath ?? 'evidence_attachment.jpg',
-                          style: const TextStyle(
-                              fontSize: 12.5, fontWeight: FontWeight.w600),
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Photographic verification proof attached by complainant',
-                          style: TextStyle(
-                              fontSize: 11, color: HomeEaseTheme.muted),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(13),
+                    child: _buildEvidenceContent(dispute.evidencePath),
                   ),
                 ),
                 const SizedBox(height: 12),

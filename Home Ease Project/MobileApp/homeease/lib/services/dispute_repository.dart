@@ -185,23 +185,25 @@ class DisputeRepository {
     String? adminId,
   }) async {
     final effectiveResolution = resolutionStatus ?? resolution ?? 'resolved';
+    final trimmedAdminId = adminId?.trim();
     final now = DateTime.now();
     final sb = client;
     final targetUuid = IdMapping.toBookingUuid(disputeId);
 
     if (sb != null) {
       try {
-        final updateMap = {
+        final updateMap = <String, dynamic>{
           'status': effectiveResolution,
           if (resolutionNotes != null) 'resolution_notes': resolutionNotes,
-          if (adminId != null) 'admin_id': adminId,
+          if (trimmedAdminId != null && trimmedAdminId.isNotEmpty)
+            'admin_id': trimmedAdminId,
           'resolved_at': now.toIso8601String(),
           'updated_at': now.toIso8601String(),
         };
-        final res = await sb
-            .from('disputes')
-            .update(updateMap)
-            .or('id.eq.$targetUuid,id.eq.$disputeId')
+        final query = sb.from('disputes').update(updateMap);
+        final res = await (targetUuid != disputeId
+                ? query.or('id.eq.$targetUuid,id.eq.$disputeId')
+                : query.eq('id', targetUuid))
             .select()
             .maybeSingle();
         if (res != null) {
@@ -238,7 +240,9 @@ class DisputeRepository {
       final updated = _fallbackDisputes[idx].copyWith(
         status: effectiveResolution,
         resolutionNotes: resolutionNotes,
-        adminId: adminId ?? 'admin_1',
+        adminId: (trimmedAdminId != null && trimmedAdminId.isNotEmpty)
+            ? trimmedAdminId
+            : 'admin_1',
         resolvedAt: now,
         updatedAt: now,
       );
@@ -264,7 +268,9 @@ class DisputeRepository {
       description: 'Adjudicated dispute',
       status: effectiveResolution,
       resolutionNotes: resolutionNotes,
-      adminId: adminId ?? 'admin_1',
+      adminId: (trimmedAdminId != null && trimmedAdminId.isNotEmpty)
+          ? trimmedAdminId
+          : 'admin_1',
       createdAt: now.subtract(const Duration(days: 1)),
       resolvedAt: now,
       updatedAt: now,
