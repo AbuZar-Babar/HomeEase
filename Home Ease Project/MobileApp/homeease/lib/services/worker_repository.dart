@@ -489,13 +489,15 @@ class WorkerRepository {
     return getWorkerById(workerId);
   }
 
-  /// Updates worker details (location, coordinates, rate, bio, skills, payout account) in Supabase.
+  /// Updates worker details (location, coordinates, rate, experience, availability, bio, skills, payout account) in Supabase.
   Future<WorkerProfile?> updateWorkerProfileDetails({
     required String workerId,
     String? locality,
     double? latitude,
     double? longitude,
     double? hourlyRate,
+    int? experienceYears,
+    Map<String, dynamic>? availability,
     String? bio,
     List<String>? skills,
     String? payoutProvider,
@@ -509,6 +511,8 @@ class WorkerRepository {
       if (latitude != null) 'latitude': latitude,
       if (longitude != null) 'longitude': longitude,
       if (hourlyRate != null) 'hourly_rate': hourlyRate,
+      if (experienceYears != null) 'experience_years': experienceYears,
+      if (availability != null) 'availability': availability,
       if (bio != null) 'bio': bio,
       if (skills != null && skills.isNotEmpty) 'skills': skills,
       if (payoutProvider != null) 'payout_provider': payoutProvider,

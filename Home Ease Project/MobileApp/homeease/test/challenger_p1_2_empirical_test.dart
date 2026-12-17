@@ -462,11 +462,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Verify layout overflow is caught
+      // Verify layout no longer overflows on constrained mobile viewport
       final dynamic error = tester.takeException();
-      expect(error, isNotNull,
-          reason: 'RenderFlex overflow should be reproduced on line 370 for SampleData.workers.first');
-      expect(error.toString(), contains('RenderFlex overflowed by 7.9 pixels on the right'));
+      expect(error, isNull,
+          reason: 'WorkerDetailScreen should not overflow on constrained mobile viewports');
     });
 
     testWidgets('Urdu RTL layout renders Directionality.rtl and avoids RenderFlex overflow', (tester) async {

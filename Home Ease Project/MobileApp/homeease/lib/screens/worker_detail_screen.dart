@@ -385,24 +385,29 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                 ),
                 const Divider(height: 28, color: HomeEaseTheme.outline),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _StatBadge(
-                      label: isUrdu ? 'تجربہ' : 'Experience',
-                      value: worker.experience,
-                      icon: Icons.work_history_rounded,
+                    Expanded(
+                      child: _StatBadge(
+                        label: isUrdu ? 'تجربہ' : 'Experience',
+                        value: worker.experience,
+                        icon: Icons.work_history_rounded,
+                      ),
                     ),
                     Container(height: 36, width: 1, color: HomeEaseTheme.outline),
-                    _StatBadge(
-                      label: isUrdu ? 'معاوضہ' : 'Hourly Rate',
-                      value: worker.rate,
-                      icon: Icons.payments_outlined,
+                    Expanded(
+                      child: _StatBadge(
+                        label: isUrdu ? 'معاوضہ' : 'Hourly Rate',
+                        value: worker.rate,
+                        icon: Icons.payments_outlined,
+                      ),
                     ),
                     Container(height: 36, width: 1, color: HomeEaseTheme.outline),
-                    _StatBadge(
-                      label: isUrdu ? 'دستیابی' : 'Status',
-                      value: worker.availability,
-                      icon: Icons.event_available_rounded,
+                    Expanded(
+                      child: _StatBadge(
+                        label: isUrdu ? 'دستیابی' : 'Availability',
+                        value: worker.availability,
+                        icon: Icons.event_available_rounded,
+                      ),
                     ),
                   ],
                 ),
@@ -529,13 +534,13 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
 
           const SizedBox(height: 16),
 
-          // 4. Transparent Rates Breakdown Card
+          // 4. Transparent Rates Breakdown & Availability Card
           HomeEaseCard(
             color: HomeEaseTheme.white,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SectionLabel('Pricing Structure'),
+                const SectionLabel('Pricing & Availability'),
                 const SizedBox(height: 10),
                 _PricingRow(label: 'Standard Hourly Rate', price: worker.rateStr),
                 _PricingRow(
@@ -543,8 +548,47 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                   price: worker.hourlyRate > 0
                       ? 'PKR ${(worker.hourlyRate * 8).toInt()}'
                       : 'Quoted on booking',
-                  isLast: true,
                 ),
+                _PricingRow(
+                  label: 'Experience',
+                  price: worker.experience,
+                ),
+                _PricingRow(
+                  label: 'Current Status',
+                  price: worker.availabilityStatus,
+                  isLast: worker.availabilitySlots.isEmpty,
+                ),
+                if (worker.availabilitySlots.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: worker.availabilitySlots
+                        .map(
+                          (day) => Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: HomeEaseTheme.brand.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color:
+                                    HomeEaseTheme.brand.withValues(alpha: 0.25),
+                              ),
+                            ),
+                            child: Text(
+                              day,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: HomeEaseTheme.brand,
+                              ),
+                            ),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ],
               ],
             ),
           ),
@@ -775,6 +819,9 @@ class _StatBadge extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           value,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: 13,

@@ -559,6 +559,19 @@ class _VerificationDeskState extends State<VerificationDesk> {
                     ),
                   ],
                 ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.event_available_rounded,
+                        size: 16, color: HomeEaseTheme.brand),
+                    const SizedBox(width: 6),
+                    Text(
+                      worker.availability,
+                      style: const TextStyle(
+                          fontSize: 12.5, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),

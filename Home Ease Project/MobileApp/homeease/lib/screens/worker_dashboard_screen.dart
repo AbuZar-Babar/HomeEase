@@ -380,6 +380,22 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
     final rateCtrl = TextEditingController(
       text: worker.hourlyRate > 0 ? worker.hourlyRate.toStringAsFixed(0) : '',
     );
+    final expCtrl = TextEditingController(
+      text: worker.experienceYears > 0 ? '${worker.experienceYears}' : '',
+    );
+    const availabilityOptions = [
+      'Available today',
+      'Busy',
+      'Available weekends',
+      'On Leave',
+    ];
+    String availabilityStatus = availabilityOptions.contains(worker.availabilityStatus)
+        ? worker.availabilityStatus
+        : 'Available today';
+    const allWeekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final Set<String> selectedDays = worker.availabilitySlots.isNotEmpty
+        ? worker.availabilitySlots.toSet()
+        : {'Mon', 'Tue', 'Wed', 'Thu', 'Fri'};
     final bioCtrl = TextEditingController(text: worker.description);
     String payoutProvider =
         (worker.payoutProvider != null && worker.payoutProvider!.isNotEmpty)
@@ -500,13 +516,67 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                TextField(
-                  controller: rateCtrl,
-                  keyboardType: TextInputType.number,
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: rateCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Hourly Rate (PKR)',
+                          prefixIcon: Icon(Icons.payments_outlined),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: expCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Experience (Years)',
+                          prefixIcon: Icon(Icons.work_history_outlined),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  initialValue: availabilityStatus,
                   decoration: const InputDecoration(
-                    labelText: 'Hourly Rate (PKR)',
-                    prefixIcon: Icon(Icons.payments_outlined),
+                    labelText: 'Availability Status',
+                    prefixIcon: Icon(Icons.event_available_rounded),
                   ),
+                  items: availabilityOptions
+                      .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                      .toList(),
+                  onChanged: (val) {
+                    if (val != null) {
+                      setSheetState(() => availabilityStatus = val);
+                    }
+                  },
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: allWeekdays.map((day) {
+                    final active = selectedDays.contains(day);
+                    return FilterChip(
+                      label: Text(day, style: const TextStyle(fontSize: 12)),
+                      selected: active,
+                      onSelected: (val) {
+                        setSheetState(() {
+                          if (val) {
+                            selectedDays.add(day);
+                          } else if (selectedDays.length > 1) {
+                            selectedDays.remove(day);
+                          }
+                        });
+                      },
+                    );
+                  }).toList(),
                 ),
                 const SizedBox(height: 10),
                 TextField(
@@ -568,6 +638,14 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                 longitude: pickedLng,
                                 hourlyRate:
                                     double.tryParse(rateCtrl.text.trim()),
+                                experienceYears:
+                                    int.tryParse(expCtrl.text.trim()),
+                                availability: {
+                                  'status': availabilityStatus,
+                                  'slots': allWeekdays
+                                      .where((d) => selectedDays.contains(d))
+                                      .toList(),
+                                },
                                 bio: bioCtrl.text.trim(),
                                 payoutProvider: payoutProvider,
                                 payoutAccountTitle:
