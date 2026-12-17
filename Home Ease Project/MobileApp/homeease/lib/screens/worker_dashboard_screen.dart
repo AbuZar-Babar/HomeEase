@@ -391,6 +391,20 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
     final payoutNumberCtrl = TextEditingController(
       text: worker.payoutAccountNumber ?? worker.phone ?? '',
     );
+    const categories = [
+      'Cleaner',
+      'Cook',
+      'Nanny',
+      'Caregiver',
+      'Maid',
+      'Electrician',
+      'Plumber',
+      'Painter',
+      'Carpenter',
+    ];
+    String selectedCategory = categories.contains(worker.role)
+        ? worker.role
+        : 'Cleaner';
     double pickedLat = worker.latitude;
     double pickedLng = worker.longitude;
     bool saving = false;
@@ -416,7 +430,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Edit Service Location & Payout',
+                  'Edit Trade, Location & Payout',
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
@@ -424,6 +438,20 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: selectedCategory,
+                  decoration: const InputDecoration(
+                    labelText: 'Primary Trade / Category',
+                    prefixIcon: Icon(Icons.handyman_outlined),
+                  ),
+                  items: categories
+                      .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                      .toList(),
+                  onChanged: (val) {
+                    if (val != null) setSheetState(() => selectedCategory = val);
+                  },
+                ),
+                const SizedBox(height: 10),
                 TextField(
                   controller: locationCtrl,
                   decoration: const InputDecoration(
@@ -532,6 +560,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                               await WorkerRepository()
                                   .updateWorkerProfileDetails(
                                 workerId: worker.id,
+                                skills: [selectedCategory],
                                 locality: locationCtrl.text.trim().isNotEmpty
                                     ? locationCtrl.text.trim()
                                     : null,

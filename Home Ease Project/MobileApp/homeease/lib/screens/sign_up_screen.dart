@@ -442,6 +442,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
     if (isWorker) {
       data['category'] = _selectedCategory;
+      data['skills'] = [_selectedCategory];
       data['rate'] = _rateController.text.trim();
       data['experience'] = _experienceController.text.trim();
       data['cnic'] = _normalizeCnic(_cnicController.text.trim());
