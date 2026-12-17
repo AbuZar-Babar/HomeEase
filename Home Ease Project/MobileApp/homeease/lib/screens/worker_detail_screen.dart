@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../models/worker_profile.dart';
 import '../services/hardware_interoperability.dart';
 import '../services/localization_service.dart';
+import '../services/worker_repository.dart';
 import '../theme/home_ease_theme.dart';
 import '../widgets/animated_scale_button.dart';
 import '../widgets/app_scaffold.dart';
@@ -29,6 +30,29 @@ class WorkerDetailScreen extends StatefulWidget {
 
 class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
   bool _isBookmarked = false;
+  List<Review> _liveReviews = [];
+  bool _isLoadingReviews = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadReviews();
+  }
+
+  Future<void> _loadReviews() async {
+    try {
+      final reviews =
+          await WorkerRepository().getReviewsForWorker(widget.worker.id);
+      if (mounted) {
+        setState(() {
+          _liveReviews = reviews;
+          _isLoadingReviews = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _isLoadingReviews = false);
+    }
+  }
 
   void _toggleBookmark() {
     HapticFeedback.lightImpact();
@@ -100,11 +124,22 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                     child: const Icon(Icons.phone_rounded, color: HomeEaseTheme.brand),
                   ),
                   title: const Text('Direct Phone Call', style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text('${widget.worker.phone ?? '+92 312 9845120'} • Abbottabad Mobile Network'),
+                  subtitle: Text(
+                    (widget.worker.phone ?? '').trim().isNotEmpty
+                        ? widget.worker.phone!.trim()
+                        : 'Phone number not provided',
+                  ),
                   trailing: const Icon(Icons.arrow_forward_rounded, color: HomeEaseTheme.brand),
                   onTap: () {
                     Navigator.pop(ctx);
-                    HardwareInteroperability.dialPhone(widget.worker.phone ?? '+923129845120');
+                    final phone = (widget.worker.phone ?? '').trim();
+                    if (phone.isNotEmpty) {
+                      HardwareInteroperability.dialPhone(phone);
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Worker phone number not provided.')),
+                      );
+                    }
                   },
                 ),
                 const Divider(height: 16),
@@ -128,9 +163,9 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                       recipientName: widget.worker.name,
                       recipientRole: widget.worker.role,
                       serviceContext: widget.worker.role,
-                      onCallPressed: () {
-                        HardwareInteroperability.dialPhone(widget.worker.phone ?? '+923129845120');
-                      },
+                      onCallPressed: (widget.worker.phone ?? '').trim().isNotEmpty
+                          ? () => HardwareInteroperability.dialPhone(widget.worker.phone!.trim())
+                          : null,
                     );
                   },
                 ),
@@ -184,31 +219,6 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
     final isUrdu = LocalizationService.isUrdu;
     final worker = widget.worker;
 
-    // Derived mock reviews for authentic social proof
-    final mockReviews = [
-      {
-        'author': 'Dr. Tariq Mahmood',
-        'location': 'Jadoon Phase 2, Abbottabad',
-        'rating': 5,
-        'date': '2 days ago',
-        'comment': 'Extremely punctual, thorough cleaning and highly trustworthy. Handled our kitchen deep clean with great care.',
-      },
-      {
-        'author': 'Saima Noor',
-        'location': 'Mandian, Abbottabad',
-        'rating': 5,
-        'date': '1 week ago',
-        'comment': 'Very polite and skilled. Completed the entire laundry and ironing before scheduled time. Will hire again!',
-      },
-      {
-        'author': 'Major (R) Kamran',
-        'location': 'Supply Road, Abbottabad',
-        'rating': 4,
-        'date': '3 weeks ago',
-        'comment': 'Reliable service provider. Verified CNIC gave our family peace of mind. Transparent rate.',
-      },
-    ];
-
     return AppScaffold(
       title: isUrdu ? 'ورکر پروفائل' : 'Worker Profile',
       subtitle: isUrdu
@@ -247,23 +257,29 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                     Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        const WorkerAvatar(size: 76, circular: true),
-                        Positioned(
-                          bottom: -2,
-                          right: -2,
-                          child: Container(
-                            padding: const EdgeInsets.all(2),
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.verified_rounded,
-                              size: 20,
-                              color: HomeEaseTheme.statusVerified,
+                        WorkerAvatar(
+                          size: 76,
+                          circular: true,
+                          imageUrl: worker.avatarUrl,
+                          initials: worker.name.isNotEmpty ? worker.name[0] : 'W',
+                        ),
+                        if (worker.isVerified)
+                          Positioned(
+                            bottom: -2,
+                            right: -2,
+                            child: Container(
+                              padding: const EdgeInsets.all(2),
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.verified_rounded,
+                                size: 20,
+                                color: HomeEaseTheme.statusVerified,
+                              ),
                             ),
                           ),
-                        ),
                       ],
                     ),
                     const SizedBox(width: 16),
@@ -283,30 +299,31 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                                       ),
                                 ),
                               ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFE6FFFA),
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: const Color(0xFF99F6E4), width: 1),
-                                ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.verified_rounded, size: 12, color: HomeEaseTheme.brand),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      'VERIFIED',
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w800,
-                                        color: HomeEaseTheme.brand,
-                                        letterSpacing: 0.3,
+                              if (worker.isVerified)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFE6FFFA),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(color: const Color(0xFF99F6E4), width: 1),
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.verified_rounded, size: 12, color: HomeEaseTheme.brand),
+                                      SizedBox(width: 4),
+                                      Text(
+                                        'VERIFIED',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
+                                          color: HomeEaseTheme.brand,
+                                          letterSpacing: 0.3,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
                             ],
                           ),
                           const SizedBox(height: 5),
@@ -397,39 +414,57 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
 
           // 2. Trust & Verification Badge Bar
           HomeEaseCard(
-            color: HomeEaseTheme.brand.withValues(alpha: 0.05),
+            color: (worker.isVerified
+                    ? HomeEaseTheme.brand
+                    : HomeEaseTheme.statusPending)
+                .withValues(alpha: 0.06),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: HomeEaseTheme.brand.withValues(alpha: 0.12),
+                    color: (worker.isVerified
+                            ? HomeEaseTheme.brand
+                            : HomeEaseTheme.statusPending)
+                        .withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.shield_rounded, color: HomeEaseTheme.brand, size: 22),
+                  child: Icon(
+                    worker.isVerified ? Icons.shield_rounded : Icons.hourglass_top_rounded,
+                    color: worker.isVerified ? HomeEaseTheme.brand : HomeEaseTheme.statusPending,
+                    size: 22,
+                  ),
                 ),
                 const SizedBox(width: 14),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'NADRA CNIC & Police Verified',
+                        worker.isVerified
+                            ? 'Admin & NADRA CNIC Verified'
+                            : 'Verification ${worker.verificationStatus}',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: HomeEaseTheme.brand,
+                          color: worker.isVerified ? HomeEaseTheme.brand : HomeEaseTheme.statusPending,
                           fontSize: 13,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
-                        'Background check cleared for Abbottabad residential safety.',
-                        style: TextStyle(color: HomeEaseTheme.textSecondary, fontSize: 11),
+                        worker.isVerified
+                            ? 'CNIC (${worker.formattedCnic}) reviewed and approved by Admin.'
+                            : 'Identity credentials are currently under review.',
+                        style: const TextStyle(color: HomeEaseTheme.textSecondary, fontSize: 11),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.check_circle_rounded, color: HomeEaseTheme.statusVerified, size: 20),
+                Icon(
+                  worker.isVerified ? Icons.check_circle_rounded : Icons.info_outline_rounded,
+                  color: worker.isVerified ? HomeEaseTheme.statusVerified : HomeEaseTheme.statusPending,
+                  size: 20,
+                ),
               ],
             ),
           ),
@@ -502,9 +537,14 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
               children: [
                 const SectionLabel('Pricing Structure'),
                 const SizedBox(height: 10),
-                _PricingRow(label: 'Standard Hourly Rate', price: worker.rate),
-                _PricingRow(label: 'Full Day Service (8 Hours)', price: 'PKR 4,500 - 6,000'),
-                _PricingRow(label: 'Deep Clean / Urgent Task', price: 'Standard + PKR 300', isLast: true),
+                _PricingRow(label: 'Standard Hourly Rate', price: worker.rateStr),
+                _PricingRow(
+                  label: 'Full Day Estimate (8 Hours)',
+                  price: worker.hourlyRate > 0
+                      ? 'PKR ${(worker.hourlyRate * 8).toInt()}'
+                      : 'Quoted on booking',
+                  isLast: true,
+                ),
               ],
             ),
           ),
@@ -534,54 +574,79 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                ...mockReviews.asMap().entries.map((entry) {
-                  final idx = entry.key;
-                  final r = entry.value;
-                  final isLast = idx == mockReviews.length - 1;
-                  return Padding(
-                    padding: EdgeInsets.only(bottom: isLast ? 0 : 14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              r['author'] as String,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: HomeEaseTheme.textPrimary),
-                            ),
-                            Text(
-                              r['date'] as String,
-                              style: const TextStyle(fontSize: 11, color: HomeEaseTheme.textSecondary),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Row(
-                          children: [
-                            Text(
-                              r['location'] as String,
-                              style: const TextStyle(fontSize: 11, color: HomeEaseTheme.textSecondary),
-                            ),
-                            const Spacer(),
-                            Row(
-                              children: List.generate(
-                                r['rating'] as int,
-                                (_) => const Icon(Icons.star_rounded, size: 13, color: HomeEaseTheme.starRating),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          r['comment'] as String,
-                          style: const TextStyle(fontSize: 12, color: HomeEaseTheme.text, height: 1.4),
-                        ),
-                        if (!isLast) const Divider(height: 18, color: HomeEaseTheme.outline),
-                      ],
+                if (_isLoadingReviews)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      child: CircularProgressIndicator(strokeWidth: 2),
                     ),
-                  );
-                }),
+                  )
+                else if (_liveReviews.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: Text(
+                      'No verified client reviews yet for this worker.',
+                      style: TextStyle(fontSize: 12.5, color: HomeEaseTheme.muted),
+                    ),
+                  )
+                else
+                  ..._liveReviews.asMap().entries.map((entry) {
+                    final idx = entry.key;
+                    final r = entry.value;
+                    final isLast = idx == _liveReviews.length - 1;
+                    final dateStr =
+                        '${r.createdAt.day}/${r.createdAt.month}/${r.createdAt.year}';
+                    final clientShort = r.householdId.length > 6
+                        ? r.householdId.substring(0, 6)
+                        : r.householdId;
+                    return Padding(
+                      padding: EdgeInsets.only(bottom: isLast ? 0 : 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Verified Household ($clientShort)',
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                    color: HomeEaseTheme.textPrimary),
+                              ),
+                              Text(
+                                dateStr,
+                                style: const TextStyle(
+                                    fontSize: 11,
+                                    color: HomeEaseTheme.textSecondary),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            children: List.generate(
+                              r.rating.clamp(1, 5),
+                              (_) => const Icon(Icons.star_rounded,
+                                  size: 13, color: HomeEaseTheme.starRating),
+                            ),
+                          ),
+                          if (r.comment.trim().isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              r.comment,
+                              style: const TextStyle(
+                                  fontSize: 12,
+                                  color: HomeEaseTheme.text,
+                                  height: 1.4),
+                            ),
+                          ],
+                          if (!isLast)
+                            const Divider(
+                                height: 18, color: HomeEaseTheme.outline),
+                        ],
+                      ),
+                    );
+                  }),
               ],
             ),
           ),
@@ -617,9 +682,9 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                       recipientName: widget.worker.name,
                       recipientRole: widget.worker.role,
                       serviceContext: widget.worker.role,
-                      onCallPressed: () {
-                        HardwareInteroperability.dialPhone(widget.worker.phone ?? '+923129845120');
-                      },
+                      onCallPressed: (widget.worker.phone ?? '').trim().isNotEmpty
+                          ? () => HardwareInteroperability.dialPhone(widget.worker.phone!.trim())
+                          : null,
                     );
                   },
                   child: Container(

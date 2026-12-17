@@ -17,8 +17,9 @@ CREATE POLICY "Public read access for verification-docs"
     USING (bucket_id = 'verification-docs');
 
 DROP POLICY IF EXISTS "Authenticated upload access for verification-docs" ON storage.objects;
-CREATE POLICY "Authenticated upload access for verification-docs"
-    ON storage.objects FOR INSERT TO authenticated
+DROP POLICY IF EXISTS "Public upload access for verification-docs" ON storage.objects;
+CREATE POLICY "Public upload access for verification-docs"
+    ON storage.objects FOR INSERT TO anon, authenticated
     WITH CHECK (bucket_id = 'verification-docs');
 
 DROP POLICY IF EXISTS "Authenticated update access for verification-docs" ON storage.objects;

@@ -14,23 +14,60 @@ class VerificationDesk extends StatefulWidget {
     required this.isWide,
     required this.onApproveWorker,
     required this.onRejectWorker,
+    this.onRejectWithReason,
+    this.onRefresh,
   });
 
   final List<WorkerProfile> workers;
   final bool isWide;
   final Future<void> Function(WorkerProfile worker) onApproveWorker;
   final Future<void> Function(WorkerProfile worker) onRejectWorker;
+  final Future<void> Function(WorkerProfile worker, String reason)?
+      onRejectWithReason;
+  final Future<void> Function()? onRefresh;
 
   @override
   State<VerificationDesk> createState() => _VerificationDeskState();
 }
 
 class _VerificationDeskState extends State<VerificationDesk> {
-  String _workerFilter = 'pending'; // 'pending', 'verified', 'all'
+  String _workerFilter = 'pending'; // 'pending', 'verified', 'rejected', 'all'
+  String? _processingWorkerId;
 
   int get _pendingWorkersCount => widget.workers
-      .where((w) => w.verificationStatus.toLowerCase() == 'pendingverification')
+      .where((w) => w.verificationStatus.toLowerCase().contains('pending'))
       .length;
+
+  int get _rejectedWorkersCount => widget.workers
+      .where((w) => w.verificationStatus.toLowerCase().contains('reject'))
+      .length;
+
+  Future<void> _handleApprove(WorkerProfile worker) async {
+    if (_processingWorkerId != null) return;
+    setState(() => _processingWorkerId = worker.id);
+    try {
+      await widget.onApproveWorker(worker);
+    } finally {
+      if (mounted) setState(() => _processingWorkerId = null);
+    }
+  }
+
+  Future<void> _handleReject(BuildContext context, WorkerProfile worker) async {
+    if (_processingWorkerId != null) return;
+    final reason = (worker.rejectionReason ?? '').trim().isNotEmpty
+        ? worker.rejectionReason!.trim()
+        : 'Credential mismatch / incomplete CNIC verification.';
+    setState(() => _processingWorkerId = worker.id);
+    try {
+      if (widget.onRejectWithReason != null) {
+        await widget.onRejectWithReason!(worker, reason);
+      } else {
+        await widget.onRejectWorker(worker);
+      }
+    } finally {
+      if (mounted) setState(() => _processingWorkerId = null);
+    }
+  }
 
   int get _verifiedWorkersCount => widget.workers
       .where((w) => w.verificationStatus.toLowerCase() == 'verified')
@@ -62,77 +99,94 @@ class _VerificationDeskState extends State<VerificationDesk> {
                 ),
               ],
             ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (worker.cnicDocUrl != null &&
-                    worker.cnicDocUrl!.isNotEmpty) ...[
-                  _buildCnicImagePreview(worker.cnicDocUrl!),
-                  const SizedBox(height: 12),
-                ],
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: HomeEaseTheme.brand.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                        color: HomeEaseTheme.brand.withValues(alpha: 0.3)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'GOVERNMENT OF PAKISTAN • NADRA',
-                        style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: HomeEaseTheme.brand),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (worker.cnicDocUrl != null &&
+                      worker.cnicDocUrl!.isNotEmpty)
+                    _buildCnicImagePreview(worker.cnicDocUrl!, height: 220)
+                  else
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: HomeEaseTheme.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                            color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'CNIC: ${worker.formattedCnic}',
-                        style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.5),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Name: ${worker.name}',
-                        style: const TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.w600),
-                      ),
-                      Text(
-                        'District: Abbottabad (Regional Node 13101)',
-                        style: const TextStyle(
-                            fontSize: 12, color: HomeEaseTheme.muted),
-                      ),
-                      Text(
-                        'Trade: ${worker.role} • ${worker.experienceYears} Years Exp.',
-                        style: const TextStyle(
-                            fontSize: 12, color: HomeEaseTheme.muted),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Row(
-                  children: [
-                    Icon(Icons.check_circle_rounded,
-                        color: HomeEaseTheme.statusVerified, size: 16),
-                    SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        'Holographic watermark verified by Abbottabad Node.',
-                        style: TextStyle(
-                            fontSize: 11.5, color: HomeEaseTheme.muted),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.image_not_supported_outlined,
+                              color: HomeEaseTheme.muted, size: 22),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              LocalizationService.isUrdu
+                                  ? 'اس ورکر نے شناختی کارڈ کی تصویر اپلوڈ نہیں کی۔'
+                                  : 'No CNIC document image was uploaded by this worker.',
+                              style: const TextStyle(
+                                  fontSize: 12.5, color: HomeEaseTheme.muted),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-              ],
+                  const SizedBox(height: 14),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: HomeEaseTheme.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                          color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'CNIC: ${worker.formattedCnic}',
+                          style: const TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.4),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Name: ${worker.name}',
+                          style: const TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w600),
+                        ),
+                        if (worker.phone != null && worker.phone!.isNotEmpty)
+                          Text(
+                            'Phone: ${worker.phone}',
+                            style: const TextStyle(
+                                fontSize: 12.5, color: HomeEaseTheme.muted),
+                          ),
+                        Text(
+                          'Locality: ${worker.location.isNotEmpty ? worker.location : worker.area}, ${worker.city}',
+                          style: const TextStyle(
+                              fontSize: 12.5, color: HomeEaseTheme.muted),
+                        ),
+                        Text(
+                          'Trade: ${worker.role} • ${worker.experienceYears} Years Exp. • ${worker.rate}',
+                          style: const TextStyle(
+                              fontSize: 12.5, color: HomeEaseTheme.muted),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Status: ${worker.verificationStatus}',
+                          style: const TextStyle(
+                              fontSize: 12.5, fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
             actions: [
               TextButton(
@@ -150,26 +204,54 @@ class _VerificationDeskState extends State<VerificationDesk> {
     );
   }
 
-  Widget _buildCnicImagePreview(String path) {
+  Widget _buildCnicImagePreview(String path, {double height = 190}) {
     final isRemote =
         path.startsWith('http://') || path.startsWith('https://');
     final hasLocalFile =
         !isRemote && !kIsWeb && File(path).existsSync();
 
     if (!isRemote && !hasLocalFile) {
-      return const SizedBox.shrink();
+      return Container(
+        height: 90,
+        width: double.infinity,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: HomeEaseTheme.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
+        ),
+        child: Text(
+          LocalizationService.isUrdu
+              ? 'شناختی کارڈ کی تصویر دستیاب نہیں ہے'
+              : 'CNIC photo not available on this device',
+          style: const TextStyle(fontSize: 12, color: HomeEaseTheme.muted),
+        ),
+      );
     }
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: SizedBox(
-        height: 150,
+        height: height,
         width: double.infinity,
         child: isRemote
             ? Image.network(
                 path,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                loadingBuilder: (_, child, progress) {
+                  if (progress == null) return child;
+                  return const Center(
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  );
+                },
+                errorBuilder: (_, __, ___) => Container(
+                  color: HomeEaseTheme.surface,
+                  alignment: Alignment.center,
+                  child: const Text(
+                    'Unable to load CNIC image',
+                    style: TextStyle(fontSize: 12, color: HomeEaseTheme.muted),
+                  ),
+                ),
               )
             : Image.file(
                 File(path),
@@ -183,19 +265,24 @@ class _VerificationDeskState extends State<VerificationDesk> {
   @override
   Widget build(BuildContext context) {
     final filteredWorkers = widget.workers.where((w) {
+      final s = w.verificationStatus.toLowerCase();
       if (_workerFilter == 'pending') {
-        return w.verificationStatus.toLowerCase() == 'pendingverification';
+        return s.contains('pending');
       } else if (_workerFilter == 'verified') {
-        return w.verificationStatus.toLowerCase() == 'verified';
+        return s == 'verified';
+      } else if (_workerFilter == 'rejected') {
+        return s.contains('reject');
       }
       return true;
     }).toList();
 
     final pendingCount = _pendingWorkersCount;
     final verifiedCount = _verifiedWorkersCount;
+    final rejectedCount = _rejectedWorkersCount;
     final allCount = widget.workers.length;
 
-    return SingleChildScrollView(
+    final body = SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.all(widget.isWide ? 24 : 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,6 +304,13 @@ class _VerificationDeskState extends State<VerificationDesk> {
                       '${LocalizationService.tr("verifiedTab")} ($verifiedCount)',
                   isSelected: _workerFilter == 'verified',
                   onTap: () => setState(() => _workerFilter = 'verified'),
+                ),
+                const SizedBox(width: 8),
+                AdminFilterChip(
+                  label:
+                      '${LocalizationService.isUrdu ? "مسترد" : "Rejected"} ($rejectedCount)',
+                  isSelected: _workerFilter == 'rejected',
+                  onTap: () => setState(() => _workerFilter = 'rejected'),
                 ),
                 const SizedBox(width: 8),
                 AdminFilterChip(
@@ -264,13 +358,22 @@ class _VerificationDeskState extends State<VerificationDesk> {
         ],
       ),
     );
+    if (widget.onRefresh != null) {
+      return RefreshIndicator(
+        onRefresh: widget.onRefresh!,
+        color: HomeEaseTheme.brand,
+        child: body,
+      );
+    }
+    return body;
   }
 
   Widget _buildWorkerModerationCard(WorkerProfile worker) {
     final bool isPending =
-        worker.verificationStatus.toLowerCase() == 'pendingverification';
+        worker.verificationStatus.toLowerCase().contains('pending');
     final bool isVerified =
         worker.verificationStatus.toLowerCase() == 'verified';
+    final bool isBusy = _processingWorkerId == worker.id;
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -294,13 +397,19 @@ class _VerificationDeskState extends State<VerificationDesk> {
               CircleAvatar(
                 radius: 26,
                 backgroundColor: HomeEaseTheme.brand.withValues(alpha: 0.15),
-                child: Text(
-                  worker.name.isNotEmpty ? worker.name[0] : 'W',
-                  style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: HomeEaseTheme.brand),
-                ),
+                backgroundImage:
+                    (worker.avatarUrl != null && worker.avatarUrl!.startsWith('http'))
+                        ? NetworkImage(worker.avatarUrl!)
+                        : null,
+                child: (worker.avatarUrl != null && worker.avatarUrl!.startsWith('http'))
+                    ? null
+                    : Text(
+                        worker.name.isNotEmpty ? worker.name[0].toUpperCase() : 'W',
+                        style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: HomeEaseTheme.brand),
+                      ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -337,7 +446,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                           ),
                         ),
                         Text(
-                          '${worker.location.isNotEmpty ? worker.location : worker.area} • ${worker.city}',
+                          '${worker.location.isNotEmpty ? worker.location : worker.area} (${worker.latitude.toStringAsFixed(4)}, ${worker.longitude.toStringAsFixed(4)})',
                           style: const TextStyle(
                               fontSize: 12,
                               color: HomeEaseTheme.muted,
@@ -345,6 +454,21 @@ class _VerificationDeskState extends State<VerificationDesk> {
                         ),
                       ],
                     ),
+                    if ((worker.phone ?? '').isNotEmpty ||
+                        (worker.email ?? '').isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        [
+                          if ((worker.phone ?? '').isNotEmpty) worker.phone!,
+                          if ((worker.email ?? '').isNotEmpty) worker.email!,
+                        ].join(' • '),
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          color: HomeEaseTheme.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -448,6 +572,75 @@ class _VerificationDeskState extends State<VerificationDesk> {
             ),
           ],
 
+          if (worker.skillTags.length > 1) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: worker.skillTags
+                  .map(
+                    (skill) => Chip(
+                      label: Text(skill, style: const TextStyle(fontSize: 11)),
+                      visualDensity: VisualDensity.compact,
+                      backgroundColor: HomeEaseTheme.surface,
+                    ),
+                  )
+                  .toList(),
+            ),
+          ],
+
+          if ((worker.rejectionReason ?? '').trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: HomeEaseTheme.statusConflict.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                'Rejection Note: ${worker.rejectionReason}',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: HomeEaseTheme.statusConflict,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+
+          if (worker.cnicDocUrl != null && worker.cnicDocUrl!.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            InkWell(
+              onTap: () => _showDocumentPreview(context, worker),
+              borderRadius: BorderRadius.circular(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.verified_user_rounded,
+                          size: 15, color: HomeEaseTheme.statusVerified),
+                      const SizedBox(width: 6),
+                      Text(
+                        LocalizationService.isUrdu
+                            ? 'اپلوڈ شدہ شناختی کارڈ دستاویز (بڑا دیکھنے کے لیے ٹیپ کریں)'
+                            : 'Uploaded CNIC Document (tap to inspect)',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: HomeEaseTheme.statusVerified,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  _buildCnicImagePreview(worker.cnicDocUrl!, height: 120),
+                ],
+              ),
+            ),
+          ],
+
           const SizedBox(height: 14),
 
           // ID Attachment Preview Card & Adjudication Actions
@@ -496,7 +689,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                 button: true,
                 label: LocalizationService.tr('approveVerification'),
                 child: InkWell(
-                  onTap: isVerified ? null : () => widget.onApproveWorker(worker),
+                  onTap: (isVerified || isBusy) ? null : () => _handleApprove(worker),
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
                     constraints:
@@ -533,7 +726,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                 button: true,
                 label: LocalizationService.tr('rejectVerification'),
                 child: InkWell(
-                  onTap: () => widget.onRejectWorker(worker),
+                  onTap: isBusy ? null : () => _handleReject(context, worker),
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
                     constraints:

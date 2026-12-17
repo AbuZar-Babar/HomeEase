@@ -209,6 +209,7 @@ class Booking {
     final data = <String, dynamic>{
       'employer_id': householdId,
       'worker_id': workerId,
+      if (serviceCategoryId.isNotEmpty) 'category': serviceCategoryId,
       'service_date': dateStr,
       'start_time': startTimeStr,
       'duration_hours': durationHours,

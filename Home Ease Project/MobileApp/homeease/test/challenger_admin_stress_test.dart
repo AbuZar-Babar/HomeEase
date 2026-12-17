@@ -1048,7 +1048,7 @@ void main() {
       }
     });
 
-    test('STR-CNC-06: WorkerProfile.formattedCnic synthesizes compliant 13101-XXXXXXX-X CNIC when cnic is null', () {
+    test('STR-CNC-06: WorkerProfile.formattedCnic returns Not provided when cnic is null (no dummy CNIC)', () {
       const worker = WorkerProfile(
         id: '1',
         name: 'Test Worker',
@@ -1063,9 +1063,7 @@ void main() {
         cnic: null, // Unspecified
       );
 
-      final synthesized = worker.formattedCnic;
-      expect(abbottabadCnicRegex.hasMatch(synthesized), isTrue,
-          reason: 'Synthesized CNIC "$synthesized" must strictly match Abbottabad NADRA format');
+      expect(worker.formattedCnic, equals('Not provided'));
     });
 
     test('STR-CNC-07: WorkerProfile.formattedCnic preserves valid explicitly provided CNIC', () {
@@ -1087,7 +1085,7 @@ void main() {
       expect(abbottabadCnicRegex.hasMatch(worker.formattedCnic), isTrue);
     });
 
-    test('STR-CNC-08: WorkerProfile.formattedCnic generates valid Abbottabad CNIC across diverse/corrupt worker ID formats', () {
+    test('STR-CNC-08: WorkerProfile.formattedCnic returns Not provided across diverse IDs when cnic is null', () {
       final workerIds = [
         '1',
         '99',
@@ -1113,9 +1111,8 @@ void main() {
           cnic: null,
         );
 
-        final cnic = worker.formattedCnic;
-        expect(abbottabadCnicRegex.hasMatch(cnic), isTrue,
-            reason: 'Worker ID "$wId" produced invalid fallback CNIC: "$cnic"');
+        expect(worker.formattedCnic, equals('Not provided'),
+            reason: 'Worker ID "$wId" without CNIC should not fabricate a dummy CNIC');
       }
     });
   });

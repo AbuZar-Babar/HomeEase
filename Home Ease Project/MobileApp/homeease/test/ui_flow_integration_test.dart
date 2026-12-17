@@ -23,6 +23,7 @@ class DelayedWorkerRepository extends Fake implements WorkerRepository {
     required String workerId,
     required String employerId,
     required int rating,
+    int? performanceRating,
     int? punctualityRating,
     int? behaviorRating,
     String comment = '',

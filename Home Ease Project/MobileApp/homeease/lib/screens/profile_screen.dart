@@ -37,18 +37,22 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isUrdu = LocalizationService.isUrdu;
     final currentUser = SupabaseAuthService().currentUser;
-    final userName = currentUser?.fullName ?? (isUrdu ? 'صارف' : 'Household Employer');
-    final userEmail = currentUser?.email ?? 'household@homeease.com';
-    final userPhone = currentUser?.phone ?? '+92 312 9876543';
+    final userName = currentUser?.fullName ?? (isUrdu ? 'صارف' : 'HomeEase User');
+    final userEmail = currentUser?.email ?? 'Not signed in';
+    final userPhone = (currentUser?.phone ?? '').trim().isNotEmpty
+        ? currentUser!.phone.trim()
+        : 'Not provided';
 
-    final locality = primaryLocality ?? (isUrdu ? 'مانڈیاں، ایبٹ آباد' : 'Mandian, Abbottabad');
+    final locality = (primaryLocality ?? '').trim().isNotEmpty
+        ? primaryLocality!.trim()
+        : (isUrdu ? 'علاقہ درج نہیں' : 'Location not set');
 
     final accountStatus = currentUser?.accountStatus ?? 'Active';
     final String securityStatusText;
     final Color securityStatusColor;
     final IconData securityStatusIcon;
     if (accountStatus.toLowerCase() == 'active' || accountStatus.toLowerCase() == 'verified') {
-      securityStatusText = isUrdu ? 'شناختی کارڈ تصدیق شدہ • فعال' : 'CNIC Verified • 2FA Active';
+      securityStatusText = isUrdu ? 'اکاؤنٹ تصدیق شدہ • فعال' : 'Verified Account • Active';
       securityStatusColor = HomeEaseTheme.statusVerified;
       securityStatusIcon = Icons.verified_user_outlined;
     } else if (accountStatus.toLowerCase() == 'pendingverification') {
@@ -133,7 +137,7 @@ class ProfileScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            '$userRole • Abbottabad',
+                            '$userRole • $locality',
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,

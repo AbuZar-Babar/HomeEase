@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/supabase_auth_service.dart';
-import '../data/sample_data.dart';
 import '../models/worker_profile.dart';
 import '../services/ai_recommendation_engine.dart';
 import '../services/localization_service.dart';
@@ -29,6 +28,7 @@ class HomeSearchScreen extends StatefulWidget {
     this.onOpenWorkerMap,
     this.onLanguageChanged,
     this.bottomNavigationBar,
+    this.userArea,
   });
 
   final List<String> services;
@@ -46,6 +46,7 @@ class HomeSearchScreen extends StatefulWidget {
   final VoidCallback? onOpenWorkerMap;
   final VoidCallback? onLanguageChanged;
   final Widget? bottomNavigationBar;
+  final String? userArea;
 
   @override
   State<HomeSearchScreen> createState() => _HomeSearchScreenState();
@@ -56,7 +57,17 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
   String _areaFilter = 'All Areas';
   String _experienceFilter = 'Any Experience';
 
-  final List<String> _areas = ['All Areas', ...SampleData.abbottabadAreas];
+  List<String> get _areas {
+    final seen = <String>{'All Areas'};
+    for (final w in _liveWorkers) {
+      final loc = (w.location.isNotEmpty ? w.location : w.area).trim();
+      if (loc.isNotEmpty && loc != 'Not specified') {
+        seen.add(loc);
+      }
+    }
+    return seen.toList();
+  }
+
   final List<String> _expRanges = ['Any Experience', '1-2 years', '3-5 years', '5+ years'];
 
   List<WorkerProfile> _liveWorkers = [];
@@ -65,13 +76,17 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
   void initState() {
     super.initState();
     _liveWorkers = widget.featuredWorkers;
+    if ((widget.userArea ?? '').trim().isNotEmpty) {
+      _areaFilter = widget.userArea!.trim();
+    }
     _fetchLiveWorkers();
   }
 
   @override
   void didUpdateWidget(HomeSearchScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.featuredWorkers != oldWidget.featuredWorkers) {
+    if (widget.featuredWorkers != oldWidget.featuredWorkers &&
+        (widget.featuredWorkers.isNotEmpty || _liveWorkers.isEmpty)) {
       _liveWorkers = widget.featuredWorkers;
     }
   }
@@ -308,7 +323,9 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
     final filteredList = _getFilteredWorkers();
 
     final targetCategory = widget.selectedServices.isNotEmpty ? widget.selectedServices.first : 'Cook';
-    final targetArea = _areaFilter != 'All Areas' ? _areaFilter : 'Mandian';
+    final targetArea = _areaFilter != 'All Areas'
+        ? _areaFilter
+        : (_liveWorkers.isNotEmpty ? _liveWorkers.first.location : 'Not specified');
     final aiRecs = AIRecommendationEngine.recommendWorkers(
       workers: _liveWorkers,
       targetCategory: targetCategory,
@@ -1145,9 +1162,9 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
         color: const Color(0xFFD97706),
       ),
       _CategoryItem(
-        title: isUrdu ? 'مرمت و پینٹنگ' : 'Maintenance',
-        icon: Icons.format_paint_outlined,
-        filterKey: 'Caregiver',
+        title: isUrdu ? 'الیکٹریشن / مرمت' : 'Electrician',
+        icon: Icons.electrical_services_outlined,
+        filterKey: 'Electrician',
         color: const Color(0xFF7C3AED),
       ),
     ];
@@ -1258,8 +1275,8 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
         accentColor: const Color(0xFFD97706),
       ),
       _PopularServiceItem(
-        title: isUrdu ? 'گھریلو مرمت اور دیکھ بھال' : 'Home Repairs & Paint',
-        category: 'Caregiver',
+        title: isUrdu ? 'گھریلو مرمت اور پینٹنگ' : 'Home Repairs & Paint',
+        category: 'Painter',
         priceTag: 'PKR 1,800',
         rating: '4.7',
         imageUrl: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=500&q=80',
@@ -1471,7 +1488,7 @@ class _AIWorkerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final worker = rec.worker;
     final matchPercent = (rec.score * 100).toInt();
-    final hourlyRate = worker.hourlyRate > 0 ? worker.hourlyRate.toInt() : 500;
+    final rateLabel = worker.hourlyRate > 0 ? 'Rs. ${worker.hourlyRate.toInt()}/hr' : 'Rate not set';
 
     return AnimatedScaleTap(
       onTap: onTap,
@@ -1493,23 +1510,29 @@ class _AIWorkerCard extends StatelessWidget {
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    const WorkerAvatar(circular: true, size: 40),
-                    Positioned(
-                      bottom: -1,
-                      right: -1,
-                      child: Container(
-                        padding: const EdgeInsets.all(1),
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.verified_rounded,
-                          size: 13,
-                          color: HomeEaseTheme.statusVerified,
+                    WorkerAvatar(
+                      circular: true,
+                      size: 40,
+                      imageUrl: worker.avatarUrl,
+                      initials: worker.name.isNotEmpty ? worker.name[0] : 'W',
+                    ),
+                    if (worker.isVerified)
+                      Positioned(
+                        bottom: -1,
+                        right: -1,
+                        child: Container(
+                          padding: const EdgeInsets.all(1),
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.verified_rounded,
+                            size: 13,
+                            color: HomeEaseTheme.statusVerified,
+                          ),
                         ),
                       ),
-                    ),
                   ],
                 ),
                 const SizedBox(width: 10),
@@ -1573,7 +1596,7 @@ class _AIWorkerCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Rs. $hourlyRate/hr',
+                  rateLabel,
                   style: const TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w800,
@@ -1631,7 +1654,7 @@ class _WorkerListTile extends StatelessWidget {
       targetArea: worker.area.isNotEmpty ? worker.area : worker.location,
     );
     final matchPercent = (rec.score * 100).toInt();
-    final hourlyRate = worker.hourlyRate > 0 ? worker.hourlyRate.toInt() : 500;
+    final rateLabel = worker.hourlyRate > 0 ? 'Rs. ${worker.hourlyRate.toInt()}/hr' : 'Rate not set';
 
     return AnimatedScaleTap(
       onTap: onTap,
@@ -1644,23 +1667,29 @@ class _WorkerListTile extends StatelessWidget {
             Stack(
               clipBehavior: Clip.none,
               children: [
-                const WorkerAvatar(circular: true, size: 48),
-                Positioned(
-                  bottom: -1,
-                  right: -1,
-                  child: Container(
-                    padding: const EdgeInsets.all(1),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.verified_rounded,
-                      size: 15,
-                      color: HomeEaseTheme.statusVerified,
+                WorkerAvatar(
+                  circular: true,
+                  size: 48,
+                  imageUrl: worker.avatarUrl,
+                  initials: worker.name.isNotEmpty ? worker.name[0] : 'W',
+                ),
+                if (worker.isVerified)
+                  Positioned(
+                    bottom: -1,
+                    right: -1,
+                    child: Container(
+                      padding: const EdgeInsets.all(1),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.verified_rounded,
+                        size: 15,
+                        color: HomeEaseTheme.statusVerified,
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
             const SizedBox(width: 12),
@@ -1709,7 +1738,7 @@ class _WorkerListTile extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        'Rs. $hourlyRate/hr',
+                        rateLabel,
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,

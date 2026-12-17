@@ -159,8 +159,8 @@ class PaymentGatewaySheet extends StatefulWidget {
     final year = int.tryParse(clean.substring(2, 4));
     if (month == null || year == null) return false;
     if (month < 1 || month > 12) return false;
-    // Current year baseline is 2026 -> 26
-    if (year < 26) return false;
+    final currentYear = DateTime.now().year % 100;
+    if (year < currentYear) return false;
     return true;
   }
 

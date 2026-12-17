@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models/worker_profile.dart';
+import '../services/localization_service.dart';
 import '../theme/home_ease_theme.dart';
 import '../widgets/app_scaffold.dart';
 import '../widgets/home_ease_widgets.dart';
@@ -13,12 +14,14 @@ class NotificationsScreen extends StatelessWidget {
     required this.onBack,
     required this.onClearAll,
     required this.onMarkAsRead,
+    this.onRefresh,
   });
 
   final List<NotificationModel> notifications;
   final VoidCallback onBack;
   final VoidCallback onClearAll;
   final ValueChanged<NotificationModel> onMarkAsRead;
+  final Future<void> Function()? onRefresh;
 
   IconData _getIconForType(String type) {
     switch (type) {
@@ -52,10 +55,20 @@ class NotificationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isUrdu = LocalizationService.isUrdu;
     return AppScaffold(
-      title: 'Notifications',
-      subtitle: 'Stay updated on bookings and payments.',
+      title: isUrdu ? 'اطلاعات' : 'Notifications',
+      subtitle: isUrdu
+          ? 'بکنگ اور ادائیگیوں کی تازہ ترین صورتحال'
+          : 'Stay updated on bookings and payments.',
       onBack: onBack,
+      trailing: onRefresh != null
+          ? IconButton(
+              icon: const Icon(Icons.refresh_rounded, color: HomeEaseTheme.brand),
+              onPressed: () => onRefresh!(),
+              tooltip: 'Refresh',
+            )
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -134,7 +147,9 @@ class NotificationsScreen extends StatelessWidget {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      notif.title,
+                                      (isUrdu && (notif.titleUrdu ?? '').isNotEmpty)
+                                          ? notif.titleUrdu!
+                                          : notif.title,
                                       style: TextStyle(
                                         fontWeight: notif.isRead ? FontWeight.bold : FontWeight.w800,
                                         fontSize: 14,
@@ -152,7 +167,9 @@ class NotificationsScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                notif.message,
+                                (isUrdu && (notif.messageUrdu ?? '').isNotEmpty)
+                                    ? notif.messageUrdu!
+                                    : notif.message,
                                 style: TextStyle(
                                   fontSize: 13,
                                   color: notif.isRead ? HomeEaseTheme.textSecondary : HomeEaseTheme.textPrimary,

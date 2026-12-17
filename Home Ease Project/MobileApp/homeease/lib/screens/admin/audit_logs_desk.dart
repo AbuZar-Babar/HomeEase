@@ -10,10 +10,12 @@ class AuditLogsDesk extends StatefulWidget {
     super.key,
     required this.auditService,
     required this.isWide,
+    this.onRefresh,
   });
 
   final AuditLogService auditService;
   final bool isWide;
+  final Future<void> Function()? onRefresh;
 
   @override
   State<AuditLogsDesk> createState() => _AuditLogsDeskState();
@@ -30,7 +32,8 @@ class _AuditLogsDeskState extends State<AuditLogsDesk> {
         final logs = widget.auditService.getLogs(actionType: _auditFilter);
         final totalLogsCount = widget.auditService.getLogs().length;
 
-        return SingleChildScrollView(
+        final scrollContent = SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.all(widget.isWide ? 24 : 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,6 +75,12 @@ class _AuditLogsDeskState extends State<AuditLogsDesk> {
                       isSelected: _auditFilter == 'payment',
                       onTap: () => setState(() => _auditFilter = 'payment'),
                     ),
+                    const SizedBox(width: 8),
+                    AdminFilterChip(
+                      label: LocalizationService.isUrdu ? 'سسٹم' : 'System',
+                      isSelected: _auditFilter == 'system',
+                      onTap: () => setState(() => _auditFilter = 'system'),
+                    ),
                   ],
                 ),
               ),
@@ -108,6 +117,14 @@ class _AuditLogsDeskState extends State<AuditLogsDesk> {
             ],
           ),
         );
+        if (widget.onRefresh != null) {
+          return RefreshIndicator(
+            onRefresh: widget.onRefresh!,
+            color: HomeEaseTheme.brand,
+            child: scrollContent,
+          );
+        }
+        return scrollContent;
       },
     );
   }

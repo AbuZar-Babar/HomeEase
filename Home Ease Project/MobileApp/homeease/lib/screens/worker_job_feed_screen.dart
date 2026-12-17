@@ -45,7 +45,18 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
   bool _isLoading = false;
   bool _isApplying = false;
 
-  final List<String> _filters = ['All', 'Cook', 'Cleaner', 'Nanny', 'Caregiver', 'Maid'];
+  final List<String> _filters = const [
+    'All',
+    'Cook',
+    'Cleaner',
+    'Nanny',
+    'Caregiver',
+    'Maid',
+    'Electrician',
+    'Plumber',
+    'Painter',
+    'Carpenter',
+  ];
 
   @override
   void initState() {
@@ -323,8 +334,8 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
       child: AppScaffold(
         title: LocalizationService.tr('availableJobsTitle'),
         subtitle: isUrdu
-            ? 'ایبٹ آباد کے گھرانوں کی جانب سے شائع کردہ اوپن کام تلاش کریں'
-            : 'Explore open gig requests posted by local households in Abbottabad',
+            ? 'مقامی گھرانوں کی جانب سے شائع کردہ اوپن کام تلاش کریں'
+            : 'Explore open gig requests posted by local households',
         onBack: widget.onBack,
         roleBadge: widget.onBack == null ? 'Worker' : null,
         onToggleLanguage: widget.onToggleLanguage,

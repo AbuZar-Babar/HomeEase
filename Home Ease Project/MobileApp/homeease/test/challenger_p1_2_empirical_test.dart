@@ -388,7 +388,10 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      final worker = SampleData.workers.first.copyWith(rate: 'PKR 650/hr');
+      final worker = SampleData.workers.first.copyWith(
+        rate: 'PKR 650/hr',
+        phone: '+923129845120',
+      );
 
       await tester.pumpWidget(
         MaterialApp(

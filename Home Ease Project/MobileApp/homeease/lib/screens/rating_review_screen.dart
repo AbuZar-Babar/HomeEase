@@ -131,6 +131,7 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
         workerId: widget.worker.id,
         employerId: widget.booking.employerId,
         rating: _overallRating,
+        performanceRating: _performanceRating,
         punctualityRating: _punctualityRating,
         behaviorRating: _behaviorRating,
         comment: combined,
@@ -178,8 +179,8 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
       child: AppScaffold(
         title: isUrdu ? 'ورکر کی درجہ بندی' : 'Rate Experience',
         subtitle: isUrdu
-            ? 'ایبٹ آباد کمیونٹی کے لیے اپنی رائے درج کریں'
-            : 'Share verified feedback to help the Abbottabad community.',
+            ? 'ہوم ایز کمیونٹی کے لیے اپنی رائے درج کریں'
+            : 'Share verified feedback to help the HomeEase community.',
         onBack: widget.onBack,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,7 +190,12 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
               color: HomeEaseTheme.white,
               child: Row(
                 children: [
-                  const WorkerAvatar(circular: true, size: 56),
+                  WorkerAvatar(
+                    circular: true,
+                    size: 56,
+                    imageUrl: widget.worker.avatarUrl,
+                    initials: widget.worker.name.isNotEmpty ? widget.worker.name[0] : 'W',
+                  ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(

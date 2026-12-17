@@ -14,22 +14,44 @@ class DisputesDesk extends StatefulWidget {
     required this.disputes,
     required this.isWide,
     required this.onAdjudicateDispute,
+    this.userNamesById = const {},
+    this.onRefresh,
   });
 
   final List<Dispute> disputes;
   final bool isWide;
   final Future<void> Function(
       Dispute dispute, String resolutionStatus, String notes) onAdjudicateDispute;
+  final Map<String, String> userNamesById;
+  final Future<void> Function()? onRefresh;
 
   @override
   State<DisputesDesk> createState() => _DisputesDeskState();
 }
 
 class _DisputesDeskState extends State<DisputesDesk> {
-  String _disputeFilter = 'all'; // 'all', 'open', 'resolved', 'dismissed'
+  String _disputeFilter = 'all'; // 'all', 'open', 'under_review', 'resolved', 'dismissed'
+  bool _isAdjudicating = false;
 
-  int get _activeDisputesCount =>
-      widget.disputes.where((d) => d.status.toLowerCase() == 'open').length;
+  String _resolvePartyLabel(String userId) {
+    final name = widget.userNamesById[userId];
+    if (name != null && name.trim().isNotEmpty) return name.trim();
+    return userId.length > 8 ? 'User #${userId.substring(0, 8)}' : userId;
+  }
+
+  Future<void> _runAdjudication(
+    Dispute dispute,
+    String resolutionStatus,
+    String note,
+  ) async {
+    if (_isAdjudicating) return;
+    setState(() => _isAdjudicating = true);
+    try {
+      await widget.onAdjudicateDispute(dispute, resolutionStatus, note);
+    } finally {
+      if (mounted) setState(() => _isAdjudicating = false);
+    }
+  }
 
   Widget _buildEvidencePlaceholder(String displayLabel) {
     return Center(
@@ -66,7 +88,8 @@ class _DisputesDeskState extends State<DisputesDesk> {
 
   Widget _buildEvidenceContent(String? rawPath) {
     final path = (rawPath ?? '').trim();
-    final displayLabel = path.isNotEmpty ? path : 'evidence_attachment.jpg';
+    final displayLabel =
+        path.isNotEmpty ? path : 'No evidence photo attached by complainant';
 
     if (path.startsWith('http://') || path.startsWith('https://')) {
       return Image.network(
@@ -164,19 +187,25 @@ class _DisputesDeskState extends State<DisputesDesk> {
   @override
   Widget build(BuildContext context) {
     final filteredDisputes = widget.disputes.where((d) {
+      final s = d.status.toLowerCase();
       if (_disputeFilter == 'open') {
-        return d.status.toLowerCase() == 'open';
+        return s == 'open';
+      } else if (_disputeFilter == 'under_review') {
+        return s == 'under_review';
       } else if (_disputeFilter == 'resolved') {
-        final s = d.status.toLowerCase();
         return s.contains('resolved');
       } else if (_disputeFilter == 'dismissed') {
-        return d.status.toLowerCase() == 'dismissed';
+        return s == 'dismissed';
       }
       return true;
     }).toList();
 
     final allDisputesCount = widget.disputes.length;
-    final openDisputesCount = _activeDisputesCount;
+    final openDisputesCount =
+        widget.disputes.where((d) => d.status.toLowerCase() == 'open').length;
+    final underReviewCount = widget.disputes
+        .where((d) => d.status.toLowerCase() == 'under_review')
+        .length;
     final resolvedDisputesCount = widget.disputes
         .where((d) => d.status.toLowerCase().contains('resolved'))
         .length;
@@ -184,7 +213,8 @@ class _DisputesDeskState extends State<DisputesDesk> {
         .where((d) => d.status.toLowerCase() == 'dismissed')
         .length;
 
-    return SingleChildScrollView(
+    final body = SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.all(widget.isWide ? 24 : 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -206,6 +236,12 @@ class _DisputesDeskState extends State<DisputesDesk> {
                       '${LocalizationService.tr("openTab")} ($openDisputesCount)',
                   isSelected: _disputeFilter == 'open',
                   onTap: () => setState(() => _disputeFilter = 'open'),
+                ),
+                const SizedBox(width: 8),
+                AdminFilterChip(
+                  label: 'Under Review ($underReviewCount)',
+                  isSelected: _disputeFilter == 'under_review',
+                  onTap: () => setState(() => _disputeFilter = 'under_review'),
                 ),
                 const SizedBox(width: 8),
                 AdminFilterChip(
@@ -254,13 +290,22 @@ class _DisputesDeskState extends State<DisputesDesk> {
                 return _buildDisputeCard(context, dispute);
               },
             ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
+    if (widget.onRefresh != null) {
+      return RefreshIndicator(
+        onRefresh: widget.onRefresh!,
+        color: HomeEaseTheme.brand,
+        child: body,
+      );
+    }
+    return body;
   }
 
   Widget _buildDisputeCard(BuildContext context, Dispute dispute) {
-    final isOpen = dispute.status.toLowerCase() == 'open';
+    final isOpen = dispute.status.toLowerCase() == 'open' ||
+        dispute.status.toLowerCase() == 'under_review';
     final isRefund = dispute.status.toLowerCase() == 'resolved_refund';
     final isPayout = dispute.status.toLowerCase() == 'resolved_payout';
     final isDismissed = dispute.status.toLowerCase() == 'dismissed';
@@ -353,14 +398,14 @@ class _DisputesDeskState extends State<DisputesDesk> {
             runSpacing: 4,
             children: [
               Text(
-                '${LocalizationService.tr("complainantLabel")}: ${dispute.complainantId.length > 10 ? dispute.complainantId.substring(0, 10) : dispute.complainantId}',
+                '${LocalizationService.tr("complainantLabel")}: ${_resolvePartyLabel(dispute.complainantId)}',
                 style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: HomeEaseTheme.textSecondary),
               ),
               Text(
-                '${LocalizationService.tr("respondentLabel")}: ${dispute.respondentId.length > 10 ? dispute.respondentId.substring(0, 10) : dispute.respondentId}',
+                '${LocalizationService.tr("respondentLabel")}: ${_resolvePartyLabel(dispute.respondentId)}',
                 style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -457,11 +502,13 @@ class _DisputesDeskState extends State<DisputesDesk> {
                   button: true,
                   label: LocalizationService.tr('refundHousehold'),
                   child: InkWell(
-                    onTap: () => widget.onAdjudicateDispute(
-                      dispute,
-                      'resolved_refund',
-                      'Full refund authorized to household escrow wallet.',
-                    ),
+                    onTap: _isAdjudicating
+                        ? null
+                        : () => _runAdjudication(
+                              dispute,
+                              'resolved_refund',
+                              'Full refund authorized to household escrow wallet.',
+                            ),
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
                       constraints:
@@ -496,11 +543,13 @@ class _DisputesDeskState extends State<DisputesDesk> {
                   button: true,
                   label: LocalizationService.tr('releaseToWorker'),
                   child: InkWell(
-                    onTap: () => widget.onAdjudicateDispute(
-                      dispute,
-                      'resolved_payout',
-                      'Payment release authorized to worker payout balance.',
-                    ),
+                    onTap: _isAdjudicating
+                        ? null
+                        : () => _runAdjudication(
+                              dispute,
+                              'resolved_payout',
+                              'Payment release authorized to worker payout balance.',
+                            ),
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
                       constraints:
@@ -535,11 +584,13 @@ class _DisputesDeskState extends State<DisputesDesk> {
                   button: true,
                   label: LocalizationService.tr('dismissDispute'),
                   child: InkWell(
-                    onTap: () => widget.onAdjudicateDispute(
-                      dispute,
-                      'dismissed',
-                      'Dispute dismissed after administrative review.',
-                    ),
+                    onTap: _isAdjudicating
+                        ? null
+                        : () => _runAdjudication(
+                              dispute,
+                              'dismissed',
+                              'Dispute dismissed after administrative review.',
+                            ),
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
                       constraints:

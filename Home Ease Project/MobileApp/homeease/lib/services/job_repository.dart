@@ -218,7 +218,7 @@ class JobRepository {
         final response = await sb
             .from('job_applications')
             .insert(payload)
-            .select('*, profiles:worker_id(id, full_name, phone, email)')
+            .select('*, profiles:worker_id(id, full_name, phone, email), worker_profiles:worker_id(rating, skills, locality)')
             .single();
 
         final created = JobApplication.fromMap(response);
@@ -247,7 +247,7 @@ class JobRepository {
       try {
         final response = await sb
             .from('job_applications')
-            .select('*, profiles:worker_id(id, full_name, phone, email)')
+            .select('*, profiles:worker_id(id, full_name, phone, email), worker_profiles:worker_id(rating, skills, locality)')
             .eq('job_id', targetJobId)
             .order('applied_at', ascending: false);
 
@@ -269,7 +269,7 @@ class JobRepository {
       try {
         final response = await sb
             .from('job_applications')
-            .select('*, profiles:worker_id(id, full_name, phone, email)')
+            .select('*, profiles:worker_id(id, full_name, phone, email), worker_profiles:worker_id(rating, skills, locality)')
             .eq('worker_id', targetWorkerId)
             .order('applied_at', ascending: false);
 

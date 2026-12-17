@@ -3,6 +3,9 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../services/hardware_interoperability.dart';
 import '../theme/home_ease_theme.dart';
@@ -40,11 +43,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController _rateController = TextEditingController();
   final TextEditingController _experienceController = TextEditingController();
   final TextEditingController _cnicController = TextEditingController();
+  final TextEditingController _localityController = TextEditingController();
   final TextEditingController _bioController = TextEditingController();
   String _selectedCategory = 'Cleaner';
+  double? _selectedLatitude;
+  double? _selectedLongitude;
   String? _cnicDocumentPath;
   String? _cnicLocalPreviewPath;
+  Uint8List? _cnicPreviewBytes;
   bool _isUploadingCnic = false;
+  final TextEditingController _payoutTitleController = TextEditingController();
+  final TextEditingController _payoutNumberController = TextEditingController();
+  String _payoutProvider = 'EasyPaisa';
 
   final List<String> _serviceCategories = [
     'Cleaner',
@@ -72,8 +82,136 @@ class _SignUpScreenState extends State<SignUpScreen> {
     _rateController.dispose();
     _experienceController.dispose();
     _cnicController.dispose();
+    _localityController.dispose();
     _bioController.dispose();
+    _payoutTitleController.dispose();
+    _payoutNumberController.dispose();
     super.dispose();
+  }
+
+  Future<void> _openLocationMapPicker() async {
+    HapticFeedback.selectionClick();
+    LatLng picked = LatLng(
+      _selectedLatitude ?? 34.1688,
+      _selectedLongitude ?? 73.2215,
+    );
+
+    final confirmed = await showModalBottomSheet<LatLng>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: HomeEaseTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            return SizedBox(
+              height: MediaQuery.of(ctx).size.height * 0.72,
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.pin_drop_rounded,
+                            color: HomeEaseTheme.brand, size: 22),
+                        const SizedBox(width: 8),
+                        const Expanded(
+                          child: Text(
+                            'Drop Pin on Map',
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              color: HomeEaseTheme.textPrimary,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.of(ctx).pop(),
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Tap anywhere on the map to set your service location (${picked.latitude.toStringAsFixed(4)}, ${picked.longitude.toStringAsFixed(4)})',
+                      style: const TextStyle(
+                          fontSize: 12.5, color: HomeEaseTheme.muted),
+                    ),
+                    const SizedBox(height: 12),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: FlutterMap(
+                          options: MapOptions(
+                            initialCenter: picked,
+                            initialZoom: 13.5,
+                            onTap: (_, latLng) {
+                              setSheetState(() => picked = latLng);
+                            },
+                          ),
+                          children: [
+                            TileLayer(
+                              urlTemplate:
+                                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                              userAgentPackageName: 'com.homeease.app',
+                            ),
+                            MarkerLayer(
+                              markers: [
+                                Marker(
+                                  point: picked,
+                                  width: 44,
+                                  height: 44,
+                                  child: const Icon(
+                                    Icons.location_on_rounded,
+                                    color: HomeEaseTheme.brand,
+                                    size: 40,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton.icon(
+                        onPressed: () => Navigator.of(ctx).pop(picked),
+                        icon: const Icon(Icons.check_rounded),
+                        label: const Text('Confirm Pin Location'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: HomeEaseTheme.brand,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    if (confirmed != null && mounted) {
+      setState(() {
+        _selectedLatitude = confirmed.latitude;
+        _selectedLongitude = confirmed.longitude;
+        if (_localityController.text.trim().isEmpty) {
+          _localityController.text =
+              'Pin (${confirmed.latitude.toStringAsFixed(4)}, ${confirmed.longitude.toStringAsFixed(4)})';
+        }
+      });
+    }
   }
 
   String? _normalizeCnic(String raw) {
@@ -84,43 +222,64 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   Future<void> _pickCnicDocument(bool fromCamera) async {
     HapticFeedback.selectionClick();
-    final localPath = fromCamera
-        ? await HardwareInteroperability.pickImageFromCamera()
-        : await HardwareInteroperability.pickImageFromGallery();
+    final picked = await HardwareInteroperability.pickImageWithBytes(
+      source: fromCamera ? ImageSource.camera : ImageSource.gallery,
+    );
 
-    if (localPath == null || !mounted) return;
+    if (picked == null || !mounted) return;
 
     setState(() {
-      _cnicLocalPreviewPath = localPath;
-      _cnicDocumentPath = localPath;
+      _cnicLocalPreviewPath = picked.path;
+      _cnicPreviewBytes = picked.bytes;
+      _cnicDocumentPath = picked.path;
       _isUploadingCnic = true;
     });
 
-    final uploaded = await HardwareInteroperability.uploadPhotoToStorage(
-      filePath: localPath,
-      bucket: 'verification-docs',
-    );
+    try {
+      final uploaded = await HardwareInteroperability.uploadPhotoToStorage(
+        filePath: picked.path,
+        bucket: 'verification-docs',
+        bytes: picked.bytes,
+        strictRemote: true,
+      );
 
-    if (!mounted) return;
-    setState(() {
-      _cnicDocumentPath = uploaded;
-      _isUploadingCnic = false;
-    });
+      if (!mounted) return;
+      setState(() {
+        _cnicDocumentPath = uploaded;
+        _isUploadingCnic = false;
+      });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Row(
-          children: [
-            Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
-            SizedBox(width: 10),
-            Text('CNIC verification document attached.'),
-          ],
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Row(
+            children: [
+              Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
+              SizedBox(width: 10),
+              Text('CNIC verification document uploaded.'),
+            ],
+          ),
+          backgroundColor: HomeEaseTheme.statusVerified,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
-        backgroundColor: HomeEaseTheme.statusVerified,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-    );
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _cnicDocumentPath = null;
+        _cnicLocalPreviewPath = null;
+        _cnicPreviewBytes = null;
+        _isUploadingCnic = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('CNIC upload failed: $e'),
+          backgroundColor: HomeEaseTheme.statusConflict,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+    }
   }
 
   void _attachCnicDocument() {
@@ -181,12 +340,25 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 
-  void _handleSubmit() {
+  Future<void> _handleSubmit() async {
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     final phone = _phoneController.text.trim();
     final password = _passController.text;
     final isWorker = _selectedRole == 'Worker';
+
+    if (isWorker && _isUploadingCnic) {
+      HapticFeedback.heavyImpact();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Please wait for CNIC photo upload to finish.'),
+          backgroundColor: HomeEaseTheme.statusPending,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+      return;
+    }
 
     if (name.isEmpty || email.isEmpty || phone.isEmpty || password.isEmpty) {
       HapticFeedback.heavyImpact();
@@ -228,8 +400,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
     if (isWorker) {
       final normalizedCnic = _normalizeCnic(_cnicController.text.trim());
+      final hasLocation = _localityController.text.trim().isNotEmpty ||
+          (_selectedLatitude != null && _selectedLongitude != null);
       if (_rateController.text.trim().isEmpty ||
           _experienceController.text.trim().isEmpty ||
+          !hasLocation ||
           normalizedCnic == null ||
           _cnicDocumentPath == null) {
         HapticFeedback.heavyImpact();
@@ -241,7 +416,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Please enter rate, experience, valid 13-digit CNIC, and upload CNIC photo.',
+                    'Please enter rate, experience, location (or map pin), valid 13-digit CNIC, and upload CNIC photo.',
                   ),
                 ),
               ],
@@ -270,14 +445,35 @@ class _SignUpScreenState extends State<SignUpScreen> {
       data['rate'] = _rateController.text.trim();
       data['experience'] = _experienceController.text.trim();
       data['cnic'] = _normalizeCnic(_cnicController.text.trim());
+      if (_localityController.text.trim().isNotEmpty) {
+        data['locality'] = _localityController.text.trim();
+      } else if (_selectedLatitude != null && _selectedLongitude != null) {
+        data['locality'] =
+            'Pin (${_selectedLatitude!.toStringAsFixed(4)}, ${_selectedLongitude!.toStringAsFixed(4)})';
+      }
+      if (_selectedLatitude != null && _selectedLongitude != null) {
+        data['latitude'] = _selectedLatitude;
+        data['longitude'] = _selectedLongitude;
+      }
       data['bio'] = _bioController.text.trim().isNotEmpty
           ? _bioController.text.trim()
           : 'Dedicated service professional';
       data['cnicPath'] = _cnicDocumentPath;
       data['cnicDocUrl'] = _cnicDocumentPath;
+      if (_payoutNumberController.text.trim().isNotEmpty) {
+        data['payoutProvider'] = _payoutProvider;
+        data['payoutAccountTitle'] = _payoutTitleController.text.trim().isNotEmpty
+            ? _payoutTitleController.text.trim()
+            : name;
+        data['payoutAccountNumber'] = _payoutNumberController.text.trim();
+      }
     }
 
-    widget.onCreateAccount(_selectedRole, data);
+    try {
+      await Future.value(widget.onCreateAccount(_selectedRole, data));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -780,6 +976,59 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
         const SizedBox(height: 14),
 
+        // Custom Service Location & Map Pin Picker
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: _buildTextField(
+                controller: _localityController,
+                label: 'Service Location / Area',
+                hint: 'e.g. Jinnahabad, Mandian, or custom area',
+                icon: Icons.location_on_outlined,
+                action: TextInputAction.next,
+              ),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              height: 52,
+              child: OutlinedButton.icon(
+                onPressed: _openLocationMapPicker,
+                icon: Icon(
+                  _selectedLatitude != null
+                      ? Icons.check_circle_rounded
+                      : Icons.map_outlined,
+                  size: 18,
+                  color: _selectedLatitude != null
+                      ? HomeEaseTheme.statusVerified
+                      : HomeEaseTheme.brand,
+                ),
+                label: Text(
+                  _selectedLatitude != null ? 'Pinned' : 'Map',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: _selectedLatitude != null
+                        ? HomeEaseTheme.statusVerified
+                        : HomeEaseTheme.brand,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(
+                    color: _selectedLatitude != null
+                        ? HomeEaseTheme.statusVerified
+                        : HomeEaseTheme.brand,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 14),
+
         // Bio
         _buildTextField(
           controller: _bioController,
@@ -787,6 +1036,62 @@ class _SignUpScreenState extends State<SignUpScreen> {
           hint: 'Describe your skills, punctuality, and specialties...',
           icon: Icons.notes_rounded,
           maxLines: 2,
+          action: TextInputAction.next,
+        ),
+
+        const SizedBox(height: 14),
+
+        // Optional Payout Account (so households see real worker transfer info)
+        Text(
+          'Payout Account (Optional)',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: HomeEaseTheme.text.withValues(alpha: 0.85),
+          ),
+        ),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          initialValue: _payoutProvider,
+          dropdownColor: HomeEaseTheme.surface,
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.account_balance_wallet_outlined,
+                size: 20, color: HomeEaseTheme.brand),
+            filled: true,
+            fillColor: HomeEaseTheme.card.withValues(alpha: 0.5),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(color: HomeEaseTheme.outline),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide:
+                  BorderSide(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
+            ),
+          ),
+          items: const ['EasyPaisa', 'JazzCash', 'Bank Transfer']
+              .map((p) => DropdownMenuItem(value: p, child: Text(p)))
+              .toList(),
+          onChanged: (val) {
+            if (val != null) setState(() => _payoutProvider = val);
+          },
+        ),
+        const SizedBox(height: 10),
+        _buildTextField(
+          controller: _payoutNumberController,
+          label: 'Wallet Mobile / IBAN',
+          hint: 'e.g. 03001234567 or PK...',
+          icon: Icons.numbers_rounded,
+          action: TextInputAction.next,
+        ),
+        const SizedBox(height: 10),
+        _buildTextField(
+          controller: _payoutTitleController,
+          label: 'Account Title',
+          hint: 'Account holder full name',
+          icon: Icons.account_circle_outlined,
           action: TextInputAction.done,
         ),
 
@@ -825,7 +1130,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
             child: _cnicDocumentPath != null
                 ? Row(
                     children: [
-                      if (_cnicLocalPreviewPath != null &&
+                      if (_cnicPreviewBytes != null)
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.memory(
+                            _cnicPreviewBytes!,
+                            width: 48,
+                            height: 48,
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      else if (_cnicLocalPreviewPath != null &&
                           !kIsWeb &&
                           File(_cnicLocalPreviewPath!).existsSync())
                         ClipRRect(
@@ -880,6 +1195,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           setState(() {
                             _cnicDocumentPath = null;
                             _cnicLocalPreviewPath = null;
+                            _cnicPreviewBytes = null;
                           });
                         },
                       ),

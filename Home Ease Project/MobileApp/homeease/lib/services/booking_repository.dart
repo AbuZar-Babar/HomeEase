@@ -247,30 +247,59 @@ class BookingRepository {
     if (sb != null) {
       try {
         final dateStr = formatDate(booking.bookingDate);
-        final response = await sb
-            .from('bookings')
-            .select('*')
-            .eq('worker_id', effectiveWorkerId)
-            .eq('service_date', dateStr)
-            .inFilter('status', ['pending', 'accepted', 'in_progress']);
+        final startTimeStr =
+            '${booking.startTime.hour.toString().padLeft(2, '0')}:${booking.startTime.minute.toString().padLeft(2, '0')}:00';
 
-        final List<dynamic> data = response as List<dynamic>;
-        final existingBookings = data
-            .map((item) => Booking.fromMap(item as Map<String, dynamic>))
-            .toList();
+        // 2a. Server-side multi-tenant conflict check across ALL households via SECURITY DEFINER RPC
+        bool rpcConflict = false;
+        bool rpcExecuted = false;
+        try {
+          final rpcRes = await sb.rpc('check_worker_slot_conflict', params: {
+            'p_worker_id': effectiveWorkerId,
+            'p_service_date': dateStr,
+            'p_start_time': startTimeStr,
+            'p_duration_hours': booking.durationHours.ceil(),
+          });
+          if (rpcRes is bool) {
+            rpcConflict = rpcRes;
+            rpcExecuted = true;
+          }
+        } catch (re) {
+          debugPrint('check_worker_slot_conflict RPC note: $re');
+        }
 
-        final conflict = BookingConflictEngine.hasConflict(
-          workerId: effectiveWorkerId,
-          date: booking.bookingDate,
-          startTime: booking.startTime,
-          endTime: booking.endTime,
-          existingBookings: existingBookings,
-        );
-
-        if (conflict) {
+        if (rpcConflict) {
           throw BookingConflictException(
-            'The worker already has an active booking during this time slot on ${formatDate(booking.bookingDate)}.',
+            'The worker already has an active booking during this time slot on $dateStr.',
           );
+        }
+
+        if (!rpcExecuted) {
+          final response = await sb
+              .from('bookings')
+              .select('*')
+              .eq('worker_id', effectiveWorkerId)
+              .eq('service_date', dateStr)
+              .inFilter('status', ['pending', 'accepted', 'in_progress']);
+
+          final List<dynamic> data = response as List<dynamic>;
+          final existingBookings = data
+              .map((item) => Booking.fromMap(item as Map<String, dynamic>))
+              .toList();
+
+          final conflict = BookingConflictEngine.hasConflict(
+            workerId: effectiveWorkerId,
+            date: booking.bookingDate,
+            startTime: booking.startTime,
+            endTime: booking.endTime,
+            existingBookings: existingBookings,
+          );
+
+          if (conflict) {
+            throw BookingConflictException(
+              'The worker already has an active booking during this time slot on $dateStr.',
+            );
+          }
         }
 
         // 3. No conflict: Insert into Supabase
@@ -302,7 +331,8 @@ class BookingRepository {
             'The worker already has an active booking during this time slot on ${formatDate(booking.bookingDate)}.',
           );
         }
-        debugPrint('BookingRepository.createBooking error: $e. Checking fallback conflicts.');
+        debugPrint('BookingRepository.createBooking error: $e');
+        rethrow;
       }
     }
 

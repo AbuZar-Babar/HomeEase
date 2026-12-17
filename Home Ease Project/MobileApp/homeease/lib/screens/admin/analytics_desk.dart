@@ -38,7 +38,7 @@ class AnalyticsDesk extends StatelessWidget {
 
   int get pendingWorkersCount {
     return workers
-        .where((w) => w.verificationStatus.toLowerCase() == 'pendingverification')
+        .where((w) => w.verificationStatus.toLowerCase().contains('pending'))
         .length;
   }
 
@@ -51,11 +51,13 @@ class AnalyticsDesk extends StatelessWidget {
       'Maid': 0,
       'Electrician': 0,
       'Plumber': 0,
+      'Painter': 0,
+      'Carpenter': 0,
     };
     for (final w in workers) {
-      final role = w.role;
+      final combined = '${w.role} ${w.skillTags.join(" ")}'.toLowerCase();
       for (final cat in counts.keys) {
-        if (role.toLowerCase().contains(cat.toLowerCase())) {
+        if (combined.contains(cat.toLowerCase())) {
           counts[cat] = (counts[cat] ?? 0) + 1;
           break;
         }

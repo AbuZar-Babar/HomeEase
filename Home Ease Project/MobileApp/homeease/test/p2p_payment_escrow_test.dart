@@ -102,6 +102,8 @@ void main() {
       description: 'Expert Pakistani cuisine chef.',
       highlight: 'Top Rated',
       phone: '0312-9845120',
+      payoutProvider: 'Meezan Bank Limited',
+      payoutAccountNumber: 'PK36MEZN00100123456701',
     );
 
     final sampleBooking = Booking(
@@ -201,6 +203,8 @@ void main() {
       description: 'Expert Pakistani cuisine chef.',
       highlight: 'Top Rated',
       phone: '0312-9845120',
+      payoutProvider: 'Meezan Bank Limited',
+      payoutAccountNumber: 'PK36MEZN00100123456701',
     );
 
     final escrowBooking = Booking(

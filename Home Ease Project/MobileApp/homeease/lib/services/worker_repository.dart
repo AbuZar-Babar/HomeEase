@@ -122,7 +122,8 @@ class WorkerRepository {
       var queryBuilder = sb
           .from('worker_profiles')
           .select('*, profiles(id, full_name, email, phone, avatar_url, role)')
-          .eq('profile_visibility', true);
+          .eq('profile_visibility', true)
+          .eq('verified', true);
 
       if (locality != null && locality.isNotEmpty && locality != 'All Areas') {
         queryBuilder = queryBuilder.ilike('locality', '%$locality%');
@@ -162,8 +163,8 @@ class WorkerRepository {
 
       return workers;
     } catch (e) {
-      debugPrint('WorkerRepository.fetchWorkers error: $e (Falling back to local data)');
-      return _filterFallback(category: category, locality: locality, query: query);
+      debugPrint('WorkerRepository.fetchWorkers error: $e');
+      return const [];
     }
   }
 
@@ -206,6 +207,7 @@ class WorkerRepository {
     required String workerId,
     required String employerId,
     required int rating,
+    int? performanceRating,
     int? punctualityRating,
     int? behaviorRating,
     String comment = '',
@@ -217,6 +219,7 @@ class WorkerRepository {
       householdId: employerId,
       workerId: workerId,
       rating: rating,
+      performanceRating: performanceRating,
       punctualityRating: punctualityRating,
       behaviorRating: behaviorRating,
       comment: comment,
@@ -234,6 +237,7 @@ class WorkerRepository {
           'employer_id': targetEmployerUuid,
           'worker_id': targetWorkerUuid,
           'rating': rating,
+          if (performanceRating != null) 'performance_rating': performanceRating,
           if (punctualityRating != null) 'punctuality_rating': punctualityRating,
           if (behaviorRating != null) 'behavior_rating': behaviorRating,
           'comment': comment,
@@ -408,11 +412,13 @@ class WorkerRepository {
       try {
         final response = await sb
             .from('worker_profiles')
-            .select('*, profiles(id, full_name, email, phone, avatar_url, role)');
+            .select('*, profiles(id, full_name, email, phone, avatar_url, role)')
+            .order('created_at', ascending: false);
         final List<dynamic> data = response as List<dynamic>;
         return data.map((item) => WorkerProfile.fromMap(item as Map<String, dynamic>)).toList();
       } catch (e) {
-        debugPrint('WorkerRepository.fetchAllWorkersAdmin error: $e. Falling back to local cache.');
+        debugPrint('WorkerRepository.fetchAllWorkersAdmin error: $e');
+        return const [];
       }
     }
     final sourceList = _fallbackWorkers.isNotEmpty ? _fallbackWorkers : SampleData.workers;
@@ -420,7 +426,7 @@ class WorkerRepository {
   }
 
   /// Fetches the live verification status ('Verified', 'PendingVerification', 'Rejected')
-  /// for a worker from Supabase `worker_profiles`, falling back to local cache.
+  /// for a worker from Supabase `worker_profiles`, falling back to local cache only when offline.
   Future<String> fetchWorkerVerificationStatus(String workerId) async {
     final targetUuid = IdMapping.toWorkerUuid(workerId);
     final sb = client;
@@ -444,6 +450,7 @@ class WorkerRepository {
       } catch (e) {
         debugPrint('WorkerRepository.fetchWorkerVerificationStatus error: $e');
       }
+      return 'PendingVerification';
     }
 
     final idx = _fallbackWorkers.indexWhere((w) => IdMapping.matchesWorker(w.id, workerId));
@@ -453,11 +460,85 @@ class WorkerRepository {
     return 'PendingVerification';
   }
 
+  /// Fetches the complete live WorkerProfile by user ID directly from Supabase (ignoring visibility).
+  Future<WorkerProfile?> fetchWorkerProfileById(String workerId) async {
+    final targetUuid = IdMapping.toWorkerUuid(workerId);
+    final sb = client;
+    if (sb != null && IdMapping.isUuid(targetUuid)) {
+      try {
+        final response = await sb
+            .from('worker_profiles')
+            .select('*, profiles(id, full_name, email, phone, avatar_url, role)')
+            .eq('id', targetUuid)
+            .maybeSingle();
+        if (response != null) {
+          final updated = WorkerProfile.fromMap(response);
+          final idx = _fallbackWorkers.indexWhere((w) => IdMapping.matchesWorker(w.id, updated.id));
+          if (idx != -1) {
+            _fallbackWorkers[idx] = updated;
+          } else {
+            _fallbackWorkers.insert(0, updated);
+          }
+          return updated;
+        }
+      } catch (e) {
+        debugPrint('WorkerRepository.fetchWorkerProfileById error: $e');
+      }
+      return null;
+    }
+    return getWorkerById(workerId);
+  }
+
+  /// Updates worker details (location, coordinates, rate, bio, skills, payout account) in Supabase.
+  Future<WorkerProfile?> updateWorkerProfileDetails({
+    required String workerId,
+    String? locality,
+    double? latitude,
+    double? longitude,
+    double? hourlyRate,
+    String? bio,
+    List<String>? skills,
+    String? payoutProvider,
+    String? payoutAccountTitle,
+    String? payoutAccountNumber,
+  }) async {
+    final targetUuid = IdMapping.toWorkerUuid(workerId);
+    final sb = client;
+    final updates = <String, dynamic>{
+      if (locality != null && locality.isNotEmpty) 'locality': locality,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
+      if (hourlyRate != null) 'hourly_rate': hourlyRate,
+      if (bio != null) 'bio': bio,
+      if (skills != null && skills.isNotEmpty) 'skills': skills,
+      if (payoutProvider != null) 'payout_provider': payoutProvider,
+      if (payoutAccountTitle != null) 'payout_account_title': payoutAccountTitle,
+      if (payoutAccountNumber != null) 'payout_account_number': payoutAccountNumber,
+      'updated_at': DateTime.now().toIso8601String(),
+    };
+    if (sb != null && IdMapping.isUuid(targetUuid)) {
+      try {
+        final response = await sb
+            .from('worker_profiles')
+            .update(updates)
+            .eq('id', targetUuid)
+            .select('*, profiles(id, full_name, email, phone, avatar_url, role)')
+            .maybeSingle();
+        if (response != null) return WorkerProfile.fromMap(response);
+      } catch (e) {
+        debugPrint('WorkerRepository.updateWorkerProfileDetails error: $e');
+      }
+      return null;
+    }
+    return getWorkerById(workerId);
+  }
+
   /// Updates a worker's verification status ('Verified', 'Rejected', 'PendingVerification').
   Future<WorkerProfile?> updateWorkerVerificationStatus({
     required String workerId,
     String? status,
     String? verificationStatus,
+    String? rejectionReason,
   }) async {
     final effectiveStatus = status ?? verificationStatus ?? 'Verified';
     final bool isVerified = effectiveStatus.toLowerCase() == 'verified';
@@ -471,6 +552,8 @@ class WorkerRepository {
             .update({
               'verified': isVerified,
               'verification_status': effectiveStatus,
+              if (rejectionReason != null) 'rejection_reason': rejectionReason,
+              if (isVerified) 'rejection_reason': null,
               'updated_at': DateTime.now().toIso8601String(),
             })
             .eq('id', targetUuid)
@@ -479,11 +562,7 @@ class WorkerRepository {
 
         if (response != null) {
           final updated = WorkerProfile.fromMap(response);
-          final idx = _fallbackWorkers.indexWhere(
-            (w) =>
-                IdMapping.matchesWorker(w.id, workerId) ||
-                IdMapping.matchesWorker(w.id, updated.id),
-          );
+          final idx = _fallbackWorkers.indexWhere((w) => IdMapping.matchesWorker(w.id, updated.id));
           if (idx != -1) {
             _fallbackWorkers[idx] = updated;
           } else {
@@ -494,6 +573,7 @@ class WorkerRepository {
       } catch (e) {
         debugPrint('WorkerRepository.updateWorkerVerificationStatus error: $e');
       }
+      return null;
     }
 
     final idx = _fallbackWorkers.indexWhere((w) => IdMapping.matchesWorker(w.id, workerId));
@@ -501,6 +581,7 @@ class WorkerRepository {
       final old = _fallbackWorkers[idx];
       final updated = old.copyWith(
         verificationStatus: effectiveStatus,
+        rejectionReason: isVerified ? null : rejectionReason,
         highlight: isVerified
             ? 'Verified'
             : (effectiveStatus.toLowerCase().contains('pending') ? 'Pending' : 'Rejected'),

@@ -48,6 +48,40 @@ class HardwareInteroperability {
     return false;
   }
 
+  /// Selects an image and returns its path and optional bytes (cross-platform Mobile + Web).
+  static Future<({String path, Uint8List? bytes})?> pickImageWithBytes({
+    required ImageSource source,
+    ImagePicker? customPicker,
+  }) async {
+    try {
+      final picker = customPicker ?? ImagePicker();
+      final XFile? file = await picker.pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1920,
+        maxHeight: 1920,
+      );
+      if (file == null) return null;
+      Uint8List? bytes;
+      try {
+        if (kIsWeb) {
+          bytes = await file.readAsBytes();
+        } else {
+          final ioFile = File(file.path);
+          if (ioFile.existsSync()) {
+            bytes = ioFile.readAsBytesSync();
+          }
+        }
+      } catch (_) {
+        bytes = null;
+      }
+      return (path: file.path, bytes: bytes);
+    } catch (e) {
+      debugPrint('HardwareInteroperability.pickImageWithBytes error: $e');
+      return null;
+    }
+  }
+
   /// Selects an image using native camera or gallery.
   /// Returns the local file path, or null if cancelled.
   static Future<String?> pickImage({
@@ -77,12 +111,13 @@ class HardwareInteroperability {
   static Future<String?> pickImageFromCamera({ImagePicker? customPicker}) =>
       pickImage(source: ImageSource.camera, customPicker: customPicker);
 
-  /// Asynchronously uploads a local photo to a Supabase Storage bucket.
-  /// Returns the uploaded path or public URL on success, or falls back to
-  /// returning the local [filePath] when offline or unconfigured.
+  /// Uploads a photo to a Supabase Storage bucket using raw bytes (or File fallback on native).
+  /// Returns the public HTTPS URL on success, or '' when [strictRemote] is true and upload fails.
   static Future<String> uploadPhotoToStorage({
     required String filePath,
     required String bucket,
+    Uint8List? bytes,
+    bool strictRemote = false,
     SupabaseClient? customClient,
   }) async {
     SupabaseClient? client = customClient;
@@ -95,33 +130,41 @@ class HardwareInteroperability {
     }
 
     if (client == null) {
-      debugPrint('Supabase client unavailable. Retaining local file path.');
+      debugPrint('Supabase client unavailable.');
       return filePath;
     }
 
     try {
-      final file = File(filePath);
-      if (!await file.exists()) {
-        debugPrint('Local file does not exist at $filePath');
-        return filePath;
+      Uint8List? payload = bytes;
+      if (payload == null && !kIsWeb) {
+        final file = File(filePath);
+        if (!await file.exists()) {
+          debugPrint('Local file does not exist at $filePath');
+          return strictRemote ? '' : filePath;
+        }
+        payload = await file.readAsBytes();
+      }
+      if (payload == null || payload.isEmpty) {
+        debugPrint('Image bytes unavailable for $filePath');
+        return strictRemote ? '' : filePath;
       }
 
-      final fileName = '${DateTime.now().millisecondsSinceEpoch}_${file.uri.pathSegments.last}';
-      final storagePath = '$bucket/$fileName';
+      final rawName = Uri.tryParse(filePath)?.pathSegments.lastOrNull ?? 'upload.jpg';
+      final safeName = rawName.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
+      final fileName = '${DateTime.now().millisecondsSinceEpoch}_$safeName';
 
-      final bytes = await file.readAsBytes();
       await client.storage.from(bucket).uploadBinary(
             fileName,
-            bytes,
+            payload,
             fileOptions: const FileOptions(upsert: true),
           );
 
       final publicUrl = client.storage.from(bucket).getPublicUrl(fileName);
       debugPrint('Uploaded to Supabase Storage: $publicUrl');
-      return publicUrl.isNotEmpty ? publicUrl : storagePath;
+      return publicUrl.isNotEmpty ? publicUrl : (strictRemote ? '' : '$bucket/$fileName');
     } catch (e) {
-      debugPrint('HardwareInteroperability.uploadPhotoToStorage error: $e. Using local path.');
-      return filePath;
+      debugPrint('HardwareInteroperability.uploadPhotoToStorage error: $e');
+      return strictRemote ? '' : filePath;
     }
   }
 }

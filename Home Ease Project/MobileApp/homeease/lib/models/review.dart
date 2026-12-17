@@ -4,6 +4,7 @@ class Review {
   final String householdId;
   final String workerId;
   final int rating;
+  final int? performanceRating;
   final int? punctualityRating;
   final int? behaviorRating;
   final String comment;
@@ -16,6 +17,7 @@ class Review {
     String? employerId,
     required this.workerId,
     required this.rating,
+    this.performanceRating,
     this.punctualityRating,
     this.behaviorRating,
     required this.comment,
@@ -34,6 +36,8 @@ class Review {
           '',
       workerId: map['worker_id']?.toString() ?? map['workerId']?.toString() ?? '',
       rating: (map['rating'] as num?)?.toInt() ?? 5,
+      performanceRating: (map['performance_rating'] as num?)?.toInt() ??
+          (map['performanceRating'] as num?)?.toInt(),
       punctualityRating: (map['punctuality_rating'] as num?)?.toInt() ??
           (map['punctualityRating'] as num?)?.toInt(),
       behaviorRating: (map['behavior_rating'] as num?)?.toInt() ??
@@ -52,6 +56,7 @@ class Review {
       'employer_id': householdId,
       'worker_id': workerId,
       'rating': rating,
+      if (performanceRating != null) 'performance_rating': performanceRating,
       if (punctualityRating != null) 'punctuality_rating': punctualityRating,
       if (behaviorRating != null) 'behavior_rating': behaviorRating,
       'comment': comment,
@@ -65,6 +70,7 @@ class Review {
     String? householdId,
     String? workerId,
     int? rating,
+    int? performanceRating,
     int? punctualityRating,
     int? behaviorRating,
     String? comment,
@@ -76,6 +82,7 @@ class Review {
       householdId: householdId ?? this.householdId,
       workerId: workerId ?? this.workerId,
       rating: rating ?? this.rating,
+      performanceRating: performanceRating ?? this.performanceRating,
       punctualityRating: punctualityRating ?? this.punctualityRating,
       behaviorRating: behaviorRating ?? this.behaviorRating,
       comment: comment ?? this.comment,

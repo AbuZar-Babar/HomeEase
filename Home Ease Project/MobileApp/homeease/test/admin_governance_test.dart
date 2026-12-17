@@ -597,15 +597,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('NADRA CNIC Document — Tariq Mehmood'), findsOneWidget);
-      expect(find.text('GOVERNMENT OF PAKISTAN • NADRA'), findsOneWidget);
-      expect(find.text('District: Abbottabad (Regional Node 13101)'), findsOneWidget);
-      expect(find.text('Holographic watermark verified by Abbottabad Node.'), findsOneWidget);
+      expect(find.text('Name: Tariq Mehmood'), findsOneWidget);
+      expect(find.text('Status: PendingVerification'), findsOneWidget);
 
       // Close dialog
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
 
-      expect(find.text('GOVERNMENT OF PAKISTAN • NADRA'), findsNothing);
+      expect(find.text('NADRA CNIC Document — Tariq Mehmood'), findsNothing);
     });
 
     testWidgets('ADM-23: Tapping Approve updates worker verificationStatus to Verified', (tester) async {

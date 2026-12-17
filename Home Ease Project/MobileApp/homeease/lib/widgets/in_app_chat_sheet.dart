@@ -15,6 +15,7 @@ class InAppChatSheet extends StatefulWidget {
     super.key,
     this.conversationId,
     this.recipientId,
+    this.bookingId,
     required this.recipientName,
     required this.recipientRole,
     this.serviceContext,
@@ -23,6 +24,7 @@ class InAppChatSheet extends StatefulWidget {
 
   final String? conversationId;
   final String? recipientId;
+  final String? bookingId;
   final String recipientName;
   final String recipientRole;
   final String? serviceContext;
@@ -32,6 +34,7 @@ class InAppChatSheet extends StatefulWidget {
     BuildContext context, {
     String? conversationId,
     String? recipientId,
+    String? bookingId,
     required String recipientName,
     required String recipientRole,
     String? serviceContext,
@@ -44,6 +47,7 @@ class InAppChatSheet extends StatefulWidget {
       builder: (context) => InAppChatSheet(
         conversationId: conversationId,
         recipientId: recipientId,
+        bookingId: bookingId,
         recipientName: recipientName,
         recipientRole: recipientRole,
         serviceContext: serviceContext,
@@ -112,6 +116,8 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
       conversationId: _convId,
       text: text,
       isMe: true,
+      recipientId: widget.recipientId,
+      bookingId: widget.bookingId,
       autoReply: true,
       isUrdu: LocalizationService.isUrdu,
     );

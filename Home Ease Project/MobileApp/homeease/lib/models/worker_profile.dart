@@ -33,11 +33,16 @@ class WorkerProfile {
   final List<String> skillTags;
   final int reviewsCount;
   final String? avatarUrl;
+  final String? email;
   final String? phone;
   final double hourlyRate;
   final List<String> availabilitySlots;
   final String? cnic;
   final String? cnicDocUrl;
+  final String? rejectionReason;
+  final String? payoutProvider;
+  final String? payoutAccountTitle;
+  final String? payoutAccountNumber;
 
   const WorkerProfile({
     this.id = '',
@@ -55,30 +60,39 @@ class WorkerProfile {
     this.city = 'Abbottabad',
     this.area = '',
     this.availabilityStatus = 'Available',
-    this.verificationStatus = 'Verified',
+    this.verificationStatus = 'PendingVerification',
     this.averageRating = 0.0,
     this.profileVisibility = true,
     this.latitude = 34.1983,
     this.longitude = 73.2425,
     this.skillTags = const [],
-    this.reviewsCount = 12,
+    this.reviewsCount = 0,
     this.avatarUrl,
+    this.email,
     this.phone,
     this.hourlyRate = 0.0,
     this.availabilitySlots = const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
     this.cnic,
     this.cnicDocUrl,
+    this.rejectionReason,
+    this.payoutProvider,
+    this.payoutAccountTitle,
+    this.payoutAccountNumber,
   });
 
-  /// Formatted NADRA CNIC number adhering to Abbottabad standard format: 13101-XXXXXXX-X.
+  /// Returns the worker's real CNIC if provided, or 'Not provided'.
   String get formattedCnic {
-    if (cnic != null && cnic!.isNotEmpty) return cnic!;
-    final numDigits = id.replaceAll(RegExp(r'[^0-9]'), '');
-    final seed = numDigits.isEmpty ? '1' : numDigits;
-    final middle = seed.padRight(7, '4567891').substring(0, 7);
-    final last = ((int.tryParse(seed) ?? 1) % 9 + 1).toString();
-    return '13101-$middle-$last';
+    if (cnic != null && cnic!.trim().isNotEmpty) return cnic!.trim();
+    return 'Not provided';
   }
+
+  /// True when admin verification has approved the worker profile.
+  bool get isVerified =>
+      verificationStatus.toLowerCase() == 'verified' ||
+      highlight.toLowerCase() == 'verified';
+
+  /// Formatted hourly rate label (e.g. `PKR 1200/hr` or `Rate not set`).
+  String get rateStr => rate;
 
   /// Empty placeholder representation for uninitialized or unselected worker state.
   static const WorkerProfile empty = WorkerProfile(
@@ -119,6 +133,7 @@ class WorkerProfile {
         map['full_name']?.toString() ??
         map['name']?.toString() ??
         'Domestic Worker';
+    final String? email = profileMap?['email']?.toString() ?? map['email']?.toString();
     final String? avatarUrl = profileMap?['avatar_url']?.toString() ?? map['avatar_url']?.toString();
     final String? phone = profileMap?['phone']?.toString() ?? map['phone']?.toString();
 
@@ -132,7 +147,7 @@ class WorkerProfile {
       hourlyRate = double.tryParse(sanitized) ?? 0.0;
     }
     final String rateStr = map['rate']?.toString() ??
-        (hourlyRate > 0 ? 'PKR ${hourlyRate.toInt()} / hr' : 'PKR 1,500 / hr');
+        (hourlyRate > 0 ? 'PKR ${hourlyRate.toInt()} / hr' : 'Rate not set');
 
     // 4. Skills & Trade Role
     List<String> skillTags = [];
@@ -203,7 +218,7 @@ class WorkerProfile {
     final String locality = map['locality']?.toString() ??
         map['area']?.toString() ??
         map['location']?.toString() ??
-        'Mandian';
+        'Not specified';
     final String city = map['city']?.toString() ?? 'Abbottabad';
     final String location = map['location']?.toString() ?? locality;
     final String area = map['area']?.toString() ?? locality;
@@ -255,9 +270,10 @@ class WorkerProfile {
     final String description = map['description']?.toString() ?? bio;
 
     // 11. Profile Visibility
-    final bool profileVisibility = map['profile_visibility'] == true ||
-        map['profileVisibility'] == true ||
-        map['profile_visibility'] == null;
+    final dynamic rawVis = map.containsKey('profile_visibility')
+        ? map['profile_visibility']
+        : map['profileVisibility'];
+    final bool profileVisibility = rawVis == null ? true : (rawVis == true);
 
     return WorkerProfile(
       id: id,
@@ -283,11 +299,16 @@ class WorkerProfile {
       skillTags: skillTags,
       reviewsCount: reviewsCount,
       avatarUrl: avatarUrl,
+      email: email,
       phone: phone,
       hourlyRate: hourlyRate,
       availabilitySlots: availabilitySlots,
       cnic: map['cnic']?.toString() ?? profileMap?['cnic']?.toString(),
       cnicDocUrl: map['cnic_doc_url']?.toString() ?? map['cnicDocUrl']?.toString(),
+      rejectionReason: map['rejection_reason']?.toString() ?? map['rejectionReason']?.toString(),
+      payoutProvider: map['payout_provider']?.toString() ?? map['payoutProvider']?.toString(),
+      payoutAccountTitle: map['payout_account_title']?.toString() ?? map['payoutAccountTitle']?.toString(),
+      payoutAccountNumber: map['payout_account_number']?.toString() ?? map['payoutAccountNumber']?.toString(),
     );
   }
 
@@ -295,8 +316,12 @@ class WorkerProfile {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'cnic': formattedCnic,
-      if (cnicDocUrl != null) 'cnic_doc_url': cnicDocUrl,
+      if (cnic != null && cnic!.isNotEmpty) 'cnic': cnic,
+      if (cnicDocUrl != null && cnicDocUrl!.isNotEmpty) 'cnic_doc_url': cnicDocUrl,
+      if (rejectionReason != null && rejectionReason!.isNotEmpty) 'rejection_reason': rejectionReason,
+      if (payoutProvider != null && payoutProvider!.isNotEmpty) 'payout_provider': payoutProvider,
+      if (payoutAccountTitle != null && payoutAccountTitle!.isNotEmpty) 'payout_account_title': payoutAccountTitle,
+      if (payoutAccountNumber != null && payoutAccountNumber!.isNotEmpty) 'payout_account_number': payoutAccountNumber,
       'skills': skillTags,
       'experience_years': experienceYears,
       'hourly_rate': hourlyRate > 0
@@ -307,6 +332,7 @@ class WorkerProfile {
       'rating': rating,
       'reviews_count': reviewsCount,
       'verified': verificationStatus == 'Verified',
+      'verification_status': verificationStatus,
       'availability': {
         'status': availabilityStatus.isNotEmpty ? availabilityStatus : availability,
         'slots': availabilitySlots,
@@ -317,8 +343,8 @@ class WorkerProfile {
       'profiles': {
         'id': id,
         'full_name': name,
-        'email': '$id@homeease.com',
-        'phone': phone ?? '+923000000000',
+        if (email != null && email!.isNotEmpty) 'email': email,
+        if (phone != null && phone!.isNotEmpty) 'phone': phone,
         'role': 'worker',
         'avatar_url': avatarUrl,
       },
@@ -350,10 +376,15 @@ class WorkerProfile {
     List<String>? skillTags,
     int? reviewsCount,
     String? avatarUrl,
+    String? email,
     String? phone,
     double? hourlyRate,
     String? cnic,
     String? cnicDocUrl,
+    String? rejectionReason,
+    String? payoutProvider,
+    String? payoutAccountTitle,
+    String? payoutAccountNumber,
   }) {
     return WorkerProfile(
       id: id ?? this.id,
@@ -380,10 +411,15 @@ class WorkerProfile {
       skillTags: skillTags ?? this.skillTags,
       reviewsCount: reviewsCount ?? this.reviewsCount,
       avatarUrl: avatarUrl ?? this.avatarUrl,
+      email: email ?? this.email,
       phone: phone ?? this.phone,
       hourlyRate: hourlyRate ?? this.hourlyRate,
       cnic: cnic ?? this.cnic,
       cnicDocUrl: cnicDocUrl ?? this.cnicDocUrl,
+      rejectionReason: rejectionReason ?? this.rejectionReason,
+      payoutProvider: payoutProvider ?? this.payoutProvider,
+      payoutAccountTitle: payoutAccountTitle ?? this.payoutAccountTitle,
+      payoutAccountNumber: payoutAccountNumber ?? this.payoutAccountNumber,
     );
   }
 }

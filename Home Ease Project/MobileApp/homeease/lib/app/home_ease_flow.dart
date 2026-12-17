@@ -6,7 +6,6 @@ import '../services/job_repository.dart';
 import '../services/booking_repository.dart';
 import '../services/dispute_repository.dart';
 import '../services/localization_service.dart';
-import '../data/sample_data.dart';
 import '../models/worker_profile.dart';
 import '../screens/booking_request_screen.dart';
 import '../screens/bookings_history_screen.dart';
@@ -49,6 +48,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
   String _currentUserRole = 'Household';
   String _workerVerificationStatus = 'PendingVerification'; // 'PendingVerification', 'Verified', 'Rejected', 'RejectedVerification'
   String? _submittedWorkerCnic;
+  WorkerProfile? _currentWorkerProfile;
   String _selectedRoleForSignUp = 'Household';
   
   // Live Workers & Data State
@@ -71,10 +71,16 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
   @override
   void initState() {
     super.initState();
-    _loadLiveWorkers();
-    _loadLiveJobs();
-    _loadLiveBookings();
-    _restoreSession();
+    _initializeApp();
+  }
+
+  Future<void> _initializeApp() async {
+    await _restoreSession();
+    await Future.wait([
+      _loadLiveWorkers(),
+      _loadLiveJobs(),
+      _loadLiveBookings(),
+    ]);
   }
 
   bool _isRootStage() {
@@ -102,11 +108,38 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
   Future<void> _syncWorkerVerificationStatus() async {
     final workerId = SupabaseAuthService().currentUser?.id;
     if (workerId == null || workerId.isEmpty) return;
-    final status = await WorkerRepository().fetchWorkerVerificationStatus(workerId);
+    final profile = await WorkerRepository().fetchWorkerProfileById(workerId);
+    final status = profile?.verificationStatus ??
+        await WorkerRepository().fetchWorkerVerificationStatus(workerId);
     if (!mounted) return;
     setState(() {
+      _currentWorkerProfile = profile;
       _workerVerificationStatus = status;
+      if (profile != null) {
+        if (profile.formattedCnic != 'Not provided') {
+          _submittedWorkerCnic = profile.formattedCnic;
+        }
+        if (profile.availability.isNotEmpty) {
+          _availabilityStatus = profile.availability;
+        }
+        if (profile.availabilitySlots.isNotEmpty) {
+          _availabilitySlots = List.from(profile.availabilitySlots);
+        }
+      }
     });
+  }
+
+  Future<void> _handleLogout() async {
+    await SupabaseAuthService().signOut();
+    if (!mounted) return;
+    setState(() {
+      _bookings.clear();
+      _currentUserRole = 'Household';
+      _workerVerificationStatus = 'PendingVerification';
+      _submittedWorkerCnic = null;
+      _currentWorkerProfile = null;
+    });
+    _goTo(AppStage.signIn, clearHistory: true);
   }
 
   void _goBack() {
@@ -282,11 +315,9 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
   Future<void> _loadLiveBookings() async {
     try {
       final user = SupabaseAuthService().currentUser;
-      final isWorker = (user?.role.toLowerCase() == 'worker') || (_currentUserRole == 'Worker');
-      final effectiveId = user?.id ??
-          (isWorker
-              ? '00000000-0000-0000-0000-000000000010'
-              : '00000000-0000-0000-0000-000000000001');
+      if (user == null) return;
+      final isWorker = (user.role.toLowerCase() == 'worker') || (_currentUserRole == 'Worker');
+      final effectiveId = user.id;
       final bookings = isWorker
           ? await BookingRepository().fetchBookingsForWorker(effectiveId)
           : await BookingRepository().fetchBookingsForHousehold(effectiveId);
@@ -309,6 +340,10 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
         setState(() {
           _currentUserRole = user.role;
         });
+        if (user.role.toLowerCase() == 'worker') {
+          await _syncWorkerVerificationStatus();
+        }
+        await NotificationService().fetchNotifications(userId: user.id);
         await _loadLiveBookings();
       }
     } catch (e) {
@@ -352,7 +387,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
   Widget _buildStageContent(BuildContext context) {
     switch (_stage) {
       case AppStage.splash:
-        return SplashScreen(onAnimationComplete: () {
+        return SplashScreen(onAnimationComplete: () async {
           final auth = SupabaseAuthService();
           if (auth.isAuthenticated) {
             final user = auth.currentUser;
@@ -360,18 +395,24 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
               setState(() {
                 _currentUserRole = 'Admin';
               });
-              _goTo(AppStage.adminDashboard);
+              _goTo(AppStage.adminDashboard, clearHistory: true);
             } else if (user != null && user.role.toLowerCase() == 'worker') {
               setState(() {
                 _currentUserRole = 'Worker';
               });
-              _syncWorkerVerificationStatus();
-              _goTo(AppStage.workerDashboard);
+              await _syncWorkerVerificationStatus();
+              await _loadLiveBookings();
+              await NotificationService().fetchNotifications(userId: user.id);
+              if (!mounted) return;
+              _goTo(AppStage.workerDashboard, clearHistory: true);
             } else {
               setState(() {
                 _currentUserRole = 'Household';
               });
-              _goTo(AppStage.homeSearch);
+              await _loadLiveBookings();
+              await NotificationService().fetchNotifications(userId: user?.id);
+              if (!mounted) return;
+              _goTo(AppStage.homeSearch, clearHistory: true);
             }
           } else {
             _goTo(AppStage.onboarding);
@@ -383,22 +424,31 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
         
       case AppStage.signIn:
         return SignInScreen(
-          onSignIn: () {
+          onSignIn: () async {
+            final user = SupabaseAuthService().currentUser;
             setState(() {
               _currentUserRole = 'Household';
             });
-            _loadLiveBookings();
-            _goTo(AppStage.homeSearch);
+            await _loadLiveBookings();
+            await _loadLiveWorkers();
+            await NotificationService().fetchNotifications(userId: user?.id);
+            if (!mounted) return;
+            _goTo(AppStage.homeSearch, clearHistory: true);
           },
-          onWorkerSignIn: () {
+          onWorkerSignIn: () async {
+            final user = SupabaseAuthService().currentUser;
             setState(() {
               _currentUserRole = 'Worker';
             });
-            _syncWorkerVerificationStatus();
-            _loadLiveBookings();
-            _goTo(AppStage.workerDashboard);
+            await _syncWorkerVerificationStatus();
+            await _loadLiveBookings();
+            await _loadLiveJobs();
+            await NotificationService().fetchNotifications(userId: user?.id);
+            if (!mounted) return;
+            _goTo(AppStage.workerDashboard, clearHistory: true);
           },
           onAdminSignIn: () {
+            final adminEmail = SupabaseAuthService().currentUser?.email ?? 'Admin';
             setState(() {
               _currentUserRole = 'Admin';
             });
@@ -406,10 +456,10 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
               actionType: 'auth',
               title: 'Admin Session Authenticated',
               description: 'System Administrator logged in to governance terminal.',
-              actor: 'Admin (admin@homeease.com)',
+              actor: 'Admin ($adminEmail)',
               severity: 'info',
             );
-            _goTo(AppStage.adminDashboard);
+            _goTo(AppStage.adminDashboard, clearHistory: true);
           },
           onCreateAccount: (role) {
             setState(() {
@@ -424,7 +474,8 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
           initialRole: _selectedRoleForSignUp,
           onCreateAccount: (role, data) async {
             try {
-              await SupabaseAuthService().signUp(
+              final auth = SupabaseAuthService();
+              final createdUser = await auth.signUp(
                 name: data['name'],
                 email: data['email'],
                 phone: data['phone'],
@@ -432,29 +483,49 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
                 role: role,
                 tradeData: role == 'Worker' ? data : null,
               );
+              if (createdUser == null) {
+                final errMsg = auth.lastAuthError ??
+                    'Registration failed. Please verify your details and try again.';
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(errMsg),
+                      backgroundColor: Colors.red.shade700,
+                    ),
+                  );
+                }
+                return;
+              }
               if (!mounted) return;
               setState(() {
                 _currentUserRole = role;
               });
-              _loadLiveBookings();
+              await _loadLiveBookings();
+              await NotificationService().fetchNotifications(userId: createdUser.id);
+              if (!mounted) return;
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Account created as $role successfully.')),
                 );
               }
               if (role == 'Household') {
-                _goTo(AppStage.homeSearch);
+                _goTo(AppStage.homeSearch, clearHistory: true);
               } else {
                 setState(() {
                   _workerVerificationStatus = 'PendingVerification';
                   _submittedWorkerCnic = data['cnic']?.toString();
                 });
-                _goTo(AppStage.workerDashboard);
+                await _syncWorkerVerificationStatus();
+                if (!mounted) return;
+                _goTo(AppStage.workerDashboard, clearHistory: true);
               }
             } catch (e) {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Error creating account: $e')),
+                  SnackBar(
+                    content: Text('Error creating account: $e'),
+                    backgroundColor: Colors.red.shade700,
+                  ),
                 );
               }
             }
@@ -465,17 +536,24 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
         
       case AppStage.homeSearch:
         return HomeSearchScreen(
-          services: SampleData.serviceFilters,
+          services: const [
+            'Cook',
+            'Cleaner',
+            'Nanny',
+            'Caregiver',
+            'Maid',
+            'Electrician',
+            'Plumber',
+            'Painter',
+            'Carpenter',
+          ],
           selectedServices: _selectedServices,
           featuredWorkers: _liveWorkers,
           onToggleService: _toggleService,
           onOpenWorkers: () => _goTo(AppStage.workerList),
           onOpenWorker: (worker) => _selectWorker(worker, AppStage.workerDetail),
           onOpenWorkerMap: () => _goTo(AppStage.workerMap),
-          onLogout: () {
-            SupabaseAuthService().signOut();
-            _goTo(AppStage.signIn);
-          },
+          onLogout: _handleLogout,
           onOpenBookings: () => _goTo(AppStage.bookingsHistory),
           onOpenNotifications: () => NotificationModalSheet.show(context),
           unreadNotificationsCount: _getUnreadNotificationsCount(),
@@ -495,6 +573,9 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
       case AppStage.workerList:
         return WorkerListScreen(
           workers: _liveWorkers,
+          initialCategory: _selectedServices.length == 1
+              ? _selectedServices.first
+              : 'All',
           onBack: _goBack,
           onSelectWorker: (worker) => _selectWorker(worker, AppStage.workerDetail),
         );
@@ -551,15 +632,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
           onToggleLanguage: () => setState(() {}),
           onOpenNotifications: () => NotificationModalSheet.show(context),
           unreadNotificationsCount: _getUnreadNotificationsCount(),
-          onLogout: () async {
-            await SupabaseAuthService().signOut();
-            if (!mounted) return;
-            setState(() {
-              _bookings.clear();
-              _currentUserRole = 'Household';
-            });
-            _goTo(AppStage.signIn);
-          },
+          onLogout: _handleLogout,
           bottomNavigationBar: _buildBottomNav(),
           onRefresh: _loadLiveBookings,
           onStatusChanged: (updated) {
@@ -596,7 +669,18 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
         final allWorkers = _liveWorkers;
         final worker = allWorkers.firstWhere(
           (w) => IdMapping.matchesWorker(w.id, _selectedBooking.workerId),
-          orElse: () => allWorkers.isNotEmpty ? allWorkers.first : WorkerProfile.empty,
+          orElse: () => WorkerProfile(
+            id: _selectedBooking.workerId,
+            name: 'Service Worker',
+            role: _selectedBooking.serviceCategoryId,
+            rating: 0,
+            rate: 'PKR ${_selectedBooking.agreedAmount.toStringAsFixed(0)}',
+            experience: 'Not specified',
+            availability: 'Available',
+            location: _selectedBooking.address,
+            description: '',
+            highlight: '',
+          ),
         );
         return ServiceAgreementScreen(
           booking: _selectedBooking,
@@ -645,7 +729,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
                 _notifications.add(
                   NotificationModel(
                     id: 'notif_${DateTime.now().millisecondsSinceEpoch}',
-                    userId: 'h_1',
+                    userId: SupabaseAuthService().currentUser?.id ?? _selectedBooking.householdId,
                     title: 'Payment Successful',
                     message: 'Your payment (${result.mode.displayName}) TxID ${result.txId} has been confirmed.',
                     type: 'Payment',
@@ -681,70 +765,75 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
             }
           },
           onSubmitReceipt: (txId, receiptPath) async {
-            try {
-              final updated = await BookingRepository().updateBookingStatus(_selectedBooking.id, 'Completed');
-              if (!mounted) return;
-              setState(() {
-                final index = _bookings.indexWhere((b) => IdMapping.matchesBooking(b.id, _selectedBooking.id));
-                if (index != -1) {
-                  _bookings[index] = updated;
-                  _selectedBooking = updated;
-                }
-              });
-            } catch (_) {
-              if (mounted) {
-                setState(() {
-                  final index = _bookings.indexWhere((b) => IdMapping.matchesBooking(b.id, _selectedBooking.id));
-                  if (index != -1) {
-                    final updated = _selectedBooking.copyWith(status: 'Completed');
-                    _bookings[index] = updated;
-                    _selectedBooking = updated;
-                  }
-                });
+            // Preserve Escrow Hold: do NOT mark Booking Completed until worker confirms payment receipt!
+            final synced = _selectedBooking.copyWith(
+              paymentStatus: 'payment_sent',
+              transactionId: txId.isNotEmpty ? txId : _selectedBooking.transactionId,
+              receiptUrl: receiptPath.isNotEmpty ? receiptPath : _selectedBooking.receiptUrl,
+            );
+            if (!mounted) return;
+            setState(() {
+              final index = _bookings.indexWhere((b) => IdMapping.matchesBooking(b.id, _selectedBooking.id));
+              if (index != -1) {
+                _bookings[index] = synced;
               }
-            }
-            if (mounted) {
-              setState(() {
-                _notifications.add(
-                  NotificationModel(
-                    id: 'notif_${DateTime.now().millisecondsSinceEpoch}',
-                    userId: 'h_1',
-                    title: 'Payment Submitted',
-                    message: 'Your payment reference $txId has been uploaded and auto-completed.',
-                    type: 'Payment',
-                    isRead: false,
-                    createdAt: DateTime.now(),
-                  ),
-                );
-              });
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Payment receipt submitted and confirmed!')),
-                );
-                _goTo(AppStage.bookingsHistory);
-              }
+              _selectedBooking = synced;
+              _notifications.add(
+                NotificationModel(
+                  id: 'notif_${DateTime.now().millisecondsSinceEpoch}',
+                  userId: SupabaseAuthService().currentUser?.id ?? _selectedBooking.householdId,
+                  title: 'Payment Sent to Escrow',
+                  message: 'Your payment receipt ($txId) was uploaded. Awaiting worker confirmation.',
+                  type: 'Payment',
+                  isRead: false,
+                  createdAt: DateTime.now(),
+                ),
+              );
+            });
+            await NotificationService().addNotification(
+              NotificationModel(
+                id: 'notif_escrow_${DateTime.now().millisecondsSinceEpoch}',
+                userId: _selectedBooking.workerId,
+                title: 'Payment Receipt Submitted',
+                titleUrdu: 'گھریلو صارف نے ادائیگی کی رسید بھیج دی ہے',
+                message: 'Household submitted payment receipt${txId.isNotEmpty ? " ($txId)" : ""}. Please verify and confirm.',
+                messageUrdu: 'براہ کرم رسید چیک کر کے ادائیگی موصول ہونے کی تصدیق کریں۔',
+                type: 'Payment',
+                isRead: false,
+                createdAt: DateTime.now(),
+              ),
+            );
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Payment receipt submitted! Awaiting worker confirmation.')),
+              );
+              _goTo(AppStage.bookingsHistory);
             }
           },
           onConfirmPayment: () async {
             try {
-              final updated = await BookingRepository().updateBookingStatus(_selectedBooking.id, 'Completed');
+              final updated = await BookingRepository().confirmPaymentReceived(
+                bookingId: _selectedBooking.id,
+                txId: _selectedBooking.transactionId,
+                paymentMethod: _selectedBooking.paymentMethod,
+              );
               if (!mounted) return;
               setState(() {
                 final index = _bookings.indexWhere((b) => IdMapping.matchesBooking(b.id, _selectedBooking.id));
                 if (index != -1) {
                   _bookings[index] = updated;
-                  _selectedBooking = updated;
                 }
+                _selectedBooking = updated;
               });
             } catch (_) {
               if (mounted) {
                 setState(() {
                   final index = _bookings.indexWhere((b) => IdMapping.matchesBooking(b.id, _selectedBooking.id));
+                  final updated = _selectedBooking.copyWith(status: 'Completed', paymentStatus: 'confirmed');
                   if (index != -1) {
-                    final updated = _selectedBooking.copyWith(status: 'Completed');
                     _bookings[index] = updated;
-                    _selectedBooking = updated;
                   }
+                  _selectedBooking = updated;
                 });
               }
             }
@@ -774,6 +863,18 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
                 description: desc,
                 evidencePath: proof,
               );
+              try {
+                final updatedBooking =
+                    await BookingRepository().updateBookingStatus(_selectedBooking.id, 'Disputed');
+                if (mounted) {
+                  final bIdx = _bookings.indexWhere(
+                      (b) => IdMapping.matchesBooking(b.id, updatedBooking.id));
+                  if (bIdx != -1) {
+                    _bookings[bIdx] = updatedBooking;
+                  }
+                  _selectedBooking = updatedBooking;
+                }
+              } catch (_) {}
 
               if (mounted) {
                 setState(() {
@@ -849,22 +950,20 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
         if (_workerVerificationStatus != 'Verified') {
           return WorkerVerificationGateScreen(
             verificationStatus: _workerVerificationStatus,
-            workerName: SupabaseAuthService().currentUser?.fullName,
-            cnic: _submittedWorkerCnic,
+            workerName: _currentWorkerProfile?.name ??
+                SupabaseAuthService().currentUser?.fullName,
+            cnic: _submittedWorkerCnic ?? _currentWorkerProfile?.formattedCnic,
+            location: _currentWorkerProfile?.location,
+            cnicDocUrl: _currentWorkerProfile?.cnicDocUrl,
+            rejectionReason: _currentWorkerProfile?.rejectionReason,
             onRefreshStatus: () async {
               await _syncWorkerVerificationStatus();
               await _loadLiveBookings();
+              await NotificationService().fetchNotifications(
+                userId: SupabaseAuthService().currentUser?.id,
+              );
             },
-            onLogout: () async {
-              await SupabaseAuthService().signOut();
-              if (!mounted) return;
-              setState(() {
-                _currentUserRole = 'Household';
-                _workerVerificationStatus = 'PendingVerification';
-                _submittedWorkerCnic = null;
-              });
-              _goTo(AppStage.signIn, clearHistory: true);
-            },
+            onLogout: _handleLogout,
           );
         }
         final currentWorkerId = SupabaseAuthService().currentUser?.id ?? '00000000-0000-0000-0000-000000000010';
@@ -872,8 +971,12 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
         return WorkerDashboardScreen(
           bookings: workerBookings,
           verificationStatus: _workerVerificationStatus,
-          workerName: SupabaseAuthService().currentUser?.fullName,
-          onRefresh: _loadLiveBookings,
+          workerName: _currentWorkerProfile?.name ?? SupabaseAuthService().currentUser?.fullName,
+          currentWorker: _currentWorkerProfile,
+          onRefresh: () async {
+            await _syncWorkerVerificationStatus();
+            await _loadLiveBookings();
+          },
           onAcceptBooking: (booking) {
             setState(() {
               final index = _bookings.indexWhere((b) => IdMapping.matchesBooking(b.id, booking.id));
@@ -916,35 +1019,20 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
           onBrowseAvailableJobs: () => _goTo(AppStage.workerJobFeed),
           onLanguageChanged: () => setState(() {}),
           bottomNavigationBar: _buildBottomNav(),
-          onLogout: () async {
-            await SupabaseAuthService().signOut();
-            if (!mounted) return;
-            setState(() {
-              _bookings.clear();
-              _currentUserRole = 'Household';
-            });
-            _goTo(AppStage.signIn);
-          },
+          onLogout: _handleLogout,
         );
         
       case AppStage.workerAvailability:
         return WorkerAvailabilityScreen(
           initialStatus: _availabilityStatus,
           initialSlots: _availabilitySlots,
+          verificationStatus: _workerVerificationStatus,
           onBack: null,
           roleBadge: 'Worker',
           onToggleLanguage: () => setState(() {}),
           onOpenNotifications: () => NotificationModalSheet.show(context),
           unreadNotificationsCount: _getUnreadNotificationsCount(),
-          onLogout: () async {
-            await SupabaseAuthService().signOut();
-            if (!mounted) return;
-            setState(() {
-              _bookings.clear();
-              _currentUserRole = 'Household';
-            });
-            _goTo(AppStage.signIn);
-          },
+          onLogout: _handleLogout,
           bottomNavigationBar: _buildBottomNav(),
           onSave: (status, slots) async {
             final workerId = SupabaseAuthService().currentUser?.id ?? '00000000-0000-0000-0000-000000000010';
@@ -977,15 +1065,27 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
         );
         
       case AppStage.notifications:
+        final liveNotifs = NotificationService().notifications.isNotEmpty
+            ? NotificationService().notifications
+            : _notifications;
         return NotificationsScreen(
-          notifications: _notifications,
+          notifications: liveNotifs,
           onBack: _goBack,
-          onClearAll: () {
-            setState(() {
-              _notifications.clear();
-            });
+          onRefresh: () => NotificationService().fetchNotifications(
+            userId: SupabaseAuthService().currentUser?.id,
+          ),
+          onClearAll: () async {
+            await NotificationService().clearAll(
+              userId: SupabaseAuthService().currentUser?.id,
+            );
+            if (mounted) {
+              setState(() {
+                _notifications.clear();
+              });
+            }
           },
           onMarkAsRead: (notif) {
+            NotificationService().markAsRead(notif.id);
             setState(() {
               final index = _notifications.indexWhere((n) => n.id == notif.id);
               if (index != -1) {
@@ -993,7 +1093,9 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
                   id: notif.id,
                   userId: notif.userId,
                   title: notif.title,
+                  titleUrdu: notif.titleUrdu,
                   message: notif.message,
+                  messageUrdu: notif.messageUrdu,
                   type: notif.type,
                   isRead: true,
                   createdAt: notif.createdAt,
@@ -1091,10 +1193,22 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
       case AppStage.workerJobFeed:
         final allWorkers = _liveWorkers;
         final currentWorkerId = SupabaseAuthService().currentUser?.id ?? '00000000-0000-0000-0000-000000000010';
-        final activeWorker = allWorkers.firstWhere(
-          (w) => IdMapping.matchesWorker(w.id, currentWorkerId),
-          orElse: () => allWorkers.isNotEmpty ? allWorkers.first : WorkerProfile.empty,
-        );
+        final activeWorker = _currentWorkerProfile ??
+            allWorkers.firstWhere(
+              (w) => IdMapping.matchesWorker(w.id, currentWorkerId),
+              orElse: () => WorkerProfile(
+                id: currentWorkerId,
+                name: SupabaseAuthService().currentUser?.fullName ?? 'Worker',
+                role: 'Worker',
+                rating: 0,
+                rate: 'Rate not set',
+                experience: 'Not specified',
+                availability: _availabilityStatus,
+                location: 'Not specified',
+                description: '',
+                highlight: _workerVerificationStatus,
+              ),
+            );
         return WorkerJobFeedScreen(
           jobPosts: _jobPosts,
           currentWorker: activeWorker,
@@ -1105,46 +1219,38 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
           },
           onBack: null,
           bottomNavigationBar: _buildBottomNav(),
+          onLogout: _handleLogout,
         );
 
       case AppStage.profile:
         final user = SupabaseAuthService().currentUser;
         final currentId = user?.id ?? '00000000-0000-0000-0000-000000000001';
         final userBookings = _bookings.where((b) => IdMapping.matchesHousehold(b.householdId, currentId)).toList();
+        final userGigsCount = _jobPosts.where((j) => IdMapping.matchesHousehold(j.householdId, currentId)).length;
         return ProfileScreen(
           userRole: _currentUserRole,
           totalBookings: userBookings.length,
-          totalPostedGigs: _jobPosts.length,
+          totalPostedGigs: userGigsCount,
+          primaryLocality: _currentWorkerProfile?.location ??
+              (userBookings.isNotEmpty ? userBookings.first.address : null),
           onLanguageChanged: () => setState(() {}),
           bottomNavigationBar: _buildBottomNav(),
           onBack: _goBack,
-          onLogout: () async {
-            await SupabaseAuthService().signOut();
-            if (!mounted) return;
-            setState(() {
-              _bookings.clear();
-              _currentUserRole = 'Household';
-            });
-            _goTo(AppStage.signIn);
-          },
+          onLogout: _handleLogout,
         );
 
       case AppStage.adminDashboard:
         return AdminDashboardScreen(
           onLogout: () async {
-            await SupabaseAuthService().signOut();
+            final adminEmail = SupabaseAuthService().currentUser?.email ?? 'Admin';
             AuditLogService().logEvent(
               actionType: 'auth',
               title: 'Admin Session Terminated',
               description: 'System Administrator logged out safely.',
-              actor: 'Admin (admin@homeease.com)',
+              actor: 'Admin ($adminEmail)',
               severity: 'info',
             );
-            if (!mounted) return;
-            setState(() {
-              _currentUserRole = 'Household';
-            });
-            _goTo(AppStage.signIn, clearHistory: true);
+            await _handleLogout();
           },
           onLanguageChanged: () => setState(() {}),
         );

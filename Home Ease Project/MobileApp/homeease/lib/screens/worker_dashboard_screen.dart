@@ -8,6 +8,7 @@ import '../services/booking_repository.dart';
 import '../services/dispute_repository.dart';
 import '../services/localization_service.dart';
 import '../services/supabase_auth_service.dart';
+import '../services/worker_repository.dart';
 import '../theme/home_ease_theme.dart';
 import '../widgets/app_scaffold.dart';
 import '../widgets/digital_receipt_dialog.dart';
@@ -15,6 +16,8 @@ import '../widgets/home_ease_widgets.dart';
 import '../widgets/animated_scale_button.dart';
 import '../widgets/payment_gateway_sheet.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 
 class WorkerDashboardScreen extends StatefulWidget {
   const WorkerDashboardScreen({
@@ -22,6 +25,7 @@ class WorkerDashboardScreen extends StatefulWidget {
     required this.bookings,
     required this.verificationStatus,
     this.workerName,
+    this.currentWorker,
     required this.onAcceptBooking,
     required this.onRejectBooking,
     this.onCompleteBooking,
@@ -39,6 +43,7 @@ class WorkerDashboardScreen extends StatefulWidget {
   final List<Booking> bookings;
   final String verificationStatus;
   final String? workerName;
+  final WorkerProfile? currentWorker;
   final ValueChanged<Booking> onAcceptBooking;
   final ValueChanged<Booking> onRejectBooking;
   final ValueChanged<Booking>? onCompleteBooking;
@@ -76,12 +81,14 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
   }
 
   Future<void> _fetchLiveWorkerBookings() async {
+    final user = SupabaseAuthService().currentUser;
+    final workerId = user?.id ?? widget.currentWorker?.id;
+    if (workerId == null || workerId.isEmpty) return;
+
     setState(() => _isLoading = true);
     try {
-      final user = SupabaseAuthService().currentUser;
-      final workerId = user?.id ?? '00000000-0000-0000-0000-000000000010';
       final fresh = await BookingRepository().fetchBookingsForWorker(workerId);
-      if (mounted && (user != null || (fresh.isNotEmpty && widget.bookings.isEmpty))) {
+      if (mounted) {
         setState(() {
           _liveBookings = fresh;
         });
@@ -195,18 +202,19 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
 
       widget.onCompleteBooking?.call(updated);
 
-      final workerProfile = WorkerProfile(
-        id: booking.workerId,
-        name: widget.workerName ?? 'HomeEase Worker',
-        role: booking.serviceCategoryId,
-        rating: 4.9,
-        rate: 'PKR ${booking.agreedAmount.toStringAsFixed(0)}',
-        experience: '3 years',
-        availability: 'Available',
-        location: booking.address,
-        description: 'Verified HomeEase Service Professional',
-        highlight: 'Verified',
-      );
+      final workerProfile = widget.currentWorker ??
+          WorkerProfile(
+            id: booking.workerId,
+            name: widget.workerName ?? 'HomeEase Worker',
+            role: booking.serviceCategoryId,
+            rating: 0,
+            rate: 'PKR ${booking.agreedAmount.toStringAsFixed(0)}',
+            experience: 'Not specified',
+            availability: 'Available',
+            location: booking.address,
+            description: 'HomeEase Service Professional',
+            highlight: widget.verificationStatus,
+          );
 
       final paymentResult = PaymentResult(
         success: true,
@@ -365,6 +373,222 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
     );
   }
 
+  Future<void> _openEditProfileSheet(WorkerProfile worker) async {
+    final locationCtrl = TextEditingController(
+      text: worker.location == 'Not specified' ? '' : worker.location,
+    );
+    final rateCtrl = TextEditingController(
+      text: worker.hourlyRate > 0 ? worker.hourlyRate.toStringAsFixed(0) : '',
+    );
+    final bioCtrl = TextEditingController(text: worker.description);
+    String payoutProvider =
+        (worker.payoutProvider != null && worker.payoutProvider!.isNotEmpty)
+            ? worker.payoutProvider!
+            : 'EasyPaisa';
+    final payoutTitleCtrl = TextEditingController(
+      text: worker.payoutAccountTitle ?? worker.name,
+    );
+    final payoutNumberCtrl = TextEditingController(
+      text: worker.payoutAccountNumber ?? worker.phone ?? '',
+    );
+    double pickedLat = worker.latitude;
+    double pickedLng = worker.longitude;
+    bool saving = false;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: HomeEaseTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.only(
+              left: 20,
+              right: 20,
+              top: 20,
+              bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Edit Service Location & Payout',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: HomeEaseTheme.brand,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: locationCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Service Area / Locality',
+                    prefixIcon: Icon(Icons.location_on_outlined),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: 170,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: FlutterMap(
+                      options: MapOptions(
+                        initialCenter: LatLng(pickedLat, pickedLng),
+                        initialZoom: 13.5,
+                        onTap: (_, latLng) {
+                          setSheetState(() {
+                            pickedLat = latLng.latitude;
+                            pickedLng = latLng.longitude;
+                          });
+                        },
+                      ),
+                      children: [
+                        TileLayer(
+                          urlTemplate:
+                              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                          userAgentPackageName: 'com.homeease.app',
+                        ),
+                        MarkerLayer(
+                          markers: [
+                            Marker(
+                              point: LatLng(pickedLat, pickedLng),
+                              width: 40,
+                              height: 40,
+                              child: const Icon(
+                                Icons.location_on_rounded,
+                                color: HomeEaseTheme.brand,
+                                size: 36,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: rateCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Hourly Rate (PKR)',
+                    prefixIcon: Icon(Icons.payments_outlined),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: bioCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'Bio / Description',
+                    prefixIcon: Icon(Icons.notes_rounded),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  initialValue: payoutProvider,
+                  decoration: const InputDecoration(
+                    labelText: 'Payout Method',
+                    prefixIcon: Icon(Icons.account_balance_wallet_outlined),
+                  ),
+                  items: const ['EasyPaisa', 'JazzCash', 'Bank Transfer']
+                      .map((p) => DropdownMenuItem(value: p, child: Text(p)))
+                      .toList(),
+                  onChanged: (val) {
+                    if (val != null) setSheetState(() => payoutProvider = val);
+                  },
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: payoutNumberCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Payout Mobile / IBAN',
+                    prefixIcon: Icon(Icons.numbers_rounded),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: payoutTitleCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Account Title',
+                    prefixIcon: Icon(Icons.account_circle_outlined),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: saving
+                        ? null
+                        : () async {
+                            setSheetState(() => saving = true);
+                            try {
+                              await WorkerRepository()
+                                  .updateWorkerProfileDetails(
+                                workerId: worker.id,
+                                locality: locationCtrl.text.trim().isNotEmpty
+                                    ? locationCtrl.text.trim()
+                                    : null,
+                                latitude: pickedLat,
+                                longitude: pickedLng,
+                                hourlyRate:
+                                    double.tryParse(rateCtrl.text.trim()),
+                                bio: bioCtrl.text.trim(),
+                                payoutProvider: payoutProvider,
+                                payoutAccountTitle:
+                                    payoutTitleCtrl.text.trim(),
+                                payoutAccountNumber:
+                                    payoutNumberCtrl.text.trim(),
+                              );
+                              if (!ctx.mounted) return;
+                              Navigator.pop(ctx);
+                              await widget.onRefresh?.call();
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Profile & payout updated.'),
+                                    backgroundColor:
+                                        HomeEaseTheme.statusVerified,
+                                  ),
+                                );
+                              }
+                            } catch (e) {
+                              setSheetState(() => saving = false);
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Update failed: $e'),
+                                    backgroundColor:
+                                        HomeEaseTheme.statusConflict,
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: HomeEaseTheme.brand,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: Text(saving ? 'Saving...' : 'Save Changes'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isUrdu = LocalizationService.isUrdu;
@@ -505,6 +729,84 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                   ),
                 ),
               ),
+
+            if (widget.currentWorker != null) ...[
+              HomeEaseCard(
+                color: HomeEaseTheme.white,
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.badge_outlined,
+                            color: HomeEaseTheme.brand, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            widget.currentWorker!.name,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14.5,
+                              color: HomeEaseTheme.textPrimary,
+                            ),
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () =>
+                              _openEditProfileSheet(widget.currentWorker!),
+                          icon: const Icon(Icons.edit_location_alt_outlined,
+                              size: 16),
+                          label: Text(
+                            isUrdu ? 'ترمیم کریں' : 'Edit Profile',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${widget.currentWorker!.role} • ${widget.currentWorker!.rateStr} • ${widget.currentWorker!.experience}',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: HomeEaseTheme.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(Icons.location_on_outlined,
+                            size: 15, color: HomeEaseTheme.muted),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            widget.currentWorker!.location,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: HomeEaseTheme.muted,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if ((widget.currentWorker!.payoutAccountNumber ?? '')
+                        .isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Payout: ${widget.currentWorker!.payoutProvider ?? "Wallet"} • ${widget.currentWorker!.payoutAccountNumber}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: HomeEaseTheme.statusVerified,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
 
             // Milestone Performance Summary Card
             HomeEaseCard(

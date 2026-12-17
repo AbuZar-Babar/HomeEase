@@ -133,24 +133,25 @@ class AuditLogService extends ChangeNotifier {
     ]);
   }
 
-  /// Asynchronously fetches live audit logs from Supabase if online,
-  /// falling back gracefully to deterministic local baseline logs.
+  /// Asynchronously fetches live audit logs from Supabase if online.
+  /// Never retains stale/mock rows when Supabase is connected and returns empty.
   Future<List<AuditLogEntry>> fetchLiveLogs() async {
     final sb = client;
     if (sb != null) {
       try {
         final res = await sb.from('audit_logs').select().order('timestamp', ascending: false);
         final List<dynamic> rows = res as List<dynamic>;
-        if (rows.isNotEmpty) {
-          _logs.clear();
-          for (final r in rows) {
-            _logs.add(AuditLogEntry.fromMap(r as Map<String, dynamic>));
-          }
-          notifyListeners();
-          return List.unmodifiable(_logs);
+        _logs.clear();
+        for (final r in rows) {
+          _logs.add(AuditLogEntry.fromMap(r as Map<String, dynamic>));
         }
+        notifyListeners();
+        return List.unmodifiable(_logs);
       } catch (e) {
-        debugPrint('AuditLogService.fetchLiveLogs error: $e. Falling back to local logs.');
+        debugPrint('AuditLogService.fetchLiveLogs error: $e');
+        _logs.clear();
+        notifyListeners();
+        return const [];
       }
     }
     return List.unmodifiable(_logs);

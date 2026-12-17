@@ -113,18 +113,19 @@ class NotificationService extends ChangeNotifier {
         }
         final dynamic res = await query
             .order('created_at', ascending: false)
-            .timeout(const Duration(milliseconds: 1200), onTimeout: () => []);
+            .timeout(const Duration(seconds: 5), onTimeout: () => []);
         final List<dynamic> rows = res as List<dynamic>;
-        if (rows.isNotEmpty) {
-          _notifications.clear();
-          for (final row in rows) {
-            _notifications.add(NotificationModel.fromMap(row as Map<String, dynamic>));
-          }
-          notifyListeners();
-          return List.unmodifiable(_notifications);
+        _notifications.clear();
+        for (final row in rows) {
+          _notifications.add(NotificationModel.fromMap(row as Map<String, dynamic>));
         }
+        notifyListeners();
+        return List.unmodifiable(_notifications);
       } catch (e) {
-        debugPrint('NotificationService.fetchNotifications error: $e. Falling back to local cache.');
+        debugPrint('NotificationService.fetchNotifications error: $e');
+        _notifications.clear();
+        notifyListeners();
+        return const [];
       }
     }
 
@@ -156,7 +157,7 @@ class NotificationService extends ChangeNotifier {
   }
 
   /// Marks all current notifications as read.
-  Future<void> markAllAsRead() async {
+  Future<void> markAllAsRead({String? userId}) async {
     for (int i = 0; i < _notifications.length; i++) {
       _notifications[i] = _notifications[i].copyWith(isRead: true);
     }
@@ -165,17 +166,30 @@ class NotificationService extends ChangeNotifier {
     final sb = client;
     if (sb != null) {
       try {
-        await sb.from('notifications').update({'is_read': true}).filter('is_read', 'eq', false);
+        var q = sb.from('notifications').update({'is_read': true}).filter('is_read', 'eq', false);
+        if (userId != null && userId.isNotEmpty) {
+          q = q.eq('user_id', userId);
+        }
+        await q;
       } catch (e) {
         debugPrint('NotificationService.markAllAsRead live error: $e');
       }
     }
   }
 
-  /// Clears all notifications.
-  Future<void> clearAll() async {
+  /// Clears all notifications for the current user from memory and Supabase.
+  Future<void> clearAll({String? userId}) async {
     _notifications.clear();
     notifyListeners();
+
+    final sb = client;
+    if (sb != null && userId != null && userId.isNotEmpty) {
+      try {
+        await sb.from('notifications').delete().eq('user_id', userId);
+      } catch (e) {
+        debugPrint('NotificationService.clearAll live error: $e');
+      }
+    }
   }
 
   /// Adds a new notification to the active list and optionally inserts into Supabase.

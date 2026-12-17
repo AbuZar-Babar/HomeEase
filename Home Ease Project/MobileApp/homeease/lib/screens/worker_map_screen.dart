@@ -176,6 +176,18 @@ class WorkerMapScreen extends StatefulWidget {
       icon: Icons.plumbing_rounded,
       accentColor: Color(0xFF06B6D4),
     ),
+    MapTradeFilter(
+      category: 'Painter',
+      labelUr: 'پینٹر',
+      icon: Icons.format_paint_rounded,
+      accentColor: Color(0xFF7C3AED),
+    ),
+    MapTradeFilter(
+      category: 'Carpenter',
+      labelUr: 'بڑھئی',
+      icon: Icons.handyman_rounded,
+      accentColor: Color(0xFFB45309),
+    ),
   ];
 
   @override
@@ -341,11 +353,12 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
     final isUrdu = LocalizationService.isUrdu;
     final filteredWorkers = _getFilteredWorkers();
 
-    // Group workers by locality key for collision dispersion
+    // Group workers by ~1 km grid key so nearby pins disperse cleanly without overlapping
     final Map<String, List<WorkerProfile>> locationClusters = {};
     for (final w in filteredWorkers) {
-      final localityKey = (w.area.isNotEmpty ? w.area : w.location).toLowerCase().trim();
-      locationClusters.putIfAbsent(localityKey, () => []).add(w);
+      final coordKey =
+          '${(w.latitude * 100).round()}_${(w.longitude * 100).round()}';
+      locationClusters.putIfAbsent(coordKey, () => []).add(w);
     }
 
     // Build markers with deterministic dispersion
@@ -419,23 +432,21 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                     userAgentPackageName: 'com.homeease.app',
                     tileProvider: _resolveTileProvider(),
                   ),
+                  if (_selectedWorker != null)
+                    Positioned.fill(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onTap: () {
+                          setState(() {
+                            _selectedWorker = null;
+                          });
+                        },
+                      ),
+                    ),
                   MarkerLayer(markers: markers),
                 ],
               ),
             ),
-
-            // 1b. Translucent dismiss backdrop when preview card is open
-            if (_selectedWorker != null)
-              Positioned.fill(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  onTap: () {
-                    setState(() {
-                      _selectedWorker = null;
-                    });
-                  },
-                ),
-              ),
 
             // 2. Top Header & Dual Filter Rows
             Positioned(
@@ -646,62 +657,71 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
               // Filter Row 2: Trade Category Filter Chips
               SizedBox(
                 height: 48,
-                child: ListView.separated(
+                child: ListView(
                   scrollDirection: Axis.horizontal,
                   clipBehavior: Clip.none,
-                  itemCount: WorkerMapScreen.tradeFilters.length,
-                  separatorBuilder: (context, index) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final filter = WorkerMapScreen.tradeFilters[index];
-                    final isSelected = _selectedCategory.toLowerCase() == filter.category.toLowerCase();
-                    final label = isUrdu ? filter.labelUr : filter.category;
-
-                    return Semantics(
-                      button: true,
-                      selected: isSelected,
-                      label: label,
-                      child: InkWell(
-                        onTap: () => _onCategorySelected(filter.category),
-                        borderRadius: BorderRadius.circular(16),
-                        child: Container(
-                          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? Colors.white
-                                : Colors.white.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: isSelected
-                                  ? Colors.white
-                                  : Colors.white.withValues(alpha: 0.25),
-                              width: 1.2,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                filter.icon,
-                                size: 16,
-                                color: isSelected ? filter.accentColor : Colors.white,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                label,
-                                style: TextStyle(
-                                  color: isSelected ? filter.accentColor : Colors.white,
-                                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                                  fontSize: 12.5,
+                  children: [
+                    Row(
+                      children: [
+                        for (int index = 0; index < WorkerMapScreen.tradeFilters.length; index++) ...[
+                          if (index > 0) const SizedBox(width: 8),
+                          Builder(
+                            builder: (context) {
+                              final filter = WorkerMapScreen.tradeFilters[index];
+                              final isSelected =
+                                  _selectedCategory.toLowerCase() == filter.category.toLowerCase();
+                              final label = isUrdu ? filter.labelUr : filter.category;
+                              return Semantics(
+                                button: true,
+                                selected: isSelected,
+                                label: label,
+                                child: InkWell(
+                                  onTap: () => _onCategorySelected(filter.category),
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: Container(
+                                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? Colors.white
+                                          : Colors.white.withValues(alpha: 0.14),
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? Colors.white
+                                            : Colors.white.withValues(alpha: 0.25),
+                                        width: 1.2,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          filter.icon,
+                                          size: 16,
+                                          color: isSelected ? filter.accentColor : Colors.white,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          label,
+                                          style: TextStyle(
+                                            color: isSelected ? filter.accentColor : Colors.white,
+                                            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                                            fontSize: 12.5,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              );
+                            },
                           ),
-                        ),
-                      ),
-                    );
-                  },
+                        ],
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],

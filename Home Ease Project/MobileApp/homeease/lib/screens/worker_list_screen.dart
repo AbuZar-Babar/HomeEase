@@ -18,11 +18,15 @@ class WorkerListScreen extends StatefulWidget {
     required this.workers,
     required this.onBack,
     required this.onSelectWorker,
+    this.initialCategory = 'All',
+    this.initialArea = 'All Areas',
   });
 
   final List<WorkerProfile> workers;
   final VoidCallback onBack;
   final ValueChanged<WorkerProfile> onSelectWorker;
+  final String initialCategory;
+  final String initialArea;
 
   @override
   State<WorkerListScreen> createState() => _WorkerListScreenState();
@@ -32,16 +36,40 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
   final TextEditingController _searchController = TextEditingController();
   late List<WorkerProfile> _displayWorkers;
 
-  String _selectedCategory = 'All';
-  String _selectedArea = 'All Areas';
+  late String _selectedCategory;
+  late String _selectedArea;
   String _sortBy = 'Recommended';
 
-  final List<String> _categories = ['All', 'Cleaner', 'Cook', 'Nanny', 'Caregiver'];
-  final List<String> _areas = ['All Areas', 'Mandian', 'Jhangi Syedan', 'Supply Bazaar', 'Nawan Shehr', 'PMA Kakul Road'];
+  final List<String> _categories = const [
+    'All',
+    'Cleaner',
+    'Cook',
+    'Nanny',
+    'Caregiver',
+    'Maid',
+    'Electrician',
+    'Plumber',
+    'Painter',
+    'Carpenter',
+  ];
+
+  List<String> get _areas {
+    final seen = <String>{'All Areas'};
+    if (widget.initialArea != 'All Areas' && widget.initialArea.trim().isNotEmpty) {
+      seen.add(widget.initialArea.trim());
+    }
+    for (final w in _displayWorkers) {
+      final loc = (w.location.isNotEmpty ? w.location : w.area).trim();
+      if (loc.isNotEmpty && loc != 'Not specified') seen.add(loc);
+    }
+    return seen.toList();
+  }
 
   @override
   void initState() {
     super.initState();
+    _selectedCategory = _categories.contains(widget.initialCategory) ? widget.initialCategory : 'All';
+    _selectedArea = widget.initialArea.trim().isNotEmpty ? widget.initialArea.trim() : 'All Areas';
     _displayWorkers = widget.workers;
     _fetchLiveWorkers();
   }
@@ -49,7 +77,8 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
   @override
   void didUpdateWidget(WorkerListScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.workers != oldWidget.workers) {
+    if (widget.workers != oldWidget.workers &&
+        (widget.workers.isNotEmpty || _displayWorkers.isEmpty)) {
       _displayWorkers = widget.workers;
     }
   }
@@ -150,8 +179,8 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
       child: AppScaffold(
         title: isUrdu ? 'تصدیق شدہ ورکرز' : 'Verified Professionals',
         subtitle: isUrdu
-            ? 'ایبٹ آباد کے ہنر مند اور قابل اعتماد گھریلو معاونین'
-            : 'Explore certified domestic help nearby in Abbottabad',
+            ? 'قابل اعتماد اور ہنر مند گھریلو معاونین تلاش کریں'
+            : 'Explore certified domestic help in your selected area',
         onBack: widget.onBack,
         trailing: IconButton(
           icon: const Icon(Icons.sort_rounded, color: HomeEaseTheme.brand),
@@ -327,20 +356,20 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
               ...workers.map((worker) {
                 final rec = AIRecommendationEngine.scoreWorker(
                   worker: worker,
-                  targetCategory: worker.role,
-                  targetArea: worker.area.isNotEmpty ? worker.area : worker.location,
+                  targetCategory: _selectedCategory != 'All' ? _selectedCategory : worker.role,
+                  targetArea: _selectedArea != 'All Areas' ? _selectedArea : worker.location,
                 );
                 final matchPercent = (rec.score * 100).toInt();
-                final hourlyRate = worker.hourlyRate > 0 ? worker.hourlyRate.toInt() : 500;
+                final rateLabel = worker.hourlyRate > 0 ? 'PKR ${worker.hourlyRate.toInt()} / hr' : 'Rate not set';
 
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 14),
                   child: Semantics(
                     button: true,
-                    label: '${worker.name}, ${worker.role}, verified professional, '
+                    label: '${worker.name}, ${worker.role}, ${worker.isVerified ? "verified" : "registered"} professional, '
                         'Rating ${worker.rating} out of 5 from ${worker.reviewsCount} reviews, '
                         '${worker.experienceYears} years experience, in ${worker.location}, '
-                        'Rs. $hourlyRate per hour',
+                        '$rateLabel',
                     child: ExcludeSemantics(
                       child: AnimatedScaleTap(
                         onTap: () => widget.onSelectWorker(worker),
@@ -362,23 +391,29 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                               Stack(
                                 clipBehavior: Clip.none,
                                 children: [
-                                  const WorkerAvatar(size: 56, circular: true),
-                                  Positioned(
-                                    bottom: -1,
-                                    right: -1,
-                                    child: Container(
-                                      padding: const EdgeInsets.all(1.5),
-                                      decoration: const BoxDecoration(
-                                        color: Colors.white,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Icon(
-                                        Icons.verified_rounded,
-                                        size: 16,
-                                        color: HomeEaseTheme.statusVerified,
+                                  WorkerAvatar(
+                                    size: 56,
+                                    circular: true,
+                                    imageUrl: worker.avatarUrl,
+                                    initials: worker.name.isNotEmpty ? worker.name[0] : 'W',
+                                  ),
+                                  if (worker.isVerified)
+                                    Positioned(
+                                      bottom: -1,
+                                      right: -1,
+                                      child: Container(
+                                        padding: const EdgeInsets.all(1.5),
+                                        decoration: const BoxDecoration(
+                                          color: Colors.white,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(
+                                          Icons.verified_rounded,
+                                          size: 16,
+                                          color: HomeEaseTheme.statusVerified,
+                                        ),
                                       ),
                                     ),
-                                  ),
                                 ],
                               ),
                               const SizedBox(width: 14),
@@ -516,7 +551,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                                     style: const TextStyle(fontSize: 10, color: HomeEaseTheme.muted),
                                   ),
                                   Text(
-                                    'PKR $hourlyRate / hr',
+                                    rateLabel,
                                     style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w900,

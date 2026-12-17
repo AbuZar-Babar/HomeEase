@@ -154,23 +154,12 @@ void main() {
       await tester.pumpAndSettle();
 
       final state2 = tester.state<WorkerMapScreenState>(find.byType(WorkerMapScreen));
-      // EMPIRICAL BUG REPRODUCTION:
-      // Expected UI Behavior: preview card switches directly to worker_2 (Amina Noor).
-      // Actual Buggy Behavior: child 1b (Positioned.fill GestureDetector at line 431) intercepts the tap,
-      // discarding the pin2 selection and resetting selectedWorker to null!
+      // Fixed behavior: direct pin switching works immediately without backdrop interception.
       expect(
-        state2.selectedWorker,
-        isNull,
-        reason: 'Proves Bug: Translucent backdrop at worker_map_screen.dart:431 intercepts pin taps and prevents direct pin switching.',
+        state2.selectedWorker?.id,
+        equals('worker_2'),
+        reason: 'Direct pin switching works without backdrop blocking taps.',
       );
-      expect(find.text('Amina Noor'), findsNothing);
-
-      // 3. User is forced to tap pin 2 a second time to open it
-      await tester.tap(pin2);
-      await tester.pumpAndSettle();
-
-      final state3 = tester.state<WorkerMapScreenState>(find.byType(WorkerMapScreen));
-      expect(state3.selectedWorker?.id, equals('worker_2'));
       expect(find.text('Amina Noor'), findsOneWidget);
     });
 
@@ -205,14 +194,13 @@ void main() {
       await tester.pumpAndSettle();
 
       final state = tester.state<WorkerMapScreenState>(find.byType(WorkerMapScreen));
-      // EMPIRICAL BUG REPRODUCTION:
-      // Re-tapping the pin hits the backdrop and nullifies selection
+      // Fixed behavior: retapping the selected pin maintains selection instead of dismissing.
       expect(
-        state.selectedWorker,
-        isNull,
-        reason: 'Proves Bug: Retapping pin hits backdrop and dismisses selection.',
+        state.selectedWorker?.id,
+        equals('worker_3'),
+        reason: 'Retapping selected pin maintains selection cleanly.',
       );
-      expect(find.text('Sana Gul'), findsNothing);
+      expect(find.text('Sana Gul'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------

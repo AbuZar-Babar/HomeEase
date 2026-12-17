@@ -89,10 +89,12 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
   }
 
   Future<void> _fetchLiveBookings() async {
+    final auth = SupabaseAuthService();
+    final user = auth.currentUser;
+    if (user == null && widget.bookings.isNotEmpty) return;
+
     setState(() => _isLoading = true);
     try {
-      final auth = SupabaseAuthService();
-      final user = auth.currentUser;
       final isWorker = (user?.role.toLowerCase() == 'worker') ||
           (widget.roleBadge?.toLowerCase() == 'worker');
       final effectiveId = user?.id ??
@@ -158,26 +160,21 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
     }
   }
 
-  WorkerProfile _getWorker(String id) {
+  WorkerProfile _getWorker(String id, {String fallbackName = ''}) {
     return widget.workers.firstWhere(
       (w) => IdMapping.matchesWorker(w.id, id),
-      orElse: () => widget.workers.isNotEmpty
-          ? widget.workers.first
-          : WorkerProfile(
-              id: id,
-              name: 'Domestic Worker',
-              role: 'Worker',
-              rating: 4.8,
-              rate: 'PKR 1500/hr',
-              experience: '3+ years',
-              availability: 'Available',
-              location: 'Abbottabad',
-              description: 'Verified worker in Abbottabad',
-              highlight: 'Top rated',
-              area: 'Abbottabad',
-              hourlyRate: 1500,
-              skillTags: const ['Domestic Work'],
-            ),
+      orElse: () => WorkerProfile(
+        id: id,
+        name: fallbackName.trim().isNotEmpty ? fallbackName.trim() : 'Worker Unavailable',
+        role: 'Service Worker',
+        rating: 0,
+        rate: 'Rate not set',
+        experience: 'Not specified',
+        availability: 'Unknown',
+        location: 'Not specified',
+        description: '',
+        highlight: '',
+      ),
     );
   }
 
@@ -530,7 +527,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                           children: [
                             Expanded(
                               child: OutlinedButton(
-                                onPressed: () => _updateStatus(booking, 'Rejected'),
+                                onPressed: () => _updateStatus(booking, 'Cancelled'),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: HomeEaseTheme.statusConflict,
                                   side: BorderSide(
@@ -592,6 +589,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                                   InAppChatSheet.show(
                                     context,
                                     recipientId: worker.id,
+                                    bookingId: booking.id,
                                     recipientName: worker.name,
                                     recipientRole: worker.role,
                                     serviceContext: '${worker.role} Booking',

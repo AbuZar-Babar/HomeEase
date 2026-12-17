@@ -50,6 +50,8 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
   final TextEditingController _txController = TextEditingController();
   final TextEditingController _otpController = TextEditingController();
   String? _receiptAttachmentPath;
+  Uint8List? _receiptPreviewBytes;
+  bool _isUploadingReceipt = false;
   late String _currentStatus;
   late String _currentPaymentStatus;
   Booking? _updatedBooking;
@@ -69,6 +71,9 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
   @override
   void didUpdateWidget(ServiceAgreementScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.booking != oldWidget.booking) {
+      _updatedBooking = widget.booking;
+    }
     if (widget.booking.status != oldWidget.booking.status) {
       _currentStatus = widget.booking.status;
     }
@@ -181,32 +186,52 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
   }
 
   Future<void> _pickAndUploadReceipt(ImageSource source) async {
-    final localPath = await HardwareInteroperability.pickImage(source: source);
-    if (localPath == null) return;
+    final picked = await HardwareInteroperability.pickImageWithBytes(source: source);
+    if (picked == null || !mounted) return;
 
-    if (!mounted) return;
     setState(() {
-      _receiptAttachmentPath = localPath;
+      _receiptAttachmentPath = picked.path;
+      _receiptPreviewBytes = picked.bytes;
+      _isUploadingReceipt = true;
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(LocalizationService.isUrdu
-            ? 'رسید کی تصویر منسلک ہو گئی۔'
-            : 'Receipt screenshot attached successfully.'),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-
-    // Asynchronously attempt upload to Supabase Storage bucket 'receipts'
-    final uploadedPath = await HardwareInteroperability.uploadPhotoToStorage(
-      filePath: localPath,
-      bucket: 'receipts',
-    );
-    if (mounted && _receiptAttachmentPath == localPath) {
-      setState(() {
-        _receiptAttachmentPath = uploadedPath;
-      });
+    try {
+      final uploadedPath = await HardwareInteroperability.uploadPhotoToStorage(
+        filePath: picked.path,
+        bucket: 'receipts',
+        bytes: picked.bytes,
+        strictRemote: true,
+      );
+      if (mounted) {
+        setState(() {
+          _receiptAttachmentPath = uploadedPath;
+          _isUploadingReceipt = false;
+        });
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(LocalizationService.isUrdu
+                ? 'رسید کی تصویر منسلک ہو گئی۔'
+                : 'Receipt screenshot uploaded successfully.'),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _receiptAttachmentPath = null;
+          _receiptPreviewBytes = null;
+          _isUploadingReceipt = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Receipt upload failed: $e'),
+            backgroundColor: HomeEaseTheme.statusConflict,
+          ),
+        );
+      }
     }
   }
 
@@ -270,6 +295,13 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
   }
 
   Widget _buildImageWidget(String path) {
+    if (_receiptPreviewBytes != null) {
+      return Image.memory(
+        _receiptPreviewBytes!,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _fallbackThumb(),
+      );
+    }
     if (kIsWeb || path.startsWith('http://') || path.startsWith('https://')) {
       return Image.network(
         path,
@@ -353,18 +385,22 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
   }
 
   void _viewDigitalReceipt() {
+    final activeBooking = _updatedBooking ?? widget.booking;
     final result = _lastPaymentResult ??
         PaymentResult(
           success: true,
-          txId: 'EP-${widget.booking.id.hashCode.abs().toString().padLeft(8, '0').substring(0, 8)}',
-          mode: widget.booking.paymentMethod.toLowerCase() == 'jazzcash'
+          txId: (activeBooking.transactionId ?? '').isNotEmpty
+              ? activeBooking.transactionId!
+              : 'REC-${activeBooking.id.length > 8 ? activeBooking.id.substring(0, 8).toUpperCase() : activeBooking.id.toUpperCase()}',
+          mode: activeBooking.paymentMethod.toLowerCase() == 'jazzcash'
               ? PaymentMode.jazzcash
-              : widget.booking.paymentMethod.toLowerCase() == 'stripe'
+              : activeBooking.paymentMethod.toLowerCase() == 'stripe' ||
+                      activeBooking.paymentMethod.toLowerCase() == 'bank_transfer'
                   ? PaymentMode.stripe
-                  : widget.booking.paymentMethod.toLowerCase() == 'cash'
+                  : activeBooking.paymentMethod.toLowerCase() == 'cash'
                       ? PaymentMode.cod
                       : PaymentMode.easypaisa,
-          amount: widget.booking.agreedAmount,
+          amount: activeBooking.agreedAmount,
           timestamp: DateTime.now(),
           payerIdentifier: 'HomeEase Escrow',
           brand: 'Verified Escrow',
@@ -373,7 +409,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
     DigitalReceiptDialog.show(
       context,
       paymentResult: result,
-      booking: widget.booking,
+      booking: activeBooking,
       worker: widget.worker,
     );
   }
@@ -537,7 +573,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
   @override
   Widget build(BuildContext context) {
     final isUrdu = LocalizationService.isUrdu;
-    final booking = widget.booking;
+    final booking = _updatedBooking ?? widget.booking;
     final worker = widget.worker;
     final isWorker = widget.isWorker;
     final statusLower = _currentStatus.toLowerCase().replaceAll(' ', '_');
@@ -778,8 +814,8 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                       const SizedBox(height: 8),
                       Text(
                         'Please transfer PKR ${booking.agreedAmount.toStringAsFixed(0)} manually to the worker via EasyPaisa or JazzCash:\n\n'
-                        '• Account Title: ${worker.name}\n'
-                        '• Mobile Number: ${worker.phone ?? '0312-3456789'}\n\n'
+                        '• Account Title: ${worker.payoutAccountTitle?.isNotEmpty == true ? worker.payoutAccountTitle : worker.name}\n'
+                        '• Account / Mobile: ${worker.payoutAccountNumber?.isNotEmpty == true ? worker.payoutAccountNumber : (worker.phone ?? 'Contact worker for account')}\n\n'
                         'Once done, enter the transaction ID/reference and select the receipt picture.',
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
@@ -831,24 +867,26 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                             ),
                       const SizedBox(height: 16),
                       HomeEaseButton(
-                        label: isUrdu ? 'رسید جمع کرائیں' : 'Submit Payment Receipt',
+                        label: _isUploadingReceipt
+                            ? 'Uploading receipt...'
+                            : (isUrdu ? 'رسید جمع کرائیں' : 'Submit Payment Receipt'),
                         onPressed: () async {
+                          if (_isUploadingReceipt) return;
                           if (_receiptAttachmentPath == null) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(content: Text('Please attach the receipt screenshot.')),
                             );
                             return;
                           }
-                          final txId = _txController.text.trim().isNotEmpty
-                              ? _txController.text.trim()
-                              : 'TXN-${DateTime.now().millisecondsSinceEpoch}';
+                          final txId = _txController.text.trim();
+                          final messenger = ScaffoldMessenger.of(context);
 
                           try {
                             final updated = await BookingRepository().markPaymentSent(
-                              bookingId: widget.booking.id,
+                              bookingId: booking.id,
                               paymentMethod: 'easypaisa',
                               receiptPath: _receiptAttachmentPath,
-                              transactionId: txId,
+                              transactionId: txId.isNotEmpty ? txId : null,
                             );
                             if (mounted) {
                               setState(() {
@@ -856,9 +894,20 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                 _currentPaymentStatus = 'payment_sent';
                               });
                             }
-                          } catch (_) {}
-
-                          widget.onSubmitReceipt(txId, _receiptAttachmentPath!);
+                            widget.onSubmitReceipt(
+                              updated.transactionId ?? txId,
+                              _receiptAttachmentPath!,
+                            );
+                          } catch (e) {
+                            if (mounted) {
+                              messenger.showSnackBar(
+                                SnackBar(
+                                  content: Text('Failed to submit receipt: $e'),
+                                  backgroundColor: HomeEaseTheme.statusConflict,
+                                ),
+                              );
+                            }
+                          }
                         },
                       ),
                     ],
@@ -1137,7 +1186,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                               ],
                             ),
                             const SizedBox(height: 8),
-                            Text('• Reference / TRX ID: ${booking.transactionId ?? (_txController.text.isNotEmpty ? _txController.text : 'TXN-${booking.id.hashCode.abs().toString().take(8)}')}',
+                            Text('• Reference / TRX ID: ${(booking.transactionId ?? '').isNotEmpty ? booking.transactionId : (_txController.text.trim().isNotEmpty ? _txController.text.trim() : 'Not provided')}',
                                 style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 2),
                             Text('• Agreed Amount: PKR ${booking.agreedAmount.toStringAsFixed(0)}',

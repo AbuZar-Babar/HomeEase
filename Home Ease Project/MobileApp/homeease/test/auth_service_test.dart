@@ -20,7 +20,7 @@ void main() {
   // ===========================================================================
   group('Tier 1: Authentication & Role-Based Access - Feature Coverage', () {
     test('AUTH-T1-01: Household user registration creates active household user', () async {
-      final AppUser user = await authService.signUp(
+      final AppUser? user = await authService.signUp(
         name: 'Ahmed Tariq',
         email: 'ahmed.tariq@example.com',
         phone: '+923001122334',
@@ -28,7 +28,8 @@ void main() {
         role: 'Household',
       );
 
-      expect(user.id, isNotEmpty);
+      expect(user, isNotNull);
+      expect(user!.id, isNotEmpty);
       expect(user.fullName, 'Ahmed Tariq');
       expect(user.email, 'ahmed.tariq@example.com');
       expect(user.phone, '+923001122334');
@@ -39,7 +40,7 @@ void main() {
     });
 
     test('AUTH-T1-02: Worker user registration creates active worker user with trade data', () async {
-      final AppUser user = await authService.signUp(
+      final AppUser? user = await authService.signUp(
         name: 'Rashid Minhas',
         email: 'rashid.minhas@example.com',
         phone: '+923018899001',
@@ -54,7 +55,8 @@ void main() {
         },
       );
 
-      expect(user.id, isNotEmpty);
+      expect(user, isNotNull);
+      expect(user!.id, isNotEmpty);
       expect(user.fullName, 'Rashid Minhas');
       expect(user.role, 'Worker');
       expect(user.accountStatus, 'Active');
@@ -175,7 +177,7 @@ void main() {
         role: 'Household',
       );
 
-      expect(newUser.password, complexPass);
+      expect(newUser?.password, complexPass);
 
       await authService.signOut();
       final loggedIn = await authService.signIn(
@@ -212,8 +214,8 @@ void main() {
             role: role,
           );
 
-          expect(registered.role, role);
-          expect(registered.email, testEmail);
+          expect(registered?.role, role);
+          expect(registered?.email, testEmail);
 
           await authService.signOut();
           final authenticated = await authService.signIn(
@@ -242,7 +244,8 @@ void main() {
         password: 'FatimaPassword2026',
         role: 'Household',
       );
-      expect(authService.currentUser?.id, household.id);
+      expect(household, isNotNull);
+      expect(authService.currentUser?.id, household!.id);
       expect(authService.currentUser?.role, 'Household');
 
       // 2. Household signs out
@@ -263,7 +266,8 @@ void main() {
           'bio': 'Expert plumber in Abbottabad',
         },
       );
-      expect(authService.currentUser?.id, worker.id);
+      expect(worker, isNotNull);
+      expect(authService.currentUser?.id, worker!.id);
       expect(authService.currentUser?.role, 'Worker');
 
       // 4. Worker signs out
@@ -279,6 +283,7 @@ void main() {
       expect(restoredHousehold, isNotNull);
       expect(restoredHousehold?.id, household.id);
       expect(restoredHousehold?.fullName, 'Fatima Zahra');
+      expect(household, isNotNull);
       expect(authService.currentUser?.id, household.id);
     });
 

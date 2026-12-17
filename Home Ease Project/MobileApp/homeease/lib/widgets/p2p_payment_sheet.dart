@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../models/worker_profile.dart';
 import '../services/booking_repository.dart';
@@ -85,6 +86,8 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
   P2PPaymentMethod _selectedMethod = P2PPaymentMethod.easypaisa;
   final TextEditingController _trxController = TextEditingController();
   String? _receiptAttachmentPath;
+  Uint8List? _receiptPreviewBytes;
+  bool _isUploadingReceipt = false;
   bool _isSubmitting = false;
   String? _errorMessage;
 
@@ -94,23 +97,37 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
     super.dispose();
   }
 
-  // Account details based on selected payment channel
-  String get _recipientTitle => widget.worker.name.isNotEmpty ? widget.worker.name : 'Authorized Worker';
+  // Account details based on selected payment channel (live worker data only)
+  String get _recipientTitle =>
+      (widget.worker.payoutAccountTitle ?? '').trim().isNotEmpty
+          ? widget.worker.payoutAccountTitle!.trim()
+          : (widget.worker.name.isNotEmpty
+              ? widget.worker.name
+              : 'Authorized Worker');
 
   String get _recipientPhone {
-    if (widget.worker.phone != null && widget.worker.phone!.isNotEmpty) {
-      return widget.worker.phone!;
+    final payoutNo = (widget.worker.payoutAccountNumber ?? '').trim();
+    if (payoutNo.isNotEmpty && payoutNo.length <= 15) {
+      return payoutNo;
     }
-    return _selectedMethod == P2PPaymentMethod.easypaisa ? '0312-9845120' : '0300-8765432';
+    if ((widget.worker.phone ?? '').trim().isNotEmpty) {
+      return widget.worker.phone!.trim();
+    }
+    return 'Not provided — contact worker';
   }
 
-  String get _recipientBankName => 'Meezan Bank Limited';
-  String get _recipientBranch => 'Abbottabad Main Branch (Code 0102)';
+  String get _recipientBankName =>
+      (widget.worker.payoutProvider ?? '').trim().isNotEmpty
+          ? widget.worker.payoutProvider!.trim()
+          : 'Worker Bank / Wallet';
 
   String get _recipientIban {
-    final seed = widget.worker.id.replaceAll(RegExp(r'[^0-9]'), '');
-    final suffix = (seed.isNotEmpty ? seed : '100123456701').padRight(12, '0').substring(0, 12);
-    return 'PK36MEZN00$suffix';
+    final payoutNo = (widget.worker.payoutAccountNumber ?? '').trim();
+    if (payoutNo.isNotEmpty) return payoutNo;
+    if ((widget.worker.phone ?? '').trim().isNotEmpty) {
+      return widget.worker.phone!.trim();
+    }
+    return 'Not configured — contact worker';
   }
 
   void _copyToClipboard(String text, String label) {
@@ -126,27 +143,40 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
 
   Future<void> _pickReceipt(bool fromCamera) async {
     HapticFeedback.selectionClick();
-    final path = fromCamera
-        ? await HardwareInteroperabilityService.pickImageFromCamera()
-        : await HardwareInteroperabilityService.pickImageFromGallery();
+    final picked = await HardwareInteroperability.pickImageWithBytes(
+      source: fromCamera ? ImageSource.camera : ImageSource.gallery,
+    );
 
-    if (path != null && mounted) {
-      setState(() {
-        _receiptAttachmentPath = path;
-        _errorMessage = null;
-      });
+    if (picked == null || !mounted) return;
+    setState(() {
+      _receiptAttachmentPath = picked.path;
+      _receiptPreviewBytes = picked.bytes;
+      _isUploadingReceipt = true;
+      _errorMessage = null;
+    });
 
-      // Background upload to Supabase Storage receipts bucket
-      HardwareInteroperability.uploadPhotoToStorage(
-        filePath: path,
+    try {
+      final uploaded = await HardwareInteroperability.uploadPhotoToStorage(
+        filePath: picked.path,
         bucket: 'receipts',
-      ).then((uploaded) {
-        if (mounted && _receiptAttachmentPath == path) {
-          setState(() {
-            _receiptAttachmentPath = uploaded;
-          });
-        }
-      });
+        bytes: picked.bytes,
+        strictRemote: true,
+      );
+      if (mounted) {
+        setState(() {
+          _receiptAttachmentPath = uploaded;
+          _isUploadingReceipt = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _receiptAttachmentPath = null;
+          _receiptPreviewBytes = null;
+          _isUploadingReceipt = false;
+          _errorMessage = 'Receipt upload failed: $e';
+        });
+      }
     }
   }
 
@@ -221,6 +251,12 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
   }
 
   Future<void> _handlePaymentSent() async {
+    if (_isUploadingReceipt) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please wait for receipt upload to finish.')),
+      );
+      return;
+    }
     // 1. Mandatory Receipt Validation
     if (_receiptAttachmentPath == null || _receiptAttachmentPath!.isEmpty) {
       HapticFeedback.heavyImpact();
@@ -324,7 +360,10 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
           ),
           IconButton(
             icon: const Icon(Icons.close_rounded, color: HomeEaseTheme.statusConflict, size: 20),
-            onPressed: () => setState(() => _receiptAttachmentPath = null),
+            onPressed: () => setState(() {
+              _receiptAttachmentPath = null;
+              _receiptPreviewBytes = null;
+            }),
             tooltip: 'Remove',
           ),
         ],
@@ -333,6 +372,13 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
   }
 
   Widget _buildImage(String path) {
+    if (_receiptPreviewBytes != null) {
+      return Image.memory(
+        _receiptPreviewBytes!,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _fallbackImageThumb(),
+      );
+    }
     if (kIsWeb || path.startsWith('http://') || path.startsWith('https://')) {
       return Image.network(
         path,
@@ -655,8 +701,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                         _recipientPhone,
                       ),
                     ] else ...[
-                      _buildDetailRow('Bank Name', _recipientBankName),
-                      _buildDetailRow('Branch', _recipientBranch, copyable: false),
+                      _buildDetailRow('Provider', _recipientBankName),
                       _buildDetailRow('IBAN / Acc', _recipientIban),
                     ],
                   ],

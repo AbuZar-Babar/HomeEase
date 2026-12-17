@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/chat_message.dart';
 import '../models/worker_profile.dart'; // For IdMapping
@@ -20,6 +21,16 @@ class ChatRepository extends ChangeNotifier {
   static int _msgCounter = 0;
 
   ChatRepository._internal();
+
+  SupabaseClient? _customClient;
+  SupabaseClient? get client {
+    if (_customClient != null) return _customClient;
+    try {
+      return Supabase.instance.client;
+    } catch (_) {
+      return null;
+    }
+  }
 
   final Map<String, List<ChatMessage>> _conversations = {};
   final Map<String, StreamController<List<ChatMessage>>> _streamControllers = {};
@@ -57,8 +68,8 @@ class ChatRepository extends ChangeNotifier {
         _conversations[conversationId]!.isNotEmpty;
   }
 
-  /// Initializes a conversation with greeting messages if it does not already exist.
-  /// If the conversation already contains messages, it preserves them across sheet dismissals.
+  /// Loads live messages from Supabase `public.chat_messages` when online;
+  /// only seeds local greeting messages in offline unit tests (`client == null`).
   void initConversation({
     required String conversationId,
     String? recipientName,
@@ -66,9 +77,37 @@ class ChatRepository extends ChangeNotifier {
     String? serviceContext,
     bool isUrdu = false,
   }) {
+    final sb = client;
+    if (sb != null) {
+      sb
+          .from('chat_messages')
+          .select()
+          .eq('conversation_id', conversationId)
+          .order('created_at', ascending: true)
+          .then((rows) {
+        final currentUserId = sb.auth.currentUser?.id ?? '';
+        final loaded = (rows as List<dynamic>).map((r) {
+          final m = r as Map<String, dynamic>;
+          return ChatMessage(
+            id: m['id']?.toString() ?? '',
+            conversationId: conversationId,
+            text: m['message']?.toString() ?? '',
+            isMe: m['sender_id']?.toString() == currentUserId,
+            senderId: m['sender_id']?.toString() ?? '',
+            senderName: m['sender_name']?.toString() ?? 'User',
+            timestamp: DateTime.tryParse(m['created_at']?.toString() ?? '') ?? DateTime.now(),
+          );
+        }).toList();
+        _conversations[conversationId] = loaded;
+        _notify(conversationId);
+      }).catchError((e) {
+        debugPrint('ChatRepository.initConversation fetch error: $e');
+      });
+      return;
+    }
+
     if (_conversations.containsKey(conversationId) &&
         _conversations[conversationId]!.isNotEmpty) {
-      // Retain existing messages across sheet dismissals
       return;
     }
 
@@ -98,28 +137,47 @@ class ChatRepository extends ChangeNotifier {
     _notify(conversationId);
   }
 
-  /// Sends a message and optionally schedules an automated acknowledgement.
+  /// Sends a message and persists to Supabase `public.chat_messages` when online.
   ChatMessage sendMessage({
     required String conversationId,
     required String text,
     bool isMe = true,
     String? senderId,
     String? senderName,
+    String? recipientId,
+    String? bookingId,
     bool autoReply = false,
     bool isUrdu = false,
   }) {
+    final sb = client;
+    final realSenderId = senderId ?? sb?.auth.currentUser?.id ?? (isMe ? 'user_me' : 'recipient');
     final msg = ChatMessage(
       id: 'msg_${DateTime.now().microsecondsSinceEpoch}_${_msgCounter++}',
       conversationId: conversationId,
       text: text.trim(),
       isMe: isMe,
-      senderId: senderId ?? (isMe ? 'user_me' : 'recipient'),
+      senderId: realSenderId,
       senderName: senderName ?? (isMe ? 'Me' : 'Worker'),
       timestamp: DateTime.now(),
     );
 
     _conversations.putIfAbsent(conversationId, () => []).add(msg);
     _notify(conversationId);
+
+    if (sb != null && IdMapping.isUuid(realSenderId)) {
+      sb.from('chat_messages').insert({
+        'conversation_id': conversationId,
+        if (bookingId != null && IdMapping.isUuid(bookingId)) 'booking_id': bookingId,
+        'sender_id': realSenderId,
+        'sender_name': senderName ?? 'HomeEase User',
+        'sender_role': isMe ? 'sender' : 'recipient',
+        if (recipientId != null && IdMapping.isUuid(recipientId)) 'recipient_id': recipientId,
+        'message': text.trim(),
+      }).then((_) {}, onError: (e) {
+        debugPrint('ChatRepository.sendMessage live insert error: $e');
+      });
+      return msg;
+    }
 
     if (autoReply && isMe) {
       late final Timer timer;

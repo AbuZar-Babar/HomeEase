@@ -33,6 +33,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
   final TextEditingController _descController = TextEditingController();
   int _selectedCategoryIndex = 0;
   String? _evidenceDocumentPath;
+  bool _isUploadingEvidence = false;
 
   final List<Map<String, dynamic>> _disputeCategories = [
     {
@@ -161,32 +162,48 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
   }
 
   Future<void> _pickAndUploadEvidence(ImageSource source) async {
-    final localPath = await HardwareInteroperability.pickImage(source: source);
-    if (localPath == null) return;
+    final picked = await HardwareInteroperability.pickImageWithBytes(source: source);
+    if (picked == null || !mounted) return;
 
-    if (!mounted) return;
     setState(() {
-      _evidenceDocumentPath = localPath;
+      _evidenceDocumentPath = picked.path;
+      _isUploadingEvidence = true;
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(LocalizationService.isUrdu
-            ? 'شواہد کی تصویر منسلک ہو گئی۔'
-            : 'Evidence photo/receipt attached successfully.'),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-
-    // Asynchronously attempt upload to Supabase Storage bucket 'disputes'
-    final uploadedPath = await HardwareInteroperability.uploadPhotoToStorage(
-      filePath: localPath,
-      bucket: 'disputes',
-    );
-    if (mounted && _evidenceDocumentPath == localPath) {
-      setState(() {
-        _evidenceDocumentPath = uploadedPath;
-      });
+    try {
+      final uploadedPath = await HardwareInteroperability.uploadPhotoToStorage(
+        filePath: picked.path,
+        bucket: 'disputes',
+        bytes: picked.bytes,
+        strictRemote: true,
+      );
+      if (mounted) {
+        setState(() {
+          _evidenceDocumentPath = uploadedPath;
+          _isUploadingEvidence = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(LocalizationService.isUrdu
+                ? 'شواہد کی تصویر اپ لوڈ ہو گئی۔'
+                : 'Evidence photo uploaded successfully.'),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _evidenceDocumentPath = null;
+          _isUploadingEvidence = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Evidence upload failed: $e'),
+            backgroundColor: HomeEaseTheme.statusConflict,
+          ),
+        );
+      }
     }
   }
 
@@ -557,8 +574,11 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                       ),
                 const SizedBox(height: 20),
                 HomeEaseButton(
-                  label: isUrdu ? 'تنازعہ جمع کروائیں' : 'Submit for Arbitration',
+                  label: _isUploadingEvidence
+                      ? 'Uploading evidence...'
+                      : (isUrdu ? 'تنازعہ جمع کروائیں' : 'Submit for Arbitration'),
                   onPressed: () {
+                    if (_isUploadingEvidence) return;
                     if (_descController.text.trim().isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Please enter an explanation of the issue.')),
@@ -568,7 +588,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                     widget.onSubmit(
                       selectedCategory,
                       _descController.text.trim(),
-                      _evidenceDocumentPath ?? 'evidence_${widget.booking.id}.jpg',
+                      _evidenceDocumentPath ?? '',
                     );
                   },
                 ),

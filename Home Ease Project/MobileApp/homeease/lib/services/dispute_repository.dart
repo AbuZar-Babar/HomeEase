@@ -91,8 +91,16 @@ class DisputeRepository {
     final sb = client;
     if (sb != null) {
       final targetBookingUuid = IdMapping.toBookingUuid(bookingId);
-      final targetComplainantUuid = IdMapping.toHouseholdUuid(complainantId);
-      final targetRespondentUuid = IdMapping.toWorkerUuid(respondentId);
+      final targetComplainantUuid = IdMapping.isUuid(complainantId)
+          ? complainantId
+          : (IdMapping.householdLegacyToUuid[complainantId] ??
+              IdMapping.workerLegacyToUuid[complainantId] ??
+              complainantId);
+      final targetRespondentUuid = IdMapping.isUuid(respondentId)
+          ? respondentId
+          : (IdMapping.workerLegacyToUuid[respondentId] ??
+              IdMapping.householdLegacyToUuid[respondentId] ??
+              respondentId);
       try {
         final insertMap = {
           'booking_id': targetBookingUuid,
@@ -106,12 +114,12 @@ class DisputeRepository {
           'updated_at': now.toIso8601String(),
         };
         final res = await sb.from('disputes').insert(insertMap).select().maybeSingle();
-        final created = res != null ? Dispute.fromMap(res) : newDispute;
-        _fallbackDisputes.removeWhere((d) => d.id == created.id);
-        _fallbackDisputes.insert(0, created);
-        return created;
+        if (res != null) {
+          return Dispute.fromMap(res);
+        }
       } catch (e) {
-        debugPrint('DisputeRepository.createDispute error: $e. Using local fallback.');
+        debugPrint('DisputeRepository.createDispute error: $e');
+        rethrow;
       }
     }
 
@@ -139,7 +147,7 @@ class DisputeRepository {
   /// Fetches all disputes filed by or against a specific user ID.
   Future<List<Dispute>> fetchDisputesForUser(String userId) async {
     final sb = client;
-    if (sb != null) {
+    if (sb != null && IdMapping.isUuid(userId)) {
       try {
         final res = await sb
             .from('disputes')
@@ -147,7 +155,8 @@ class DisputeRepository {
             .or('complainant_id.eq.$userId,respondent_id.eq.$userId');
         return res.map((m) => Dispute.fromMap(m)).toList();
       } catch (e) {
-        debugPrint('DisputeRepository.fetchDisputesForUser error: $e. Using local fallback.');
+        debugPrint('DisputeRepository.fetchDisputesForUser error: $e');
+        return const [];
       }
     }
     return _fallbackDisputes.where((d) =>
@@ -170,7 +179,8 @@ class DisputeRepository {
             .order('created_at', ascending: false);
         return (res as List).map((m) => Dispute.fromMap(m as Map<String, dynamic>)).toList();
       } catch (e) {
-        debugPrint('DisputeRepository.fetchAllDisputes error: $e. Using fallback.');
+        debugPrint('DisputeRepository.fetchAllDisputes error: $e');
+        return const [];
       }
     }
     return List.unmodifiable(_fallbackDisputes);
@@ -188,9 +198,8 @@ class DisputeRepository {
     final trimmedAdminId = adminId?.trim();
     final now = DateTime.now();
     final sb = client;
-    final targetUuid = IdMapping.toBookingUuid(disputeId);
 
-    if (sb != null) {
+    if (sb != null && IdMapping.isUuid(disputeId)) {
       try {
         final updateMap = <String, dynamic>{
           'status': effectiveResolution,
@@ -200,22 +209,15 @@ class DisputeRepository {
           'resolved_at': now.toIso8601String(),
           'updated_at': now.toIso8601String(),
         };
-        final query = sb.from('disputes').update(updateMap);
-        final res = await (targetUuid != disputeId
-                ? query.or('id.eq.$targetUuid,id.eq.$disputeId')
-                : query.eq('id', targetUuid))
+        final res = await sb
+            .from('disputes')
+            .update(updateMap)
+            .eq('id', disputeId)
             .select()
             .maybeSingle();
         if (res != null) {
           final updated = Dispute.fromMap(res);
-          final idx = _fallbackDisputes.indexWhere((d) => d.id == updated.id);
-          if (idx != -1) {
-            _fallbackDisputes[idx] = updated;
-          } else {
-            _fallbackDisputes.insert(0, updated);
-          }
-
-          // Synchronize linked booking status in Supabase & fallback cache
+          // Synchronize linked booking status in Supabase
           try {
             await BookingRepository().updateBookingDisputeResolution(
               bookingId: updated.bookingId,
@@ -224,11 +226,11 @@ class DisputeRepository {
           } catch (err) {
             debugPrint('DisputeRepository sync booking error: $err');
           }
-
           return updated;
         }
       } catch (e) {
         debugPrint('DisputeRepository.resolveDispute error: $e');
+        rethrow;
       }
     }
 

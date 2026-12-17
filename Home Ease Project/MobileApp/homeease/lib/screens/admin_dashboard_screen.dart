@@ -94,7 +94,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   int get _pendingWorkersCount {
     return _allWorkers
-        .where((w) => w.verificationStatus.toLowerCase() == 'pendingverification')
+        .where((w) => w.verificationStatus.toLowerCase().contains('pending'))
         .length;
   }
 
@@ -104,15 +104,32 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final updated = await WorkerRepository().updateWorkerVerificationStatus(
       workerId: worker.id,
       status: 'Verified',
+      rejectionReason: '',
     );
     if (updated != null) {
+      final adminEmail = SupabaseAuthService().currentUser?.email ?? 'admin@homeease.com';
       _auditService.logEvent(
         actionType: 'verification',
         title: 'Worker Verification Approved',
         description:
             'Approved ${worker.name} (${worker.role}) with CNIC ${worker.formattedCnic} in ${worker.location}.',
-        actor: 'Admin (admin@homeease.com)',
+        actor: 'Admin ($adminEmail)',
         severity: 'success',
+      );
+      await NotificationService().addNotification(
+        NotificationModel(
+          id: 'notif_verif_${DateTime.now().millisecondsSinceEpoch}',
+          userId: worker.id,
+          title: 'Worker Account Approved',
+          titleUrdu: 'آپ کا ورکر اکاؤنٹ منظور ہو گیا ہے',
+          message:
+              'Your profile and CNIC have been verified by Admin. You can now receive bookings and apply to jobs.',
+          messageUrdu:
+              'ایڈمن نے آپ کی پروفائل اور شناختی کارڈ کی تصدیق کر دی ہے۔ اب آپ کام حاصل کر سکتے ہیں۔',
+          type: 'Verification',
+          isRead: false,
+          createdAt: DateTime.now(),
+        ),
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -129,23 +146,51 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         );
         _loadAllData();
       }
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Failed to update worker verification status in database.'),
+          backgroundColor: HomeEaseTheme.statusConflict,
+        ),
+      );
     }
   }
 
-  Future<void> _rejectWorker(WorkerProfile worker) async {
+  Future<void> _rejectWorker(WorkerProfile worker, {String? reason}) async {
     HapticFeedback.heavyImpact();
+    final effectiveReason =
+        (reason != null && reason.trim().isNotEmpty)
+            ? reason.trim()
+            : (worker.rejectionReason?.trim().isNotEmpty == true
+                ? worker.rejectionReason!.trim()
+                : 'Credential mismatch / incomplete CNIC verification.');
     final updated = await WorkerRepository().updateWorkerVerificationStatus(
       workerId: worker.id,
       status: 'Rejected',
+      rejectionReason: effectiveReason,
     );
     if (updated != null) {
+      final adminEmail = SupabaseAuthService().currentUser?.email ?? 'Admin';
       _auditService.logEvent(
         actionType: 'verification',
         title: 'Worker Verification Rejected',
         description:
-            'Rejected verification for ${worker.name} (${worker.role}) due to credential mismatch.',
-        actor: 'Admin (admin@homeease.com)',
+            'Rejected verification for ${worker.name} (${worker.role}): $effectiveReason',
+        actor: 'Admin ($adminEmail)',
         severity: 'danger',
+      );
+      await NotificationService().addNotification(
+        NotificationModel(
+          id: 'notif_verif_${DateTime.now().millisecondsSinceEpoch}',
+          userId: worker.id,
+          title: 'Verification Rejected',
+          titleUrdu: 'آپ کی تصدیق مسترد کر دی گئی ہے',
+          message: 'Reason: $effectiveReason',
+          messageUrdu: 'وجہ: $effectiveReason',
+          type: 'Verification',
+          isRead: false,
+          createdAt: DateTime.now(),
+        ),
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -162,6 +207,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         );
         _loadAllData();
       }
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Failed to reject worker in database.'),
+          backgroundColor: HomeEaseTheme.statusConflict,
+        ),
+      );
     }
   }
 
@@ -169,16 +221,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   Future<void> _adjudicateDispute(Dispute dispute, String resolutionStatus, String notes) async {
     HapticFeedback.mediumImpact();
     try {
+      final adminUser = SupabaseAuthService().currentUser;
+      final adminActor = adminUser?.email ?? 'Admin';
+      final shortDisputeId = dispute.id.length > 8 ? dispute.id.substring(0, 8) : dispute.id;
+
       await DisputeRepository().resolveDispute(
         disputeId: dispute.id,
         resolutionStatus: resolutionStatus,
         resolutionNotes: notes,
-        adminId: SupabaseAuthService().currentUser?.id ?? 'admin_1',
-      );
-
-      await BookingRepository().updateBookingDisputeResolution(
-        bookingId: dispute.bookingId,
-        resolutionStatus: resolutionStatus,
+        adminId: adminUser?.id ?? 'admin_1',
       );
 
       final String actionTitle = resolutionStatus == 'resolved_refund'
@@ -195,30 +246,33 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         actionType: 'dispute',
         title: actionTitle,
         description:
-            'Dispute #${dispute.id.substring(0, 8)} adjudicated with status $resolutionStatus: $notes',
-        actor: 'Admin (admin@homeease.com)',
+            'Dispute #$shortDisputeId adjudicated with status $resolutionStatus: $notes',
+        actor: 'Admin ($adminActor)',
         severity: severity,
       );
 
-      NotificationService().addNotification(
-        NotificationModel(
-          id: 'notif_disp_${DateTime.now().millisecondsSinceEpoch}',
-          userId: dispute.complainantId,
-          title: actionTitle,
-          titleUrdu: resolutionStatus == 'resolved_refund'
-              ? 'شکایت برائے واپسی رقم منظور'
-              : (resolutionStatus == 'resolved_payout'
-                  ? 'شکایت: ورکر کو ادائیگی جاری'
-                  : 'شکایت خارج کر دی گئی'),
-          message:
-              'Dispute #${dispute.id.length > 8 ? dispute.id.substring(0, 8) : dispute.id} has been adjudicated: $notes',
-          messageUrdu:
-              'شکایت #${dispute.id.length > 8 ? dispute.id.substring(0, 8) : dispute.id} کا فیصلہ کر دیا گیا ہے۔',
-          type: 'Dispute',
-          isRead: false,
-          createdAt: DateTime.now(),
-        ),
-      );
+      for (final targetUserId in {dispute.complainantId, dispute.respondentId}) {
+        if (targetUserId.isEmpty) continue;
+        await NotificationService().addNotification(
+          NotificationModel(
+            id: 'notif_disp_${DateTime.now().millisecondsSinceEpoch}_${targetUserId.hashCode.abs()}',
+            userId: targetUserId,
+            title: actionTitle,
+            titleUrdu: resolutionStatus == 'resolved_refund'
+                ? 'شکایت برائے واپسی رقم منظور'
+                : (resolutionStatus == 'resolved_payout'
+                    ? 'شکایت: ورکر کو ادائیگی جاری'
+                    : 'شکایت خارج کر دی گئی'),
+            message:
+                'Dispute #$shortDisputeId has been adjudicated: $notes',
+            messageUrdu:
+                'شکایت #$shortDisputeId کا فیصلہ کر دیا گیا ہے۔',
+            type: 'Dispute',
+            isRead: false,
+            createdAt: DateTime.now(),
+          ),
+        );
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -237,6 +291,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       }
     } catch (e) {
       debugPrint('Error adjudicating dispute: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Dispute adjudication failed: $e'),
+            backgroundColor: HomeEaseTheme.statusConflict,
+          ),
+        );
+      }
     }
   }
 
@@ -446,9 +508,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         LocalizationService.tr('administrator'),
                         style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
                       ),
-                      const Text(
-                        'admin@homeease.com',
-                        style: TextStyle(fontSize: 11, color: HomeEaseTheme.muted),
+                      Text(
+                        SupabaseAuthService().currentUser?.email ?? 'admin@homeease.com',
+                        style: const TextStyle(fontSize: 11, color: HomeEaseTheme.muted),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
@@ -763,17 +825,25 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           isWide: isWide,
           onApproveWorker: _approveWorker,
           onRejectWorker: _rejectWorker,
+          onRejectWithReason: (worker, reason) =>
+              _rejectWorker(worker, reason: reason),
+          onRefresh: _loadAllData,
         );
       case 2:
         return DisputesDesk(
           disputes: _allDisputes,
           isWide: isWide,
+          userNamesById: {
+            for (final w in _allWorkers) w.id: w.name,
+          },
+          onRefresh: _loadAllData,
           onAdjudicateDispute: _adjudicateDispute,
         );
       case 3:
         return AuditLogsDesk(
           auditService: _auditService,
           isWide: isWide,
+          onRefresh: _loadAllData,
         );
       default:
         return AnalyticsDesk(

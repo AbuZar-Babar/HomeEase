@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/worker_profile.dart';
+import 'hardware_interoperability.dart';
 
 /// Production-grade Supabase Authentication Service for HomeEase.
 ///
@@ -23,6 +24,7 @@ class SupabaseAuthService {
   SupabaseClient? _customClient;
   final List<AppUser> _localUsers = [];
   AppUser? _currentUser;
+  String? lastAuthError;
 
   /// Safe accessor for SupabaseClient. Returns null if uninitialized or offline.
   SupabaseClient? get client {
@@ -89,7 +91,7 @@ class SupabaseAuthService {
   }
 
   /// Sign up a new user (Household or Worker) with metadata and role persistence.
-  Future<AppUser> signUp({
+  Future<AppUser?> signUp({
     required String name,
     required String email,
     required String phone,
@@ -111,6 +113,27 @@ class SupabaseAuthService {
     final sb = client;
 
     if (sb != null) {
+      lastAuthError = null;
+      final isWorkerSignup = cleanRole.toLowerCase() == 'worker';
+      final cat = tradeData?['category']?.toString() ?? category ?? 'Cleaner';
+      final List<String> skills = (tradeData?['skills'] is List && (tradeData!['skills'] as List).isNotEmpty)
+          ? (tradeData['skills'] as List).map((e) => e.toString()).toList()
+          : [cat];
+      final expRaw = tradeData?['experience']?.toString() ?? experience ?? '1';
+      final expYears = int.tryParse(expRaw.replaceAll(RegExp(r'[^0-9]'), '')) ?? 1;
+      final rateRaw = tradeData?['rate']?.toString() ?? rate ?? '500';
+      final rateMatch = RegExp(r'\d+(?:\.\d+)?').firstMatch(rateRaw);
+      final hourlyRate = double.tryParse(rateMatch?.group(0) ?? '') ?? 500.0;
+      final bioText = tradeData?['bio']?.toString() ?? bio ?? 'Professional service provider in Abbottabad';
+      final locText = tradeData?['locality']?.toString() ?? locality ?? 'Abbottabad';
+      final double? latVal = double.tryParse(tradeData?['latitude']?.toString() ?? '');
+      final double? lngVal = double.tryParse(tradeData?['longitude']?.toString() ?? '');
+      final cnicText = tradeData?['cnic']?.toString();
+      String? cnicDocUrl = tradeData?['cnicDocUrl']?.toString() ?? tradeData?['cnicPath']?.toString();
+      final payoutProvider = tradeData?['payoutProvider']?.toString();
+      final payoutAccountTitle = tradeData?['payoutAccountTitle']?.toString();
+      final payoutAccountNumber = tradeData?['payoutAccountNumber']?.toString();
+
       try {
         final authRes = await sb.auth.signUp(
           email: cleanEmail,
@@ -119,13 +142,34 @@ class SupabaseAuthService {
             'full_name': cleanName,
             'role': cleanRole.toLowerCase(),
             'phone': cleanPhone,
+            if (isWorkerSignup) ...{
+              'category': cat,
+              'skills': skills,
+              'experience_years': expYears,
+              'hourly_rate': hourlyRate,
+              'locality': locText,
+              if (latVal != null) 'latitude': latVal,
+              if (lngVal != null) 'longitude': lngVal,
+              'bio': bioText,
+              if (cnicText != null && cnicText.isNotEmpty) 'cnic': cnicText,
+              if (cnicDocUrl != null &&
+                  cnicDocUrl.isNotEmpty &&
+                  (cnicDocUrl.startsWith('http://') || cnicDocUrl.startsWith('https://')))
+                'cnic_doc_url': cnicDocUrl,
+              if (payoutProvider != null && payoutProvider.isNotEmpty) 'payout_provider': payoutProvider,
+              if (payoutAccountTitle != null && payoutAccountTitle.isNotEmpty) 'payout_account_title': payoutAccountTitle,
+              if (payoutAccountNumber != null && payoutAccountNumber.isNotEmpty) 'payout_account_number': payoutAccountNumber,
+            },
           },
         );
 
-        if (authRes.user != null) {
-          generatedId = authRes.user!.id;
+        if (authRes.user == null) {
+          lastAuthError = 'Registration did not return a valid Supabase account.';
+          return null;
+        }
+        generatedId = authRes.user!.id;
 
-          // Ensure profile row exists in public.profiles
+        if (authRes.session != null) {
           try {
             await sb.from('profiles').upsert({
               'id': generatedId,
@@ -139,19 +183,19 @@ class SupabaseAuthService {
             debugPrint('Supabase profiles upsert note: $pe');
           }
 
-          // If Worker, populate worker_profiles
-          if (cleanRole.toLowerCase() == 'worker') {
+          if (isWorkerSignup) {
             try {
-              final cat = tradeData?['category']?.toString() ?? category ?? 'Cleaner';
-              final skills = [cat];
-              final expRaw = tradeData?['experience']?.toString() ?? experience ?? '1';
-              final expYears = int.tryParse(expRaw.replaceAll(RegExp(r'[^0-9]'), '')) ?? 1;
-              final rateRaw = tradeData?['rate']?.toString() ?? rate ?? '500';
-              final hourlyRate = double.tryParse(rateRaw.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 500.0;
-              final bioText = tradeData?['bio']?.toString() ?? bio ?? 'Professional service provider in Abbottabad';
-              final locText = tradeData?['locality']?.toString() ?? locality ?? 'Mandian';
-              final cnicText = tradeData?['cnic']?.toString();
-              final cnicDocUrl = tradeData?['cnicDocUrl']?.toString() ?? tradeData?['cnicPath']?.toString();
+              if (cnicDocUrl != null &&
+                  cnicDocUrl.isNotEmpty &&
+                  !cnicDocUrl.startsWith('http://') &&
+                  !cnicDocUrl.startsWith('https://')) {
+                final uploaded = await HardwareInteroperability.uploadPhotoToStorage(
+                  filePath: cnicDocUrl,
+                  bucket: 'verification-docs',
+                  strictRemote: true,
+                );
+                if (uploaded.isNotEmpty) cnicDocUrl = uploaded;
+              }
 
               await sb.from('worker_profiles').upsert({
                 'id': generatedId,
@@ -159,20 +203,31 @@ class SupabaseAuthService {
                 'experience_years': expYears,
                 'hourly_rate': hourlyRate,
                 'locality': locText,
+                if (latVal != null) 'latitude': latVal,
+                if (lngVal != null) 'longitude': lngVal,
                 'bio': bioText,
-                'rating': 5.0,
+                'rating': 0.0,
                 'verified': false,
                 'verification_status': 'PendingVerification',
                 if (cnicText != null && cnicText.isNotEmpty) 'cnic': cnicText,
                 if (cnicDocUrl != null && cnicDocUrl.isNotEmpty) 'cnic_doc_url': cnicDocUrl,
+                if (payoutProvider != null && payoutProvider.isNotEmpty) 'payout_provider': payoutProvider,
+                if (payoutAccountTitle != null && payoutAccountTitle.isNotEmpty) 'payout_account_title': payoutAccountTitle,
+                if (payoutAccountNumber != null && payoutAccountNumber.isNotEmpty) 'payout_account_number': payoutAccountNumber,
               });
             } catch (we) {
               debugPrint('Supabase worker_profiles population note: $we');
             }
           }
         }
+      } on AuthException catch (ae) {
+        lastAuthError = ae.message;
+        debugPrint('Supabase signUp AuthException: ${ae.message}');
+        return null;
       } catch (e) {
+        lastAuthError = 'Registration failed: $e';
         debugPrint('Supabase signUp error: $e');
+        return null;
       }
     }
 
@@ -205,6 +260,7 @@ class SupabaseAuthService {
     final localMatch = _findLocalUser(cleanEmail, password, cleanRole);
 
     final sb = client;
+    lastAuthError = null;
     if (sb != null) {
       try {
         final authRes = await sb.auth.signInWithPassword(
@@ -214,7 +270,6 @@ class SupabaseAuthService {
 
         final authUser = authRes.user;
         if (authUser != null) {
-          // Fetch profile from public.profiles
           Map<String, dynamic>? profile;
           try {
             profile = await sb
@@ -229,9 +284,8 @@ class SupabaseAuthService {
           final dbRole = profile?['role']?.toString().toLowerCase() ??
               authUser.userMetadata?['role']?.toString().toLowerCase();
 
-          // Enforce role consistency
           if (dbRole != null && dbRole.isNotEmpty && dbRole != cleanRole.toLowerCase()) {
-            debugPrint('Role mismatch: registered as $dbRole, attempted as $cleanRole');
+            lastAuthError = 'Account is registered as ${dbRole.toUpperCase()}, not $cleanRole.';
             await sb.auth.signOut();
             return null;
           }
@@ -244,7 +298,7 @@ class SupabaseAuthService {
             email: authUser.email ?? cleanEmail,
             phone: profile?['phone']?.toString() ??
                 authUser.userMetadata?['phone']?.toString() ??
-                '+923000000000',
+                '',
             password: password,
             role: cleanRole,
             accountStatus: 'Active',
@@ -257,23 +311,18 @@ class SupabaseAuthService {
           return appUser;
         }
       } on AuthException catch (ae) {
+        lastAuthError = ae.message;
         debugPrint('Supabase AuthException: ${ae.message}');
-        if (localMatch != null) {
-          _currentUser = localMatch;
-          return localMatch;
-        }
         return null;
       } catch (e) {
+        lastAuthError = 'Sign in failed: $e';
         debugPrint('Supabase signIn general error: $e');
-        if (localMatch != null) {
-          _currentUser = localMatch;
-          return localMatch;
-        }
         return null;
       }
+      return null;
     }
 
-    // Supabase client unavailable (e.g. offline unit test or demo fallback)
+    // Supabase client unavailable (e.g. offline unit tests only)
     if (localMatch != null) {
       _currentUser = localMatch;
       return localMatch;

@@ -15,6 +15,9 @@ class WorkerVerificationGateScreen extends StatefulWidget {
     required this.verificationStatus,
     this.workerName,
     this.cnic,
+    this.location,
+    this.cnicDocUrl,
+    this.rejectionReason,
     required this.onRefreshStatus,
     required this.onLogout,
   });
@@ -22,6 +25,9 @@ class WorkerVerificationGateScreen extends StatefulWidget {
   final String verificationStatus;
   final String? workerName;
   final String? cnic;
+  final String? location;
+  final String? cnicDocUrl;
+  final String? rejectionReason;
   final Future<void> Function() onRefreshStatus;
   final VoidCallback onLogout;
 
@@ -176,6 +182,59 @@ class _WorkerVerificationGateScreenState
                                 fontSize: 12.5,
                                 color: HomeEaseTheme.muted,
                                 fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                          if (widget.location != null &&
+                              widget.location!.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              'Location: ${widget.location}',
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: HomeEaseTheme.muted,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                          if (rejected &&
+                              widget.rejectionReason != null &&
+                              widget.rejectionReason!.trim().isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: HomeEaseTheme.statusConflict
+                                    .withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: HomeEaseTheme.statusConflict
+                                      .withValues(alpha: 0.25),
+                                ),
+                              ),
+                              child: Text(
+                                '${isUrdu ? "وجہ:" : "Admin Note:"} ${widget.rejectionReason!.trim()}',
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  color: HomeEaseTheme.statusConflict,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                          if (widget.cnicDocUrl != null &&
+                              widget.cnicDocUrl!.startsWith('http')) ...[
+                            const SizedBox(height: 12),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: Image.network(
+                                widget.cnicDocUrl!,
+                                height: 120,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) =>
+                                    const SizedBox.shrink(),
                               ),
                             ),
                           ],
