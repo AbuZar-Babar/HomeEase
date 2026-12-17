@@ -1,65 +1,505 @@
-\chapter{Requirement Analysis}\label{ch:req}
+%% =====================================================================
+%%  CHAPTER 2 -- REQUIREMENT ANALYSIS
+%% =====================================================================
+\chapter{Requirement Analysis}
+\label{chap:req}
 
-This chapter presents the Software Requirements Specification (SRS) of the system: its user classes, use cases, functional and non-functional requirements, system sequence models, and external interfaces.
+This chapter presents the Software Requirements Specification (SRS) of HomeEase: its user classes, use case model, mockup-driven requirement identification technique, formal functional requirements, fully dressed use case specifications, analysis-level System Sequence Diagram (SSD), non-functional quality targets, and external interface requirements~\cite{wiegers2013}.
 
-\section{User Classes and Characteristics}\label{sec:userclasses}
-Write user classes (Households, Domestic Workers, Platform Administrators) here.
+\section{User Classes and Characteristics}
+\label{sec:userclasses}
+HomeEase serves three primary human user classes, each routed from a unified authentication entry point (\texttt{HomeEaseFlow}) to dedicated role interfaces backed by PostgreSQL RBAC and Row Level Security (RLS)~\cite{supabase2025}:
+\begin{itemize}
+  \item \textbf{Household User (Client, \texttt{role = 'household'}):} Homeowners and tenants across Abbottabad seeking verified domestic assistance. They access HomeEase on Android or Web, require sub-second XAI match transparency, interactive OpenStreetMap locality browsing, conflict-free booking, P2P receipt submission, digital receipts, and dispute escalation.
+  \item \textbf{Domestic Worker (Service Provider, \texttt{role = 'worker'}):} Electricians, plumbers, cleaners, cooks, carpenters, and caregivers. Many prefer Urdu right-to-left (RTL) navigation and visual iconography over dense English forms. Workers must submit a 13-digit CNIC and CNIC image during sign-up, remain blocked on \texttt{WorkerVerificationGateScreen} until Admin approval, and thereafter manage availability, bid on open jobs, accept bookings, and confirm P2P escrow releases.
+  \item \textbf{Platform Administrator (Moderator, \texttt{role = 'admin'}):} Authorized governance personnel operating the responsive \texttt{AdminDashboardScreen} ($\ge 900\text{\,dp}$ desktop rail / $<900\text{\,dp}$ mobile tabs). They inspect uploaded CNIC documents in \texttt{VerificationDesk}, adjudicate P2P disputes in \texttt{DisputesDesk}, monitor KPIs in \texttt{AnalyticsDesk}, and review immutable \texttt{audit\_logs}.
+\end{itemize}
 
-\section{Use Case Diagram(s)}\label{sec:usecase}
-Insert the Use Case Diagram and actor/use-case descriptions here.
+\clearpage
+\section{Use Case Diagram(s)}
+\label{sec:usecase}
+HomeEase models interactions across three primary human actors (Household User, Domestic Worker, Platform Admin) and three external cloud actors (Supabase Auth \& RLS, OpenStreetMap CDN, Supabase Storage). \figref{fig:usecase} presents the complete 100\% System Use Case Diagram.
 
-\section{Requirement Identifying Technique}\label{sec:mockup}
-Describe the requirement identifying technique used here.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.60\textheight,keepaspectratio]{Use_Case_Diagram.png}
+  \caption{HomeEase 100\% System Use Case Diagram}
+  \label{fig:usecase}
+\end{figure}
 
-\section{Functional Requirements}\label{sec:fr}
+\section{Requirement Identifying Technique}
+\label{sec:mockup}
+Functional requirements for HomeEase were elicited through \textbf{mockup-based and iterative scenario requirement analysis}~\cite{wiegers2013,pressman2020} combined with field interviews in Abbottabad and gap analysis of existing platforms~\cite{mahir2025,kamkaj2025}. Core user journeys were partitioned into ten screen groups: M1 (Splash \& Auth), M2 (Worker CNIC Sign-Up \& Verification Gate), M3 (Household Search \& XAI Ranked List), M4 (Interactive Abbottabad OSM Map), M5 (Worker Detail \& Conflict-Guarded Booking), M6 (Bidirectional Job Posting \& Worker Job Feed), M7 (P2P Escrow Sheet \& Digital Receipt), M8 (Rating, Review \& Dispute Reporting), M9 (Bilingual EN/Urdu RTL \& Notifications), and M10 (Responsive Admin Governance Desks).
+
+\section{Functional Requirements}
+\label{sec:fr}
+\tabref{tab:frformat} summarizes the fourteen feature-level functional requirements across Household, Worker, and Administrator modules, followed by formal specification tables (\tabref{tab:fr_hh_01}--\tabref{tab:fr_adm_04}).
+
+\begin{center}
+\small
+\begin{longtable}{|L{3.5cm}|L{5.8cm}|L{4.5cm}|}
+  \caption{Functional requirements summary across HomeEase modules}\label{tab:frformat} \\
+  \hline
+  \textbf{Feature (Mockup, UI)} & \textbf{Functional Requirement (ID: Statement)} & \textbf{Business Rule} \\ \hline
+  \endfirsthead
+  \hline
+  \textbf{Feature (Mockup, UI)} & \textbf{Functional Requirement (ID: Statement)} & \textbf{Business Rule} \\ \hline
+  \endhead
+  Auth \& Role Routing (M1) & FR-HH-01: GoTrue Auth \& Role Session & Persist role in \texttt{profiles}; restore JWT at launch. \\ \hline
+  XAI Worker Search (M3) & FR-HH-02: 3-Factor XAI Ranking & 50\% Cosine + 35\% Haversine + 15\% Bayesian. \\ \hline
+  OSM Map Discovery (M4) & FR-HH-03: Abbottabad Map Explorer & Plot only approved workers across 9 localities. \\ \hline
+  Job Posting (M6) & FR-HH-04: Open Job Creation & Require category, locality, date, and PKR budget. \\ \hline
+  Direct Booking (M5) & FR-HH-05: Interval-Guarded Booking & Reject overlapping slots for the same worker. \\ \hline
+  P2P Payment (M7) & FR-HH-06: Receipt \& Txn ID Escrow & Upload proof to \texttt{receipts}; set \texttt{payment\_submitted}. \\ \hline
+  Worker CNIC KYC (M2) & FR-WK-01: 13-Digit CNIC \& Image & Upload to \texttt{verification-docs}; init \texttt{pending}. \\ \hline
+  Approval Gate (M2) & FR-WK-02: Blocking Gate Screen & Lock dashboard until \texttt{verification\_status = approved}. \\ \hline
+  Job Feed \& Bids (M6) & FR-WK-03: Local Gig Bidding & Only approved workers can submit bids. \\ \hline
+  Escrow Release (M7) & FR-WK-04: Confirm Release / Receipt & Transition to \texttt{completed}; show Digital Receipt. \\ \hline
+  Admin CNIC Desk (M10) & FR-ADM-01: Approve / Reject CNIC & Log every decision to \texttt{audit\_logs}. \\ \hline
+  Dispute Ruling (M8/M10) & FR-ADM-02: Evidence-Backed Ruling & Inspect \texttt{disputes} bucket; resolve/dismiss. \\ \hline
+  KPIs \& Audit (M10) & FR-ADM-03: Analytics \& Audit Trail & Responsive $\ge 900\text{\,dp}$ rail / $<900\text{\,dp}$ tabs. \\ \hline
+  Bilingual \& Alerts (M9) & FR-SHR-01: EN/UR RTL \& Notifications & Instant runtime RTL flip; localized alerts. \\ \hline
+\end{longtable}
+\end{center}
+
 \begin{table}[H]
   \centering
-  \caption{Functional requirements}
-  \label{tab:frformat}
-  \begin{tabular}{|L{3.2cm}|L{6.3cm}|L{4.6cm}|}
+  \caption{FR-HH-01: Role-Based Authentication and Session Restoration}
+  \label{tab:fr_hh_01}
+  \small
+  \begin{tabular}{|L{3.8cm}|L{10.0cm}|}
     \hline
-    \textbf{Feature (mockup, UI element)} & \textbf{Functional requirement (ID: statement)} & \textbf{Business rule} \\ \hline
-    {[}Feature name] (M1, [element]) & FRx.y: The system shall [expected behaviour]. & {[}Business rule] \\ \hline
+    \textbf{Identifier} & FR-HH-01 \\ \hline
+    \textbf{Title} & Role-Based Authentication and Session Restoration \\ \hline
+    \textbf{Requirement} & The system shall register and authenticate users via Supabase GoTrue email/password, persist role metadata (\texttt{household}, \texttt{worker}, \texttt{admin}) in \texttt{public.profiles}, and restore sessions automatically on launch via \texttt{SplashScreen}. \\ \hline
+    \textbf{Source} & UC-HH-01 \\ \hline
+    \textbf{Rationale} & Ensures every client session enters the exact role workspace enforced by PostgreSQL RLS. \\ \hline
+    \textbf{Business Rules} & Unauthenticated sessions route to \texttt{SignInScreen}; role switches require distinct accounts. \\ \hline
   \end{tabular}
 \end{table}
 
-\section{Detailed Use Case}\label{sec:detaileduc}
-Insert dressed use case specification tables here.
-
-\section{System Sequence Diagram (Analysis Level)}\label{sec:ssd}
-Insert analysis-level System Sequence Diagram(s) here.
-
-\section{Non-Functional Requirements}\label{sec:nfr}
 \begin{table}[H]
   \centering
-  \caption{Non-functional requirements}
-  \label{tab:nfr}
-  \begin{tabular}{|c|L{3cm}|L{9cm}|}
+  \caption{FR-HH-02: Explainable AI (XAI) Worker Search and Rationale Badges}
+  \label{tab:fr_hh_02}
+  \small
+  \begin{tabular}{|L{3.8cm}|L{10.0cm}|}
     \hline
-    \textbf{ID} & \textbf{Category} & \textbf{Requirement} \\ \hline
-    NFR-01 & Performance & \\ \hline
-    NFR-02 & Security & \\ \hline
+    \textbf{Identifier} & FR-HH-02 \\ \hline
+    \textbf{Title} & Explainable AI (XAI) Worker Search and Rationale Badges \\ \hline
+    \textbf{Requirement} & \texttt{AIRecommendationEngine} shall rank approved workers using cosine skill similarity (50\%), Haversine distance decay (35\%), and Bayesian-smoothed ratings (15\%), rendering match percentages and plain-language explanation chips on \texttt{WorkerListScreen}. \\ \hline
+    \textbf{Source} & UC-HH-02 \\ \hline
+    \textbf{Rationale} & Eliminates opaque black-box matching and prevents 1-review rating inflation~\cite{ribeiro2016}. \\ \hline
+    \textbf{Business Rules} & Only workers with \texttt{verification\_status = 'approved'} are eligible for ranking. \\ \hline
   \end{tabular}
 \end{table}
 
-\subsection{Reliability}
-Write reliability requirements here.
+\begin{table}[H]
+  \centering
+  \caption{FR-HH-03: Interactive OpenStreetMap Abbottabad Discovery}
+  \label{tab:fr_hh_03}
+  \small
+  \begin{tabular}{|L{3.8cm}|L{10.0cm}|}
+    \hline
+    \textbf{Identifier} & FR-HH-03 \\ \hline
+    \textbf{Title} & Interactive OpenStreetMap Abbottabad Discovery \\ \hline
+    \textbf{Requirement} & \texttt{WorkerMapScreen} shall display approved workers and nine Abbottabad locality centroids over OpenStreetMap tiles via \texttt{flutter\_map}, allowing marker taps to open \texttt{WorkerDetailScreen}. \\ \hline
+    \textbf{Source} & UC-HH-03 \\ \hline
+    \textbf{Rationale} & Helps households assess physical proximity across Abbottabad's hilly neighborhoods~\cite{osm2025}. \\ \hline
+    \textbf{Business Rules} & Coordinates default to Abbottabad's nine seeded zones when live GPS is unavailable. \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{FR-HH-04: Open Job Posting and Bid Acceptance}
+  \label{tab:fr_hh_04}
+  \small
+  \begin{tabular}{|L{3.8cm}|L{10.0cm}|}
+    \hline
+    \textbf{Identifier} & FR-HH-04 \\ \hline
+    \textbf{Title} & Open Job Posting and Bid Acceptance \\ \hline
+    \textbf{Requirement} & Households shall publish open jobs on \texttt{PostJobScreen} specifying category, locality, date, description, and PKR budget, inspect incoming worker bids, and convert an accepted bid into a confirmed \texttt{bookings} row. \\ \hline
+    \textbf{Source} & UC-HH-04 \\ \hline
+    \textbf{Rationale} & Enables competitive price discovery alongside direct hiring. \\ \hline
+    \textbf{Business Rules} & Accepting a bid updates \texttt{job\_applications.status = 'accepted'} and \texttt{jobs.status = 'in\_progress'}. \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{FR-HH-05: Direct Booking and Time-Interval Conflict Guard}
+  \label{tab:fr_hh_05}
+  \small
+  \begin{tabular}{|L{3.8cm}|L{10.0cm}|}
+    \hline
+    \textbf{Identifier} & FR-HH-05 \\ \hline
+    \textbf{Title} & Direct Booking and Time-Interval Conflict Guard \\ \hline
+    \textbf{Requirement} & \texttt{BookingConflictEngine} shall validate every booking request against the worker's active bookings and throw \texttt{BookingConflictException} if $[t_{\text{start}}, t_{\text{end}})$ overlaps an existing non-cancelled slot. \\ \hline
+    \textbf{Source} & UC-HH-05 \\ \hline
+    \textbf{Rationale} & Prevents double-booking collisions prior to database insertion. \\ \hline
+    \textbf{Business Rules} & Cancelled and completed bookings do not block new time slots. \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{FR-HH-06: Multi-Mode Payment and P2P Escrow Receipt Submission}
+  \label{tab:fr_hh_06}
+  \small
+  \begin{tabular}{|L{3.8cm}|L{10.0cm}|}
+    \hline
+    \textbf{Identifier} & FR-HH-06 \\ \hline
+    \textbf{Title} & Multi-Mode Payment and P2P Escrow Receipt Submission \\ \hline
+    \textbf{Requirement} & The system shall support Easypaisa, JazzCash, Stripe, and COD via \texttt{PaymentGatewaySheet}, upload P2P receipt images to the \texttt{receipts} bucket via \texttt{P2PPaymentSheet}, persist \texttt{transaction\_id}, and transition booking status to \texttt{payment\_submitted}. \\ \hline
+    \textbf{Source} & UC-HH-06 \\ \hline
+    \textbf{Rationale} & Provides verifiable payment evidence compatible with Pakistani mobile wallets~\cite{sbp2024}. \\ \hline
+    \textbf{Business Rules} & P2P transfer submission triggers an unread notification to the assigned worker. \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{FR-WK-01: Mandatory 13-Digit CNIC Capture and Document Upload}
+  \label{tab:fr_wk_01}
+  \small
+  \begin{tabular}{|L{3.8cm}|L{10.0cm}|}
+    \hline
+    \textbf{Identifier} & FR-WK-01 \\ \hline
+    \textbf{Title} & Mandatory 13-Digit CNIC Capture and Document Upload \\ \hline
+    \textbf{Requirement} & When registering as a Worker on \texttt{SignUpScreen}, the system shall validate a 13-digit CNIC number, require a CNIC photo, upload it to \texttt{verification-docs}, and store \texttt{cnic\_doc\_url} with \texttt{verification\_status = 'pending'}. \\ \hline
+    \textbf{Source} & UC-WK-01 \\ \hline
+    \textbf{Rationale} & Establishes identity accountability before any worker enters the marketplace~\cite{nadra2025}. \\ \hline
+    \textbf{Business Rules} & Worker sign-up cannot complete without both valid CNIC digits and an attached image. \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{FR-WK-02: Blocking Worker Verification Gate}
+  \label{tab:fr_wk_02}
+  \small
+  \begin{tabular}{|L{3.8cm}|L{10.0cm}|}
+    \hline
+    \textbf{Identifier} & FR-WK-02 \\ \hline
+    \textbf{Title} & Blocking Worker Verification Gate \\ \hline
+    \textbf{Requirement} & \texttt{HomeEaseFlow} shall intercept any authenticated worker whose \texttt{verification\_status} is \texttt{pending} or \texttt{rejected} and render \texttt{WorkerVerificationGateScreen} with live status refresh and sign-out controls. \\ \hline
+    \textbf{Source} & UC-WK-01 \\ \hline
+    \textbf{Rationale} & Guarantees unvetted or rejected accounts cannot access job feeds or bookings. \\ \hline
+    \textbf{Business Rules} & Rejected workers see the administrator's rejection notice on the gate screen. \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{FR-WK-03: Worker Job Feed, Bidding, and Availability Management}
+  \label{tab:fr_wk_03}
+  \small
+  \begin{tabular}{|L{3.8cm}|L{10.0cm}|}
+    \hline
+    \textbf{Identifier} & FR-WK-03 \\ \hline
+    \textbf{Title} & Worker Job Feed, Bidding, and Availability Management \\ \hline
+    \textbf{Requirement} & Approved workers shall browse open jobs in \texttt{WorkerJobFeedScreen}, submit bids into \texttt{job\_applications}, accept/reject direct bookings in \texttt{WorkerDashboardScreen}, and toggle availability in \texttt{WorkerAvailabilityScreen}. \\ \hline
+    \textbf{Source} & UC-WK-02 \\ \hline
+    \textbf{Rationale} & Gives workers direct control over workload, pricing proposals, and schedule capacity. \\ \hline
+    \textbf{Business Rules} & Duplicate bids by the same worker on the same job are prevented. \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{FR-WK-04: Escrow Release Confirmation and Digital Receipt}
+  \label{tab:fr_wk_04}
+  \small
+  \begin{tabular}{|L{3.8cm}|L{10.0cm}|}
+    \hline
+    \textbf{Identifier} & FR-WK-04 \\ \hline
+    \textbf{Title} & Escrow Release Confirmation and Digital Receipt \\ \hline
+    \textbf{Requirement} & Workers shall inspect submitted P2P receipt evidence and confirm funds received, transitioning the booking to \texttt{completed} and triggering \texttt{DigitalReceiptDialog} and \texttt{RatingReviewScreen} eligibility. \\ \hline
+    \textbf{Source} & UC-WK-03 \\ \hline
+    \textbf{Rationale} & Ensures mutual confirmation before closing an escrow transaction. \\ \hline
+    \textbf{Business Rules} & If payment proof is invalid, the worker may escalate to a dispute instead of releasing. \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{FR-ADM-01: Administrative Worker CNIC Inspection and Approval}
+  \label{tab:fr_adm_01}
+  \small
+  \begin{tabular}{|L{3.8cm}|L{10.0cm}|}
+    \hline
+    \textbf{Identifier} & FR-ADM-01 \\ \hline
+    \textbf{Title} & Administrative Worker CNIC Inspection and Approval \\ \hline
+    \textbf{Requirement} & \texttt{VerificationDesk} shall display pending worker profiles alongside their uploaded CNIC number and \texttt{verification-docs} image, enabling Admins to approve or reject with an immutable \texttt{audit\_logs} entry. \\ \hline
+    \textbf{Source} & UC-ADM-01 \\ \hline
+    \textbf{Rationale} & Centralizes KYC quality control under audited admin governance. \\ \hline
+    \textbf{Business Rules} & Approval sets both \texttt{verified = true} and \texttt{verification\_status = 'approved'}. \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{FR-ADM-02: Dispute Adjudication and Evidence Review}
+  \label{tab:fr_adm_02}
+  \small
+  \begin{tabular}{|L{3.8cm}|L{10.0cm}|}
+    \hline
+    \textbf{Identifier} & FR-ADM-02 \\ \hline
+    \textbf{Title} & Dispute Adjudication and Evidence Review \\ \hline
+    \textbf{Requirement} & \texttt{DisputesDesk} shall list booking disputes with complainant/respondent metadata and \texttt{disputes} bucket evidence, allowing Admins to record resolution notes and transition status to \texttt{resolved} or \texttt{dismissed}. \\ \hline
+    \textbf{Source} & UC-ADM-02 \\ \hline
+    \textbf{Rationale} & Provides neutral mediation for contested P2P payments or service quality. \\ \hline
+    \textbf{Business Rules} & Every ruling sets \texttt{admin\_id}, \texttt{resolved\_at}, and appends to \texttt{audit\_logs}. \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{FR-ADM-03: Responsive Admin Analytics and Audit Log Governance}
+  \label{tab:fr_adm_03}
+  \small
+  \begin{tabular}{|L{3.8cm}|L{10.0cm}|}
+    \hline
+    \textbf{Identifier} & FR-ADM-03 \\ \hline
+    \textbf{Title} & Responsive Admin Analytics and Audit Log Governance \\ \hline
+    \textbf{Requirement} & \texttt{AdminDashboardScreen} shall adapt between a desktop navigation rail ($\ge 900\text{\,dp}$) and mobile tabs ($<900\text{\,dp}$), exposing KPI summaries in \texttt{AnalyticsDesk} and searchable governance trails in \texttt{AuditLogsDesk}. \\ \hline
+    \textbf{Source} & UC-ADM-01, UC-ADM-02 \\ \hline
+    \textbf{Rationale} & Enables seamless moderation from both desktop browsers and mobile devices. \\ \hline
+    \textbf{Business Rules} & \texttt{audit\_logs} rows are append-only from governance actions. \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{FR-SHR-01: Bilingual EN/Urdu RTL Switching and Async Notifications}
+  \label{tab:fr_adm_04}
+  \small
+  \begin{tabular}{|L{3.8cm}|L{10.0cm}|}
+    \hline
+    \textbf{Identifier} & FR-SHR-01 \\ \hline
+    \textbf{Title} & Bilingual EN/Urdu RTL Switching and Async Notifications \\ \hline
+    \textbf{Requirement} & \texttt{LocalizationService} shall toggle English (LTR) and Urdu (RTL) across all screens at runtime without restart, while \texttt{NotificationService} delivers localized in-app notifications stored in \texttt{public.notifications}. \\ \hline
+    \textbf{Source} & UC-SHR-01 \\ \hline
+    \textbf{Rationale} & Removes English literacy barriers for domestic workers~\cite{wcag2023}. \\ \hline
+    \textbf{Business Rules} & Notifications include both English and Urdu (\texttt{title\_urdu}, \texttt{message\_urdu}) fields. \\ \hline
+  \end{tabular}
+\end{table}
+
+\section{Detailed Use Case}
+\label{sec:detaileduc}
+Tables~\ref{tab:uc_hh01} through~\ref{tab:uc_adm02} provide fully dressed use case specifications for all primary workflows depicted in \figref{fig:usecase}.
+
+\begin{table}[H]
+\centering
+\caption{UC-HH-01: User Registration, Authentication, and Role Routing}
+\label{tab:uc_hh01}
+\small
+\begin{tabular}{|L{3.5cm}|L{10.3cm}|}
+\hline
+\textbf{Use Case ID} & UC-HH-01 \\ \hline
+\textbf{Actors} & Household User, Domestic Worker, Platform Admin, Supabase Auth \\ \hline
+\textbf{Preconditions} & User has valid email and password. \\ \hline
+\textbf{Main Flow} &
+1. User opens \texttt{SignInScreen} or \texttt{SignUpScreen}.\newline
+2. System authenticates credentials via \texttt{SupabaseAuthService} (GoTrue JWT).\newline
+3. \texttt{HomeEaseFlow} queries \texttt{public.profiles} for \texttt{role}.\newline
+4. Household routes to \texttt{HomeSearchScreen}; Admin routes to \texttt{AdminDashboardScreen}; Worker checks \texttt{verification\_status}. \\ \hline
+\textbf{Alternative Flow} & Invalid credentials display an inline authentication error without crashing. \\ \hline
+\textbf{Postconditions} & Active authenticated session routed to role-appropriate workspace. \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{UC-WK-01: Worker CNIC Upload and Mandatory Admin Approval Gate}
+\label{tab:uc_wk01}
+\small
+\begin{tabular}{|L{3.5cm}|L{10.3cm}|}
+\hline
+\textbf{Use Case ID} & UC-WK-01 \\ \hline
+\textbf{Actors} & Domestic Worker (Primary), Platform Admin (Secondary) \\ \hline
+\textbf{Preconditions} & Worker possesses a valid 13-digit CNIC and CNIC image. \\ \hline
+\textbf{Main Flow} &
+1. Worker selects ``Worker'' role on \texttt{SignUpScreen}, enters 13-digit CNIC, and picks CNIC image.\newline
+2. System uploads image to \texttt{verification-docs} bucket and inserts \texttt{worker\_profiles} with \texttt{verification\_status = 'pending'}.\newline
+3. \texttt{HomeEaseFlow} routes Worker to \texttt{WorkerVerificationGateScreen} blocking all operational tabs.\newline
+4. Admin inspects CNIC photo in \texttt{VerificationDesk} and clicks ``Approve''.\newline
+5. Worker taps ``Refresh Status'' and unlocks \texttt{WorkerDashboardScreen}. \\ \hline
+\textbf{Alternative Flow} & If Admin clicks ``Reject'' with a reason, the gate screen displays the rejection reason and keeps dashboard locked. \\ \hline
+\textbf{Postconditions} & Only verified workers appear in search or bid on jobs. \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{UC-HH-02: Explainable AI (XAI) Worker Search and Ranking}
+\label{tab:uc_hh02}
+\small
+\begin{tabular}{|L{3.5cm}|L{10.3cm}|}
+\hline
+\textbf{Use Case ID} & UC-HH-02 \\ \hline
+\textbf{Actors} & Household User \\ \hline
+\textbf{Preconditions} & Approved workers exist in \texttt{worker\_profiles}. \\ \hline
+\textbf{Main Flow} &
+1. Household selects service category and Abbottabad locality on \texttt{HomeSearchScreen}.\newline
+2. \texttt{WorkerRepository} fetches approved workers under RLS.\newline
+3. \texttt{AIRecommendationEngine} computes composite scores (50\% Cosine, 35\% Haversine, 15\% Bayesian) and rationale strings.\newline
+4. \texttt{WorkerListScreen} renders ranked cards with match percentage and XAI explanation chips. \\ \hline
+\textbf{Alternative Flow} & If no exact skill match exists in that zone, nearby Abbottabad workers are shown with distance explanations. \\ \hline
+\textbf{Postconditions} & Household views transparent ranked candidates and selects a worker. \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{UC-HH-03: Interactive Abbottabad OpenStreetMap Discovery}
+\label{tab:uc_hh03}
+\small
+\begin{tabular}{|L{3.5cm}|L{10.3cm}|}
+\hline
+\textbf{Use Case ID} & UC-HH-03 \\ \hline
+\textbf{Actors} & Household User, OpenStreetMap CDN \\ \hline
+\textbf{Preconditions} & Network access to OSM tile server. \\ \hline
+\textbf{Main Flow} &
+1. Household opens \texttt{WorkerMapScreen} from discovery header.\newline
+2. \texttt{flutter\_map} renders Abbottabad street tiles and worker location pins.\newline
+3. Household taps a worker marker to preview rate, rating, and locality.\newline
+4. Household taps ``View Profile'' to navigate to \texttt{WorkerDetailScreen}. \\ \hline
+\textbf{Alternative Flow} & On tile timeout, cached/fallback locality cards remain usable. \\ \hline
+\textbf{Postconditions} & Household locates nearby workers spatially. \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{UC-HH-04: Bidirectional Open Job Posting and Bid Acceptance}
+\label{tab:uc_hh04}
+\small
+\begin{tabular}{|L{3.5cm}|L{10.3cm}|}
+\hline
+\textbf{Use Case ID} & UC-HH-04 \\ \hline
+\textbf{Actors} & Household User, Domestic Worker \\ \hline
+\textbf{Preconditions} & Household is signed in; Worker is approved. \\ \hline
+\textbf{Main Flow} &
+1. Household opens \texttt{PostJobScreen}, enters title, category, locality, date, and PKR budget, and submits to \texttt{public.jobs}.\newline
+2. Worker browses \texttt{WorkerJobFeedScreen} and submits a bid with proposed PKR rate into \texttt{public.job\_applications}.\newline
+3. Household reviews incoming bids and clicks ``Accept Bid''.\newline
+4. System marks application \texttt{accepted}, job \texttt{in\_progress}, inserts a \texttt{bookings} row, and notifies the worker. \\ \hline
+\textbf{Alternative Flow} & Household may decline a bid or wait for additional bids. \\ \hline
+\textbf{Postconditions} & Accepted bid converts into an active booking. \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{UC-HH-05: Direct Booking Request with Interval Conflict Guard}
+\label{tab:uc_hh05}
+\small
+\begin{tabular}{|L{3.5cm}|L{10.3cm}|}
+\hline
+\textbf{Use Case ID} & UC-HH-05 \\ \hline
+\textbf{Actors} & Household User, Domestic Worker \\ \hline
+\textbf{Preconditions} & Household is viewing an approved worker on \texttt{WorkerDetailScreen}. \\ \hline
+\textbf{Main Flow} &
+1. Household opens \texttt{BookingRequestScreen}, picks date, start time, duration, address, and payment method.\newline
+2. System displays \texttt{ServiceAgreementScreen} summary.\newline
+3. \texttt{BookingConflictEngine} verifies no overlap with existing active bookings.\newline
+4. \texttt{BookingRepository} inserts booking (\texttt{status = 'pending'}) and notifies the worker.\newline
+5. Worker accepts booking on \texttt{WorkerDashboardScreen} (\texttt{status = 'accepted'}). \\ \hline
+\textbf{Exception Flow} & Overlapping slot triggers \texttt{BookingConflictException} and prompts slot re-selection. \\ \hline
+\textbf{Postconditions} & Conflict-free booking persisted in PostgreSQL. \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{UC-HH-06 \& UC-WK-03: P2P Escrow Receipt, Worker Release, and Digital Receipt}
+\label{tab:uc_pay01}
+\small
+\begin{tabular}{|L{3.5cm}|L{10.3cm}|}
+\hline
+\textbf{Use Case ID} & UC-HH-06 / UC-WK-03 \\ \hline
+\textbf{Actors} & Household User, Domestic Worker \\ \hline
+\textbf{Preconditions} & Booking is in \texttt{accepted} or \texttt{in\_progress} status. \\ \hline
+\textbf{Main Flow} &
+1. Household selects Easypaisa, JazzCash, Stripe, or COD in \texttt{PaymentGatewaySheet}.\newline
+2. In \texttt{P2PPaymentSheet}, Household uploads receipt image to \texttt{receipts} bucket and enters transaction ID.\newline
+3. Booking transitions to \texttt{payment\_submitted} and notifies Worker.\newline
+4. Worker verifies receipt and confirms escrow release, transitioning booking to \texttt{completed}.\newline
+5. System renders \texttt{DigitalReceiptDialog} and unlocks \texttt{RatingReviewScreen}. \\ \hline
+\textbf{Exception Flow} & Contested receipts escalate via \texttt{DisputeReportScreen} to \texttt{DisputesDesk}. \\ \hline
+\textbf{Postconditions} & Escrow settled and digital receipt recorded. \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{UC-ADM-01 \& UC-ADM-02: Admin CNIC Verification, Dispute Ruling, and Audit Logs}
+\label{tab:uc_adm02}
+\small
+\begin{tabular}{|L{3.5cm}|L{10.3cm}|}
+\hline
+\textbf{Use Case ID} & UC-ADM-01 / UC-ADM-02 \\ \hline
+\textbf{Actors} & Platform Administrator \\ \hline
+\textbf{Preconditions} & User authenticated with \texttt{role = 'admin'}. \\ \hline
+\textbf{Main Flow} &
+1. Admin opens responsive \texttt{AdminDashboardScreen}.\newline
+2. In \texttt{VerificationDesk}, Admin inspects worker CNIC image and approves or rejects.\newline
+3. In \texttt{DisputesDesk}, Admin inspects evidence from \texttt{disputes} bucket and marks dispute \texttt{resolved} or \texttt{dismissed}.\newline
+4. \texttt{AuditLogService} writes immutable records to \texttt{audit\_logs}, visible in \texttt{AuditLogsDesk}, while \texttt{AnalyticsDesk} updates KPIs. \\ \hline
+\textbf{Alternative Flow} & Admin filters \texttt{AuditLogsDesk} by action type or severity. \\ \hline
+\textbf{Postconditions} & Platform governance actions are permanently audited. \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{UC-SHR-01: Bilingual EN/Urdu RTL Switching and In-App Chat/Notifications}
+\label{tab:uc_shr01}
+\small
+\begin{tabular}{|L{3.5cm}|L{10.3cm}|}
+\hline
+\textbf{Use Case ID} & UC-SHR-01 \\ \hline
+\textbf{Actors} & Household User, Domestic Worker \\ \hline
+\textbf{Preconditions} & User is on any application screen. \\ \hline
+\textbf{Main Flow} &
+1. User taps the language toggle (\texttt{EN / UR}).\newline
+2. \texttt{LocalizationService} switches app locale and mirrors layout direction to RTL for Urdu.\newline
+3. User opens \texttt{NotificationsScreen} or \texttt{InAppChatSheet} to read localized updates and coordinate arrival details. \\ \hline
+\textbf{Alternative Flow} & Tapping toggle again restores English LTR immediately. \\ \hline
+\textbf{Postconditions} & Interface language and directionality update live without restart. \\ \hline
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{System Sequence Diagram (Analysis Level)}
+\label{sec:ssd}
+At the requirements analysis level, \figref{fig:ssd} treats \texttt{:HomeEaseSystem} as a single black-box boundary interacting with external actors (Household, Worker, Platform Admin) and external services (OpenStreetMap, Payment Channels) across CNIC onboarding, XAI discovery, conflict-guarded booking, and P2P escrow settlement.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.60\textheight,keepaspectratio]{SSD_Diagram.png}
+  \caption{Analysis-Level Black-Box System Sequence Diagram}
+  \label{fig:ssd}
+\end{figure}
+
+\section{Non-Functional Requirements}
+\label{sec:nfr}
 
 \subsection{Usability}
-Write usability requirements here.
+HomeEase provides dual-script English (LTR) and Urdu (RTL) localization via \texttt{LocalizationService}, icon-assisted service cards for low-literacy workers, minimum 48\,dp touch targets, and WCAG 2.2-aligned color contrast~\cite{wcag2023}. The Admin Governance Suite adapts cleanly between desktop ($\ge 900\text{\,dp}$) and mobile ($<900\text{\,dp}$) viewports.
 
-\subsection{Performance}
-Write performance requirements here.
+\subsection{Reliability and Fault Tolerance}
+\texttt{BookingConflictEngine} guarantees zero double-booking collisions, while repository calls handle network timeouts gracefully with user-friendly retry prompts rather than unhandled exceptions. Mandatory Worker CNIC gating persists across app restarts via PostgreSQL state.
 
-\subsection{Security}
-Write security requirements here.
+\subsection{Performance and Security}
+Client-side XAI ranking executes in under 50\,ms for local candidate sets, and OpenStreetMap pan/zoom targets 60\,fps~\cite{flutter2025}. PostgreSQL Row Level Security (RLS) is enforced on all 9 \texttt{public} tables~\cite{supabase2025}, paired with GoTrue JWT authentication and immutable \texttt{audit\_logs}.
 
-\section{External Interface Requirements}\label{sec:interfaces}
-\subsection{User Interface Requirements}
-Write UI requirements here.
-\subsection{Software Interfaces}
-Write software interface requirements here.
-\subsection{Hardware Interfaces}
-Write hardware interface requirements here.
-\subsection{Communications Interfaces}
-Write communications interface requirements here.
+\section{External Interface Requirements}
+\label{sec:interfaces}
+\begin{itemize}
+  \item \textbf{User Interfaces:} Material 3 mobile screens for Households and Workers plus the responsive 4-desk Admin Governance Dashboard.
+  \item \textbf{Hardware Interfaces:} Camera and gallery pickers via \texttt{image\_picker} for CNIC, payment receipt, and dispute evidence capture.
+  \item \textbf{Software Interfaces:} Supabase GoTrue Auth, PostgREST CRUD APIs, Supabase Storage (\texttt{verification-docs}, \texttt{receipts}, \texttt{disputes}), and OpenStreetMap tile servers~\cite{osm2025}.
+\end{itemize}

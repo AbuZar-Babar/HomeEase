@@ -1,77 +1,138 @@
-\chapter{Introduction and Problem Definition}\label{ch:intro}
+%% =====================================================================
+%%  CHAPTER 1 -- INTRODUCTION AND PROBLEM DEFINITION
+%% =====================================================================
+\chapter{Introduction and Problem Definition}
+\label{chap:intro}
 
-This chapter provides the overview of the project and defines the precise problem to be solved, the proposed solution, the objectives and scope of the project, and its main modules.
-
-\section{Overview of the Project}\label{sec:overview}
-Write the overview of HomeEase here.
+\section{Overview}
+HomeEase is a cross-platform, bilingual (English and Urdu right-to-left), hyper-local domestic worker connect marketplace designed and implemented for Abbottabad, Pakistan. The platform replaces informal, unverified domestic hiring with an auditable digital workflow uniting three distinct user roles: Households seeking dependable domestic assistance, Domestic Workers offering verified trade services, and Platform Administrators enforcing identity governance and dispute mediation. Engineered with Flutter~\cite{flutter2025} on the client side and Supabase PostgreSQL 17~\cite{supabase2025} on the backend, HomeEase integrates explainable worker discovery, interactive OpenStreetMap geospatial browsing~\cite{osm2025,fluttermap2025}, mandatory Computerized National Identity Card (CNIC) verification~\cite{nadra2025}, bidirectional job bidding, interval-guarded booking, and peer-to-peer (P2P) escrow settlement.
 
 \section{Vision Statement}
-Write the vision statement of HomeEase here (For / Who / The / Is / That / Unlike / Our product \cite{wiegers2013}).
+To establish the safest, most transparent, and culturally inclusive hyper-local domestic services marketplace for Tier-2 cities in Pakistan, beginning with Abbottabad, where every household can hire verified professionals with confidence and every worker receives fair, protected compensation regardless of English literacy.
 
-\section{Project Background}
-Write the project background here.
+\section{Background and Motivation}
+Across Pakistan's semi-urban and Tier-2 cities such as Abbottabad, essential household services---including plumbing, electrical repair, deep cleaning, cooking, elderly care, and carpentry---are coordinated almost exclusively through informal word-of-mouth referrals, neighborhood watchmen, or roadside labor stands. While Tier-1 metropolitan centers (Lahore, Karachi, and Islamabad) have adopted managed home-service applications~\cite{mahir2025,kamkaj2025}, Abbottabad remains largely untouched by structured digital labor platforms. As a prominent university and residential city characterized by distinct neighborhoods separated by hilly terrain (Supply, PMA Kakul Road, Jinnahabad, Mandian, Nawan Shehr, Mirpur, Dhamtour, Habibullah Colony, and Kaghan Colony), travel distance, locality familiarity, and trust play decisive roles in hiring outcomes.
 
 \section{Problem Statement}
-Write the problem statement here.
+Despite widespread smartphone adoption in Abbottabad, informal domestic service hiring exhibits six persistent systemic failures:
+\begin{enumerate}
+  \item \textbf{Identity and Safety Deficit:} Informal hiring lacks standardized identity verification, exposing households to unvetted individuals inside private residences while leaving skilled workers without portable proof of reliability~\cite{nadra2025}.
+  \item \textbf{Hyper-Local Discovery Gap:} National home-service startups~\cite{mahir2025,kamkaj2025} concentrate operations in Tier-1 metropolitan hubs, while international gig platforms~\cite{urbancompany2025,taskrabbit2025} do not localize to Abbottabad neighborhoods or Pakistani mobile wallets.
+  \item \textbf{Opaque Black-Box Dispatching:} Conventional service marketplaces assign workers without explaining \emph{why} a candidate was ranked first, diminishing user confidence in algorithmic recommendations~\cite{ribeiro2016}.
+  \item \textbf{Wage and Payment Disputes:} Cash-only or informal advance payments create recurring disputes when work quality is contested or compensation is delayed, lacking receipt trails or structured escrow~\cite{sbp2024}.
+  \item \textbf{Language and Literacy Exclusion:} English-only interfaces marginalize Urdu-speaking domestic workers who rely on right-to-left (RTL) scripts and visual iconography~\cite{wcag2023}.
+  \item \textbf{Scheduling Collisions:} Ad-hoc phone coordination frequently causes overlapping time-slot commitments and unrecorded cancellations.
+\end{enumerate}
 
-\section{Current System}
-Write a brief description of the current system here.
+\section{Current System and Limitations}
+In the status quo, Abbottabad households rely on personal acquaintances, neighborhood WhatsApp groups, or unverified classified listings to locate domestic help. This manual ecosystem provides no centralized registry of CNIC-verified workers, no automated overlap detection for worker schedules, no neighborhood-level geospatial filtering across Abbottabad's terrain, and no neutral administrative channel to mediate payment or service-quality disputes.
 
-\section{Problem Solution}
-Write the problem solution here.
+\section{Proposed Solution}
+HomeEase resolves these limitations through an end-to-end digital marketplace comprising:
+\begin{itemize}
+  \item \textbf{Mandatory CNIC Verification Gate:} Every newly registered worker must submit a 13-digit CNIC and upload a CNIC image to Supabase Storage (\texttt{verification-docs}), remaining blocked on \texttt{WorkerVerificationGateScreen} until a Platform Administrator approves the credentials in \texttt{VerificationDesk}.
+  \item \textbf{Explainable AI (XAI) Ranking Engine:} A transparent content-based recommender scores verified workers using skill cosine similarity (50\%), Haversine geospatial decay (35\%), and Bayesian-smoothed ratings (15\%), rendering plain-language rationale badges~\cite{ricci2015,ribeiro2016}.
+  \item \textbf{Interactive OpenStreetMap Explorer:} Households explore worker locations and nine Abbottabad locality centroids on an interactive map powered by \texttt{flutter\_map}~\cite{fluttermap2025,osm2025}.
+  \item \textbf{Bidirectional Job Marketplace:} Households publish open job requests with PKR budgets and schedules, while verified workers submit competitive bids through \texttt{WorkerJobFeedScreen}.
+  \item \textbf{Multi-Mode Payment and P2P Escrow:} Bookings support Easypaisa, JazzCash, Stripe, and Cash on Delivery (COD), integrated with a Binance-inspired P2P manual escrow flow (receipt upload to \texttt{receipts}, transaction ID tracking, worker release confirmation, \texttt{DigitalReceiptDialog}, and dispute escalation).
+  \item \textbf{Bilingual EN/Urdu RTL Experience:} Instant runtime switching between English (LTR) and Urdu (RTL) paired with high-affordance iconography~\cite{wcag2023}.
+\end{itemize}
 
-\section{Objectives of the Proposed System}
-Write measurable objectives (OB-1, OB-2, ...) here.
+\section{Objectives}
+The measurable engineering objectives of HomeEase are:
+\begin{itemize}
+  \item \textbf{OB-1 (Verified Onboarding):} Enforce 100\% CNIC document capture and Administrator approval before any worker can access the operational dashboard, bid on jobs, or accept bookings.
+  \item \textbf{OB-2 (Transparent Matching):} Deliver deterministic XAI worker rankings combining skill similarity, distance decay, and Bayesian rating smoothing with human-readable match rationales.
+  \item \textbf{OB-3 (Escrow Accountability):} Record every P2P payment receipt, transaction reference, release confirmation, and dispute ruling in an immutable PostgreSQL audit log.
+  \item \textbf{OB-4 (Bilingual Accessibility):} Support full English and Urdu RTL localization with instant runtime locale switching and icon-assisted navigation.
+  \item \textbf{OB-5 (Conflict-Free Scheduling):} Prevent worker double-booking through deterministic time-interval overlap validation prior to booking persistence.
+  \item \textbf{OB-6 (Verification Rigor):} Achieve zero static analyzer errors and pass a comprehensive automated unit and widget test suite alongside live cloud verification.
+\end{itemize}
 
-\section{Scope}
-Write the scope paragraph here.
+\section{Scope and Limitations}
+HomeEase targets Abbottabad's nine primary residential zones across Android, iOS, and Web clients connected to a live Supabase cloud backend. Key operational boundaries include:
+\begin{itemize}
+  \item \textbf{LI-1 (Geographic Calibration):} Seeded locality centroids and distance decay parameters are calibrated for Abbottabad; expansion to neighboring cities requires seeding new locality coordinates.
+  \item \textbf{LI-2 (Manual CNIC \& Escrow Verification):} Because live NADRA biometric Verisys APIs~\cite{nadra2025} and commercial wallet aggregator licenses~\cite{sbp2024} require institutional registration, CNIC authenticity and P2P receipt verification rely on uploaded visual evidence reviewed by platform administrators and transacting peers.
+  \item \textbf{LI-3 (Privacy-Preserving Location):} Geospatial ranking uses registered neighborhood coordinates and map pinpoints rather than continuous background GPS tracking to conserve worker battery and protect privacy.
+\end{itemize}
 
-\subsection{Limitations/Constraints}
-Write limitations and constraints (LI-1, LI-2, ...) here.
+\section{Functional Modules}
+The production system is organized into eight cohesive modules:
+\begin{itemize}
+  \item \textbf{FE-1 (Auth \& CNIC Gate):} Email/password sign-up, role selection, 13-digit CNIC capture, and blocking \texttt{WorkerVerificationGateScreen}.
+  \item \textbf{FE-2 (XAI Worker Recommender):} Multi-factor ranking engine with three-component scoring and rationale chips.
+  \item \textbf{FE-3 (Interactive Map Discovery):} OpenStreetMap-based Abbottabad locality and worker marker explorer.
+  \item \textbf{FE-4 (Bidirectional Job Marketplace):} Household job posting and worker bid submission/acceptance.
+  \item \textbf{FE-5 (Booking \& Interval Guard):} Schedule slot selection with overlap conflict prevention.
+  \item \textbf{FE-6 (Multi-Mode Payment \& P2P Escrow):} Easypaisa, JazzCash, Stripe, COD, \texttt{P2PPaymentSheet}, and \texttt{DigitalReceiptDialog}.
+  \item \textbf{FE-7 (Admin Governance Suite):} Responsive desktop/mobile dashboard (\texttt{AnalyticsDesk}, \texttt{VerificationDesk}, \texttt{DisputesDesk}, \texttt{AuditLogsDesk}).
+  \item \textbf{FE-8 (Bilingual RTL \& Notifications):} English/Urdu RTL switching, in-app chat, and asynchronous notifications.
+\end{itemize}
 
-\section{Modules}
-List modules and feature IDs (FE-1, FE-2, ...) here.
+\section{Project Deliverables}
+Table~\ref{tab:deliverables} summarizes the software, cloud, testing, and documentation deliverables produced for HomeEase.
 
-\section{Deliverables and Development Requirements}
-Write deliverables and hardware/software stack here.
-
-\section{Related System Analysis/Literature Review}
-\subsection{Literature Review}\label{sec:litreview}
-Write the literature review here using IEEE citations \cite{pressman2020,sommerville2016}.
-
-\subsection{Related System Analysis}
 \begin{table}[H]
-  \centering
-  \caption{Related system analysis with proposed project solution}
-  \label{tab:related}
-  \begin{tabular}{|L{3.5cm}|L{5cm}|L{5.5cm}|}
-    \hline
-    \textbf{Application name} & \textbf{Weakness} & \textbf{Proposed project solution} \\ \hline
-    {[}Competitor Name] & {[}Weakness] & {[}How HomeEase solves it] \\ \hline
-  \end{tabular}
+\centering
+\caption{HomeEase Project Deliverables and Runtime Stack}
+\label{tab:deliverables}
+\begin{tabular}{|L{4.2cm}|L{9.8cm}|}
+\hline
+\textbf{Deliverable Category} & \textbf{Artifact / Specification} \\ \hline
+Cross-Platform Application & Flutter 3.x / Dart 3.x codebase targeting Android release APK (55.2\,MB), Web, and desktop \\ \hline
+Cloud Database & Live Supabase PostgreSQL 17 instance (\texttt{ap-southeast-1}) with 9 RLS-protected tables and 4 SQL migrations \\ \hline
+Cloud Object Storage & Three Supabase Storage buckets (\texttt{receipts}, \texttt{disputes}, \texttt{verification-docs}) \\ \hline
+Automated Test Suite & 30 Dart test files comprising 683 passing unit and widget tests with 0 analyzer issues \\ \hline
+Project Documentation & SRS/SDD (60\% report), updated Draw.io UML/ERD suite, and Final COMSATS FYP Thesis (100\% LaTeX) \\ \hline
+\end{tabular}
 \end{table}
 
-\section{Tools and Technologies}
+\section{Literature Review and Existing Systems}
+A comparative evaluation of four established domestic service platforms highlights the functional gap addressed by HomeEase:
+\begin{itemize}
+  \item \textbf{Mahir Company~\cite{mahir2025}:} An on-demand home maintenance and cleaning platform operating in Lahore, Karachi, and Islamabad. It enforces centralized pricing and managed technicians but does not serve Abbottabad, lacks Urdu RTL switching, and provides no explainable matching scores.
+  \item \textbf{KamKaj~\cite{kamkaj2025}:} A Pakistani home-services marketplace focused on vetted technicians in metropolitan regions. Similar to Mahir Company, it operates on a dispatch model without user-driven P2P escrow or hyper-local Tier-2 city coverage.
+  \item \textbf{Urban Company~\cite{urbancompany2025}:} A large-scale South Asian and international home-services platform featuring standardized catalogs and in-app payments. Its high commission model and metropolitan footprint are ill-suited for semi-urban informal labor markets like Abbottabad.
+  \item \textbf{TaskRabbit~\cite{taskrabbit2025}:} A North American peer-to-peer task marketplace enabling direct worker selection and hourly rates. However, it relies on credit-card billing and lacks South Asian mobile wallet support or Urdu RTL localization.
+\end{itemize}
+
+Table~\ref{tab:litcomp} compares these platforms against HomeEase across six evaluation criteria.
+
 \begin{table}[H]
-  \centering
-  \caption{Tools and technologies for proposed project}
-  \label{tab:tools-tech}
-  \begin{tabular}{|L{3.6cm}|L{4.2cm}|L{6.2cm}|}
-    \hline
-    \textbf{Tool/Technology} & \textbf{Purpose} & \textbf{Rationale} \\ \hline
-    Flutter & Cross-platform mobile client & Unified Android/iOS/Desktop UI \\ \hline
-    Supabase & Cloud PostgreSQL, Auth, RLS, Storage & Live backend \& security rules \\ \hline
-  \end{tabular}
+\centering
+\caption{Comparative Analysis of Existing Platforms vs. HomeEase}
+\label{tab:litcomp}
+\small
+\begin{tabular}{|L{2.7cm}|c|c|c|c|c|c|}
+\hline
+\textbf{Platform} & \textbf{Tier-2 PK} & \textbf{Urdu RTL} & \textbf{XAI Match} & \textbf{CNIC Gate} & \textbf{P2P Escrow} & \textbf{OSM Map} \\ \hline
+Mahir Company~\cite{mahir2025} & No & No & No & Internal & No & No \\ \hline
+KamKaj~\cite{kamkaj2025} & No & No & No & Internal & No & No \\ \hline
+Urban Company~\cite{urbancompany2025} & No & No & No & Region-ID & No & Partial \\ \hline
+TaskRabbit~\cite{taskrabbit2025} & No & No & No & Region-ID & Card Only & Yes \\ \hline
+\textbf{HomeEase (Ours)} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} \\ \hline
+\end{tabular}
 \end{table}
 
-\section{Methodology and Software Lifecycle for This Project}
-Write the methodology and software lifecycle here.
+\needspace{0.72\textheight}
+\section{Tools, Technologies, and Methodology}
+HomeEase was developed using an iterative \textbf{Agile Scrum} methodology~\cite{pressman2020,sommerville2016} organized across four sprint phases: (1) Domain Research and SRS Modeling; (2) Core Architecture, XAI Engine, and Bilingual UI Prototyping; (3) Live Supabase Cloud Integration, P2P Escrow, and Admin Governance; and (4) Worker CNIC Gate Hardening and Automated Regression Testing. Figure~\ref{fig:gantt} illustrates the project schedule across these milestones.
 
-\subsection{Rationale behind Selected Methodology}
-Write the rationale behind the selected methodology here.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.52\textheight,keepaspectratio]{Schedule_Gantt.png}
+\caption{HomeEase Project Schedule and Agile Sprint Milestones}
+\label{fig:gantt}
+\end{figure}
 
-\section{Project Contribution}
-Write the contribution of your project here.
+The core technology stack comprises Flutter~\cite{flutter2025} (Dart 3), \texttt{flutter\_map} with OpenStreetMap tiles~\cite{fluttermap2025,osm2025}, Supabase PostgreSQL 17 with Row Level Security and GoTrue Auth~\cite{supabase2025}, and Draw.io/LaTeX for engineering documentation.
 
-\section{Relevance to Course Modules}
-Explain how HomeEase relates to studied courses here.
+\section{Project Contribution and Course Relevance}
+HomeEase synthesizes concepts across core Software Engineering courses:
+\begin{itemize}
+  \item \textbf{Software Engineering \& Requirements (CSC392/CSC341):} Formal IEEE SRS specification, use-case modeling, and Agile sprint execution~\cite{wiegers2013}.
+  \item \textbf{Database Systems (CSC475):} Normalized 9-table PostgreSQL schema, foreign-key integrity, and fine-grained RLS policies~\cite{supabase2025}.
+  \item \textbf{Human-Computer Interaction (CSC483):} Dual-script English/Urdu RTL layout mirroring and icon-driven accessibility~\cite{wcag2023}.
+  \item \textbf{Artificial Intelligence (CSC412):} Explainable multi-factor content-based recommendation with Bayesian smoothing~\cite{ricci2015,ribeiro2016}.
+\end{itemize}

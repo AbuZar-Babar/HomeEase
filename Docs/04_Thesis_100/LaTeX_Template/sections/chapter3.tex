@@ -1,18 +1,107 @@
-\chapter{Design and Architecture}\label{ch:design}
+%% =====================================================================
+%%  CHAPTER 3 -- DESIGN AND ARCHITECTURE
+%% =====================================================================
+\chapter{Design and Architecture}
+\label{chap:design}
 
-This chapter presents the Software Design Description (SDD) of the system: conceptual architecture, architecture style, data design, process models, and behavioral design models.
+\section{System Architecture}
+HomeEase implements a five-layer client-cloud architecture separating presentation widgets, application flow and domain engines, typed data repositories, and Supabase cloud infrastructure~\cite{pressman2020,supabase2025}. Figure~\ref{fig:arch} illustrates the production system architecture aligned directly with the implemented Flutter codebase (\texttt{lib/}) and cloud backend.
 
-\section{System Architecture}\label{sec:arch}
-Insert system architecture diagram and component table (`tab:archtech`) here.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.58\textheight,keepaspectratio]{Architecture.png}
+\caption{HomeEase 100\% Production System Architecture}
+\label{fig:arch}
+\end{figure}
 
-\section{Architecture Style/Pattern}\label{sec:archstyle}
-Describe internal architecture style and insert UML Package Diagram here.
+\clearpage
+\section{Architecture Style and Package Organization}
+The Flutter client adopts a \textbf{Feature-Layered Repository Pattern}~\cite{sommerville2016}. UI screens never issue raw SQL or HTTP requests directly; instead, they delegate state transitions to \texttt{HomeEaseFlow}, domain calculations to \texttt{AIRecommendationEngine} and \texttt{BookingConflictEngine}, and cloud persistence to typed repositories. Figure~\ref{fig:pkg} presents the UML package diagram of the Dart source tree.
 
-\section{Data Representation}\label{sec:datarep}
-Present Class Diagram, Relational Data Model (ERD), and Data Dictionary tables here.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.58\textheight,keepaspectratio]{Package_Diagram.png}
+\caption{HomeEase Flutter/Dart Modular Package Diagram}
+\label{fig:pkg}
+\end{figure}
 
-\section{Process Flow/Representation}\label{sec:process}
-Present Activity Diagram(s) and process flows here.
+\clearpage
+\section{Data Representation}
+\subsection{Class Diagram}
+Figure~\ref{fig:class} depicts the exact Dart domain models (\texttt{lib/models/}) and service/repository classes (\texttt{lib/services/}) implemented in the 100\% application, including \texttt{AppUser}, \texttt{WorkerProfile}, \texttt{AIRecommendationResult}, \texttt{NotificationModel}, \texttt{JobPost}, \texttt{JobApplication}, \texttt{Booking}, \texttt{Review}, \texttt{Dispute}, \texttt{SupabaseAuthService}, \texttt{AIRecommendationEngine}, \texttt{BookingRepository}, and \texttt{DisputeRepository}.
 
-\section{Design Models}\label{sec:designmodels}
-Present Sequence Diagram(s) and State Machine Diagram(s) here.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.56\textheight,keepaspectratio]{Class.png}
+\caption{HomeEase Domain Model and Service Class Diagram}
+\label{fig:class}
+\end{figure}
+
+\clearpage
+\subsection{Entity Relationship Diagram}
+Figure~\ref{fig:erd} presents the production Entity Relationship Diagram (ERD) matching the nine live Supabase PostgreSQL tables (\texttt{public} schema) and three Storage buckets created across the project's SQL migrations.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.58\textheight,keepaspectratio]{ERD.png}
+\caption{HomeEase Live PostgreSQL Entity Relationship Diagram (9 Tables + 3 Buckets)}
+\label{fig:erd}
+\end{figure}
+
+\subsection{Live PostgreSQL Data Dictionary}
+The production Supabase PostgreSQL 17 database (\texttt{ap-southeast-1}) enforces Row Level Security (RLS) across all nine \texttt{public} tables and stores binary evidence in three public Storage buckets, as detailed in Table~\ref{tab:dbtables}.
+
+\begin{table}[H]
+\centering
+\caption{Production Supabase PostgreSQL Schema and Storage Summary}
+\label{tab:dbtables}
+\small
+\begin{tabular}{|L{3.2cm}|L{4.9cm}|L{5.5cm}|}
+\hline
+\textbf{Table / Bucket} & \textbf{Key Columns / Purpose} & \textbf{Governance / RLS Policy} \\ \hline
+\texttt{profiles} & \texttt{id}, \texttt{email}, \texttt{phone}, \texttt{full\_name}, \texttt{role}, \texttt{avatar\_url} & Self read/update; Admin full read \\ \hline
+\texttt{worker\_profiles} & \texttt{id}, \texttt{skills}, \texttt{locality}, \texttt{cnic}, \texttt{cnic\_doc\_url}, \texttt{verification\_status}, \texttt{rating} & Public read for approved workers; Admin update \\ \hline
+\texttt{jobs} & \texttt{id}, \texttt{employer\_id}, \texttt{title}, \texttt{category}, \texttt{locality}, \texttt{budget}, \texttt{status} & Household create/manage; Verified workers read \\ \hline
+\texttt{job\_applications} & \texttt{id}, \texttt{job\_id}, \texttt{worker\_id}, \texttt{proposed\_rate}, \texttt{notes}, \texttt{status} & Worker submit; Household accept/reject \\ \hline
+\texttt{bookings} & \texttt{id}, \texttt{status}, \texttt{payment\_method}, \texttt{receipt\_url}, \texttt{transaction\_id} & Transacting parties + Admin read/update \\ \hline
+\texttt{reviews} & \texttt{id}, \texttt{booking\_id}, \texttt{rating}, \texttt{punctuality\_rating}, \texttt{behavior\_rating} & Household post after \texttt{completed} booking \\ \hline
+\texttt{disputes} & \texttt{id}, \texttt{booking\_id}, \texttt{category}, \texttt{evidence\_path}, \texttt{admin\_id}, \texttt{status} & Parties file; Admin adjudicate \\ \hline
+\texttt{audit\_logs} & \texttt{id}, \texttt{timestamp}, \texttt{action\_type}, \texttt{title}, \texttt{actor}, \texttt{severity} & Append-only governance trail \\ \hline
+\texttt{notifications} & \texttt{id}, \texttt{user\_id}, \texttt{title}, \texttt{title\_urdu}, \texttt{is\_read} & Owner-only read/mark-read \\ \hline
+Storage Buckets & \texttt{verification-docs}, \texttt{receipts}, \texttt{disputes} & Authenticated upload; URL persisted in DB \\ \hline
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Process Flow and Representation}
+Figure~\ref{fig:procflow} models the three-swimlane operational workflow across the Household User, HomeEase/Supabase Cloud, and Domestic Worker/Platform Admin---spanning CNIC onboarding, Admin verification gating, XAI/OSM discovery, overlap-checked booking, and P2P escrow settlement.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.58\textheight,keepaspectratio]{ProcessFlow.png}
+\caption{HomeEase End-to-End 3-Swimlane Business Process Flow}
+\label{fig:procflow}
+\end{figure}
+
+\clearpage
+\section{Behavioral Design Models}
+\subsection{Sequence Diagram}
+Figure~\ref{fig:seq} traces the chronological interaction across Domestic Worker, Household User, Flutter App, Supabase Cloud, and Platform Admin across all three operational phases: CNIC Gate onboarding, XAI discovery with conflict-guarded booking, and P2P escrow release or dispute adjudication.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.58\textheight,keepaspectratio]{Sequence.png}
+\caption{HomeEase End-to-End Sequence Diagram}
+\label{fig:seq}
+\end{figure}
+
+\clearpage
+\subsection{State Transition Diagram}
+Figure~\ref{fig:state} defines the three finite state machines enforced in production: (1) \texttt{worker\_profiles.verification\_status} (\texttt{pending} $\rightarrow$ \texttt{approved} / \texttt{rejected}); (2) \texttt{bookings.status} (\texttt{pending} $\rightarrow$ \texttt{accepted} $\rightarrow$ \texttt{in\_progress} $\rightarrow$ \texttt{payment\_submitted} $\rightarrow$ \texttt{completed}, plus \texttt{cancelled} and \texttt{disputed}); and (3) \texttt{disputes.status} (\texttt{open} $\rightarrow$ \texttt{in\_review} $\rightarrow$ \texttt{resolved} / \texttt{dismissed}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.56\textheight,keepaspectratio]{StateTransition.png}
+\caption{HomeEase Production State Transition Diagrams}
+\label{fig:state}
+\end{figure}

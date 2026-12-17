@@ -1,33 +1,178 @@
-\chapter{Implementation}\label{ch:impl}
+%% =====================================================================
+%%  CHAPTER 4 -- IMPLEMENTATION
+%% =====================================================================
+\chapter{Implementation}
+\label{chap:impl}
 
-This chapter discusses the implementation details of HomeEase using structured pseudocode rather than raw source code.
+\section{Project Methodology}
+HomeEase was built iteratively under Agile Scrum sprints~\cite{pressman2020}, delivering vertical slices from domain modeling and local prototyping to live Supabase PostgreSQL 17 persistence, P2P manual escrow, CNIC gate hardening, and multi-desk administrative governance. All client modules are implemented in Dart 3 / Flutter~\cite{flutter2025}, backed by four versioned SQL migrations in \texttt{supabase/migrations/}~\cite{supabase2025}.
 
-\section{Project Methodology}\label{sec:methodology}
-Describe each stage of the implementation pipeline here.
+\section{Core Algorithms}
+\subsection{Explainable AI (XAI) Worker Recommendation}
+To eliminate opaque black-box dispatching~\cite{ribeiro2016}, \texttt{AIRecommendationEngine} computes a deterministic composite match score $S(w, q) \in [0, 1]$ for each approved worker $w$ against household query $q$ (requested skills $\mathbf{v}_q$ and coordinates $(\phi_q, \lambda_q)$)~\cite{ricci2015}:
+\begin{equation}
+  S(w, q) = 0.50 \cdot \text{Cosine}(\mathbf{v}_w, \mathbf{v}_q)
+          + 0.35 \cdot \exp\!\left(-\frac{d_{\text{hav}}(w, q)}{10}\right)
+          + 0.15 \cdot \frac{C \cdot m + \sum_{i=1}^{n_w} r_i}{5\,(C + n_w)}
+  \label{eq:xaiscore}
+\end{equation}
+where $d_{\text{hav}}$ is the Haversine distance in kilometers across Abbottabad's terrain, $m = 3.8$ is the prior mean rating, and $C = 5$ is the Bayesian smoothing constant preventing a single 5-star review from outranking consistently proven workers. Algorithm~\ref{alg:xai} details the ranking and rationale generation procedure.
 
-\section{Algorithms}\label{sec:algorithms}
-Document core domain algorithms (AI Recommender, Escrow Verification, Geospatial Proximity, etc.) using `algorithmic` pseudocode blocks here.
+\begin{algorithm}[H]
+\caption{Explainable AI Worker Ranking and Rationale Generation}
+\label{alg:xai}
+\begin{algorithmic}[1]
+\Require Verified worker pool $W$, query skill vector $\mathbf{v}_q$, household coords $(\phi_q, \lambda_q)$
+\Ensure Ranked list $R$ of $(w, \text{score}, \text{reasons})$
+\State $R \gets []$
+\ForAll{$w \in W$ where $w.\text{verification\_status} = \text{'approved'}$}
+  \State $s_{\text{skill}} \gets \text{CosineSimilarity}(w.\mathbf{v}_w, \mathbf{v}_q)$
+  \State $d_{\text{km}} \gets \text{Haversine}(w.\phi, w.\lambda, \phi_q, \lambda_q)$
+  \State $s_{\text{geo}} \gets \exp(-d_{\text{km}} / 10.0)$
+  \State $s_{\text{bayesian}} \gets (5 \cdot 3.8 + w.\text{rating\_sum}) / (5 \cdot (5 + w.\text{review\_count}))$
+  \State $S \gets 0.50\,s_{\text{skill}} + 0.35\,s_{\text{geo}} + 0.15\,s_{\text{bayesian}}$
+  \State $\text{reasons} \gets \text{BuildReasons}(s_{\text{skill}}, d_{\text{km}}, w.\text{rating}, w.\text{review\_count})$
+  \State Append $(w, S, \text{reasons})$ to $R$
+\EndFor
+\State Sort $R$ descending by $S$
+\State \Return $R$
+\end{algorithmic}
+\end{algorithm}
 
-\section{Training Results and Model Evaluation}\label{sec:training}
-Document recommendation scoring / model evaluation metrics here.
+\subsection{Booking Schedule Interval Conflict Guard}
+To prevent double-booking collisions, \texttt{BookingConflictEngine} (Algorithm~\ref{alg:conflict}) verifies that no active booking for the target worker overlaps the requested interval $[t_{\text{start}}, t_{\text{end}})$.
 
-\section{Security Techniques}\label{sec:security}
-Describe RLS, JWT auth, CNIC verification, and escrow validation techniques here.
+\begin{algorithm}[H]
+\caption{Booking Time-Interval Conflict Detection}
+\label{alg:conflict}
+\begin{algorithmic}[1]
+\Require Worker active bookings $B$, requested interval $[t_{\text{start}}, t_{\text{end}})$
+\Ensure Boolean $\text{hasConflict}$
+\ForAll{$b \in B$ where $b.\text{status} \notin \{\text{'cancelled'}, \text{'completed'}\}$}
+  \If{$t_{\text{start}} < b.t_{\text{end}}$ \textbf{and} $b.t_{\text{start}} < t_{\text{end}}$}
+    \State \Return \textbf{true}
+  \EndIf
+\EndFor
+\State \Return \textbf{false}
+\end{algorithmic}
+\end{algorithm}
 
-\section{External APIs/SDKs}\label{sec:apis}
+\subsection{P2P Escrow Settlement and Dispute Flow}
+Algorithm~\ref{alg:escrow} summarizes the Binance-inspired P2P manual escrow state transitions implemented across \texttt{P2PPaymentSheet}, \texttt{BookingRepository}, and \texttt{DisputesDesk}.
+
+\begin{algorithm}[H]
+\caption{P2P Manual Escrow and Dispute Transition}
+\label{alg:escrow}
+\begin{algorithmic}[1]
+\Require Active booking $b$, receipt image $I_{\text{rec}}$, transaction ID $\text{txnId}$
+\Ensure Settled or adjudicated booking state
+\State Upload $I_{\text{rec}}$ to Supabase bucket \texttt{receipts} $\rightarrow \text{url}$
+\State Update $b.\text{receipt\_url} \gets \text{url}$, $b.\text{transaction\_id} \gets \text{txnId}$, $b.\text{status} \gets \text{'payment\_submitted'}$
+\State Emit in-app notification to $b.\text{worker\_id}$
+\If{Worker confirms funds received}
+  \State Update $b.\text{status} \gets \text{'completed'}$ and render \texttt{DigitalReceiptDialog}
+\Else
+  \State File record in \texttt{public.disputes} with evidence in \texttt{disputes} bucket
+  \State Update $b.\text{status} \gets \text{'disputed'}$ for Admin resolution in \texttt{DisputesDesk}
+  \State Append governance record to \texttt{public.audit\_logs}
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\section{Evaluation of Scoring and Smoothing Behavior}
+Unlike naive average star ratings that inflate a worker with one review ($5.0/5.0$) above an established worker with 25 reviews ($4.8/5.0$), the Bayesian term in Equation~\ref{eq:xaiscore} maps the 1-review worker to $(19.0 + 5.0)/30 = 0.80$ ($4.00/5.0$ effective) while preserving the veteran at $(19.0 + 120.0)/150 = 0.927$ ($4.63/5.0$ effective). Simultaneously, the 10\,km exponential decay prioritizes nearby Abbottabad zones (e.g., Supply to Jinnahabad) over distant suburbs (e.g., Dhamtour).
+
+\section{Security and Governance Techniques}
+HomeEase enforces defense-in-depth across client routing, object storage, and PostgreSQL~\cite{supabase2025}:
+\begin{itemize}
+  \item \textbf{Row Level Security (RLS):} Enabled across all 9 \texttt{public} tables. Households can only mutate their own jobs and bookings; workers can only bid when approved and confirm escrow on assigned bookings; administrators hold audited moderation policies.
+  \item \textbf{Mandatory Worker CNIC Approval Gate:} On \texttt{SignUpScreen}, worker accounts require a 13-digit CNIC~\cite{nadra2025} and uploaded CNIC image stored in \texttt{verification-docs}. \texttt{HomeEaseFlow} routes any worker whose \texttt{verification\_status} is \texttt{'pending'} or \texttt{'rejected'} to \texttt{WorkerVerificationGateScreen}, blocking all operational tabs until an Admin approves the profile in \texttt{VerificationDesk}.
+  \item \textbf{P2P Escrow \& Immutable Audit Trail:} Payment receipts (\texttt{receipts} bucket) and dispute evidence (\texttt{disputes} bucket) are persisted alongside transaction IDs, while every admin verification or dispute ruling appends an immutable record to \texttt{audit\_logs}.
+\end{itemize}
+
+\section{External APIs and SDKs}
+Table~\ref{tab:sdks} summarizes the external packages and cloud services integrated into the production build.
+
 \begin{table}[H]
-  \centering
-  \caption{Details of APIs used in the project}
-  \label{tab:apis}
-  \begin{tabular}{|L{2.8cm}|L{3.4cm}|L{3.4cm}|L{4.2cm}|}
-    \hline
-    \textbf{Name and version of API} & \textbf{Description of API} & \textbf{Purpose of usage} & \textbf{Endpoint, function or class where used} \\ \hline
-    {[}API / SDK] & {[}Description] & {[}Purpose] & {[}Class / method] \\ \hline
-  \end{tabular}
+\centering
+\caption{External APIs, SDKs, and Cloud Integrations}
+\label{tab:sdks}
+\small
+\begin{tabular}{|L{3.5cm}|L{3.2cm}|L{7.1cm}|}
+\hline
+\textbf{Package / Service} & \textbf{Provider} & \textbf{Role in HomeEase} \\ \hline
+\texttt{supabase\_flutter} & Supabase~\cite{supabase2025} & GoTrue JWT auth, PostgREST CRUD, RLS enforcement, Storage uploads \\ \hline
+\texttt{flutter\_map} & fleaflet~\cite{fluttermap2025} & Interactive pan/zoom map canvas with custom worker markers \\ \hline
+OpenStreetMap Tiles & OSM Foundation~\cite{osm2025} & Street and locality map tiles for Abbottabad neighborhoods \\ \hline
+\texttt{image\_picker} & Flutter Team~\cite{flutter2025} & Camera/gallery capture for worker CNIC, receipts, and disputes \\ \hline
+\texttt{flutter\_localizations} & Flutter Team~\cite{flutter2025} & Runtime English (LTR) and Urdu (RTL) locale switching \\ \hline
+\end{tabular}
 \end{table}
 
-\section{User Interface}\label{sec:ui}
-Insert multi-role mobile & admin UI screenshots and descriptions here.
+\section{User Interface Implementation}
+HomeEase provides role-specific interfaces for Households, Workers, and Administrators:
+\begin{itemize}
+  \item \textbf{Household Discovery \& XAI Cards:} Figures~\ref{fig:ui_home} and~\ref{fig:ui_xai} show the Abbottabad locality selector, interactive map entry point, and XAI worker cards displaying match percentages and plain-language rationale chips.
+  \item \textbf{Job Posting \& Worker Feed:} Figures~\ref{fig:ui_post} and~\ref{fig:ui_feed} demonstrate bidirectional job creation and the worker job feed with distance and PKR budget badges.
+  \item \textbf{Worker Dashboard \& Bilingual Urdu RTL:} Figures~\ref{fig:ui_wdb} and~\ref{fig:ui_urdu} illustrate the worker operational dashboard and instant Urdu RTL mirroring with icon-assisted cards~\cite{wcag2023}.
+  \item \textbf{P2P Escrow \& Responsive Admin Governance:} \texttt{P2PPaymentSheet} and \texttt{DigitalReceiptDialog} manage Easypaisa, JazzCash, Stripe, and COD settlement~\cite{sbp2024}, while \texttt{AdminDashboardScreen} adapts between a desktop navigation rail ($\ge 900\text{\,dp}$) and mobile tabs ($<900\text{\,dp}$) across \texttt{AnalyticsDesk}, \texttt{VerificationDesk}, \texttt{DisputesDesk}, and \texttt{AuditLogsDesk}.
+\end{itemize}
 
-\section{Deployment}\label{sec:deployment}
-Describe deployment topology and insert UML Deployment Diagram here.
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.47\textwidth}
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig_5_1_home_search.png}
+  \caption{Household Home and Locality Search}
+  \label{fig:ui_home}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig_5_4_worker_list_xai.png}
+  \caption{XAI Worker Ranking and Rationale Chips}
+  \label{fig:ui_xai}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.47\textwidth}
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig_5_2_post_job.png}
+  \caption{Household Post-a-Job Screen}
+  \label{fig:ui_post}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig_5_3_worker_job_feed.png}
+  \caption{Verified Worker Job Feed}
+  \label{fig:ui_feed}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.47\textwidth}
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig_5_5_worker_dashboard.png}
+  \caption{Worker Operational Dashboard}
+  \label{fig:ui_wdb}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig_5_6_bilingual_urdu_icons.png}
+  \caption{Bilingual Urdu (RTL) Icon-Assisted Interface}
+  \label{fig:ui_urdu}
+\end{minipage}
+\end{figure}
+
+\clearpage
+\section{Deployment Architecture}
+Figure~\ref{fig:deploy} depicts the physical and cloud deployment topology connecting Android APK and Flutter Web clients to the live Supabase cloud region (\texttt{ap-southeast-1}), OpenStreetMap tile CDN, and payment channels.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.58\textheight,keepaspectratio]{Deployment_Diagram.png}
+\caption{HomeEase Physical and Cloud Deployment Diagram}
+\label{fig:deploy}
+\end{figure}

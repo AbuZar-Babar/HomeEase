@@ -40,21 +40,14 @@ degree of \thedegree.
 %% ---------------- Executive Summary ----------------
 \frontpage{Executive Summary}
 
-\begin{guide}
-Write the executive summary in one page or less, in proper paragraphs (no bullets):
-problem, shortcomings of existing systems, proposed solution, modules/technologies, and outcomes.
-\end{guide}
+HomeEase is a cross-platform, bilingual (English and Urdu RTL), hyper-local domestic worker connect marketplace designed and implemented specifically for Abbottabad, Pakistan. Traditional domestic hiring in Tier-2 Pakistani cities relies on informal word-of-mouth networks, opaque pricing, and unverified identity, leaving households exposed to safety risks and workers vulnerable to wage disputes or under-utilization. Existing national and international platforms either operate exclusively in metropolitan hubs such as Lahore, Karachi, and Islamabad or lack localized Urdu right-to-left accessibility, transparent matching rationales, and structured peer-to-peer payment protection.
 
-Write the executive summary of HomeEase here.
+HomeEase bridges this trust and discovery gap through a unified Flutter mobile and web application backed by Supabase PostgreSQL, Row Level Security (RLS), GoTrue Authentication, and Storage buckets. Households discover verified workers across nine Abbottabad localities using an interactive OpenStreetMap view and an Explainable AI (XAI) ranking engine that combines skill cosine similarity (50\%), Haversine distance decay (35\%), and Bayesian-smoothed ratings (15\%) into human-readable match rationales. Every newly registered worker must upload a Computerized National Identity Card (CNIC) document and pass a mandatory Administrator approval gate before accessing the worker dashboard or job feed. Booking settlement supports multi-mode payments (Easypaisa, JazzCash, Stripe, and Cash on Delivery) alongside a Binance-inspired peer-to-peer (P2P) manual escrow workflow with transaction receipt uploads, worker release confirmation, dispute filing, and immutable administrative audit logging. The final system passes 683 automated Flutter unit and widget tests across 30 test files with zero static analyzer warnings and runs live against a production Supabase PostgreSQL 17 backend.
 
 %% ---------------- Abstract ----------------
 \frontpage{Abstract}
 
-\begin{guide}
-Write the abstract as \textbf{one paragraph} of about 10 sentences (Rationale, Existing system, Targeted challenges, Gap, Objectives, Significance).
-\end{guide}
-
-Write the abstract of HomeEase here.
+Domestic service hiring in semi-urban Pakistani cities such as Abbottabad remains predominantly informal, characterized by unverified worker identities, inconsistent pricing, language barriers, and the absence of structured payment protection. Existing digital home-service platforms focus primarily on Tier-1 metropolitan cities, operate as black-box dispatch agencies without algorithmic transparency, and provide limited support for low-literacy Urdu-speaking workers. This project presents HomeEase, a bilingual (English and Urdu right-to-left) hyper-local domestic worker marketplace built with Flutter and Supabase to provide verified discovery, transparent matching, and escrow-backed settlement. HomeEase addresses trust and usability gaps through three core engineering contributions: (1) an Explainable AI (XAI) content-based recommender system combining weighted skill similarity, Haversine geospatial decay, and Bayesian rating smoothing with plain-language rationale badges; (2) a mandatory Computerized National Identity Card (CNIC) upload and administrator verification gate enforced at both application routing and PostgreSQL Row Level Security (RLS) layers; and (3) a peer-to-peer (P2P) manual escrow and dispute-resolution workflow supporting local payment channels (Easypaisa, JazzCash, Stripe, and Cash on Delivery). The system was developed iteratively under an Agile Scrum methodology and validated against a live Supabase PostgreSQL 17 backend across nine Abbottabad localities. Automated verification achieved 683 passing unit and widget tests across 30 test suites with zero static analysis issues. By uniting verified identity governance, explainable local matching, and dual-script accessibility, HomeEase provides a scalable and socially inclusive blueprint for formalizing domestic labor marketplaces in emerging economies.
 
 %% ---------------- Acknowledgement ----------------
 \frontpage{Acknowledgement}
@@ -82,14 +75,34 @@ of encouragement for us and brought us the values of honesty and hard work.
 \begin{tabular}{|p{3cm}|p{10cm}|}
 \hline
 \textbf{API}   & Application Programming Interface \\ \hline
+\textbf{APK}   & Android Package Kit \\ \hline
+\textbf{CNIC}  & Computerized National Identity Card \\ \hline
+\textbf{COD}   & Cash on Delivery \\ \hline
+\textbf{CRUD}  & Create, Read, Update, Delete \\ \hline
+\textbf{ERD}   & Entity Relationship Diagram \\ \hline
 \textbf{FR}    & Functional Requirement \\ \hline
 \textbf{FYP}   & Final Year Project \\ \hline
+\textbf{GPS}   & Global Positioning System \\ \hline
+\textbf{JSON}  & JavaScript Object Notation \\ \hline
+\textbf{JWT}   & JSON Web Token \\ \hline
+\textbf{KYC}   & Know Your Customer \\ \hline
+\textbf{NADRA} & National Database and Registration Authority \\ \hline
 \textbf{NFR}   & Non-Functional Requirement \\ \hline
-\textbf{RLS}   & Row-Level Security \\ \hline
+\textbf{OSM}   & OpenStreetMap \\ \hline
+\textbf{P2P}   & Peer-to-Peer \\ \hline
+\textbf{PKR}   & Pakistani Rupee \\ \hline
+\textbf{RBAC}  & Role-Based Access Control \\ \hline
+\textbf{REST}  & Representational State Transfer \\ \hline
+\textbf{RLS}   & Row Level Security \\ \hline
+\textbf{RTL}   & Right-to-Left \\ \hline
 \textbf{SDD}   & Software Design Description \\ \hline
+\textbf{SDK}   & Software Development Kit \\ \hline
+\textbf{SQL}   & Structured Query Language \\ \hline
 \textbf{SRS}   & Software Requirements Specification \\ \hline
 \textbf{UI/UX} & User Interface / User Experience \\ \hline
 \textbf{UML}   & Unified Modeling Language \\ \hline
+\textbf{WCAG}  & Web Content Accessibility Guidelines \\ \hline
+\textbf{XAI}   & Explainable Artificial Intelligence \\ \hline
 \end{tabular}
 \end{center}
 

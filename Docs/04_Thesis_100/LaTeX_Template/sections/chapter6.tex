@@ -1,9 +1,25 @@
-\chapter{Conclusion and Future Work}\label{ch:conclusion}
-
-This chapter concludes the project and highlights future work.
+%% =====================================================================
+%%  CHAPTER 6 -- CONCLUSION AND FUTURE WORK
+%% =====================================================================
+\chapter{Conclusion and Future Work}
+\label{chap:conc}
 
 \section{Conclusion}
-Write the conclusion linking back to objectives in \chapref{ch:intro} here.
+HomeEase successfully delivers a production-ready, bilingual, hyper-local domestic worker connect platform tailored to Abbottabad, Pakistan. Returning to the six engineering objectives established in Chapter~\ref{chap:intro}:
+\begin{itemize}
+  \item \textbf{OB-1 (Verified Onboarding):} Achieved through mandatory 13-digit CNIC capture, Supabase Storage upload (\texttt{verification-docs}), and a blocking \texttt{WorkerVerificationGateScreen} governed by Admin approval in \texttt{VerificationDesk}.
+  \item \textbf{OB-2 (Transparent Matching):} Achieved via the Explainable AI content-based recommender combining skill cosine similarity (50\%), Haversine distance decay (35\%), and Bayesian rating smoothing (15\%) with plain-language rationale badges.
+  \item \textbf{OB-3 (Escrow Accountability):} Achieved through multi-mode payment channels (Easypaisa, JazzCash, Stripe, COD), Binance-inspired P2P escrow receipt tracking, dispute adjudication in \texttt{DisputesDesk}, and immutable PostgreSQL \texttt{audit\_logs}.
+  \item \textbf{OB-4 (Bilingual Accessibility):} Achieved with runtime English (LTR) and Urdu (RTL) switching and icon-assisted cards.
+  \item \textbf{OB-5 (Conflict-Free Scheduling):} Achieved via deterministic interval overlap validation in \texttt{BookingConflictEngine}.
+  \item \textbf{OB-6 (Verification Rigor):} Achieved with zero \texttt{flutter analyze} issues, 683/683 passing automated tests across 30 test suites, and live Supabase cloud verification.
+\end{itemize}
 
 \section{Future Work}
-Write future work enhancements here.
+While HomeEase fulfills all core Final Year Project requirements, four high-impact extensions are planned for post-graduation deployment:
+\begin{enumerate}
+  \item \textbf{Automated NADRA Verisys Integration:} Replacing manual administrator CNIC inspection with licensed real-time biometric/CNIC API verification~\cite{nadra2025}.
+  \item \textbf{Urdu Voice-Guided Onboarding:} Adding spoken Urdu audio prompts to assist non-literate domestic workers during registration and job bidding~\cite{wcag2023}.
+  \item \textbf{Automated Mobile Wallet Webhooks:} Integrating official Easypaisa and JazzCash merchant APIs for instant automated escrow settlement alongside P2P transfers~\cite{sbp2024}.
+  \item \textbf{Multi-City Geospatial Expansion:} Generalizing locality polygons from Abbottabad to neighboring cities such as Mansehra, Haripur, and Rawalpindi via database-driven region configuration.
+\end{enumerate}
