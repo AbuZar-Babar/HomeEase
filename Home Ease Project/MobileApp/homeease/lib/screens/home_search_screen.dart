@@ -1570,16 +1570,23 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
 
     final categories = _showAllCategories ? allCategories : allCategories.take(4).toList();
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: categories.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 2.2,
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final crossAxisCount = width >= 720 ? 4 : 2;
+        final itemWidth = (width - ((crossAxisCount - 1) * 12)) / crossAxisCount;
+        final aspectRatio = (itemWidth / 64).clamp(2.1, 3.6);
+
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: categories.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: aspectRatio,
+          ),
       itemBuilder: (context, index) {
         final item = categories[index];
         final isSelected = widget.selectedServices.contains(item.filterKey);
@@ -1643,6 +1650,8 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
               ],
             ),
           ),
+        );
+      },
         );
       },
     );
