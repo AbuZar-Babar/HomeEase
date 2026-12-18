@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../theme/home_ease_theme.dart';
 import 'animated_scale_button.dart';
+import '../theme/home_ease_icons.dart';
 
 /// Pill button. Primary = coral fill; secondary = outlined; [light] = white
 /// fill with dark text (used on coloured hero cards, as in "Find my match").
@@ -14,6 +15,7 @@ class HomeEaseButton extends StatelessWidget {
     this.isPrimary = true,
     this.light = false,
     this.icon,
+    this.dense = false,
   });
 
   final String label;
@@ -21,6 +23,9 @@ class HomeEaseButton extends StatelessWidget {
   final bool isPrimary;
   final bool light;
   final IconData? icon;
+
+  /// Tighter side padding and text, for two buttons sharing a narrow row.
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +58,7 @@ class HomeEaseButton extends StatelessWidget {
                     ? BorderSide.none
                     : const BorderSide(color: HomeEaseTheme.hairline, width: 1),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+              padding: EdgeInsets.symmetric(horizontal: dense ? 12 : 22, vertical: 14),
             ),
             onPressed: onPressed == null
                 ? null
@@ -73,9 +78,9 @@ class HomeEaseButton extends StatelessWidget {
                   child: Text(
                     label,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      fontSize: 16,
+                      fontSize: dense ? 15 : 16,
                     ),
                   ),
                 ),
@@ -119,7 +124,7 @@ class HomeEaseTextAction extends StatelessWidget {
           children: [
             Text(label),
             const SizedBox(width: 4),
-            const Icon(Icons.chevron_right_rounded, size: 18),
+            const Icon(HomeEaseIcons.chevronRight, size: 18),
           ],
         ),
       ),
@@ -237,7 +242,7 @@ class WorkerAvatar extends StatelessWidget {
       );
     }
     return Icon(
-      Icons.home_repair_service_rounded,
+      HomeEaseIcons.homeRepairService,
       color: HomeEaseTheme.onDarkMuted,
       size: size * 0.46,
     );
@@ -255,7 +260,7 @@ class LabelValueChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
         border: Border.all(color: HomeEaseTheme.hairline),
       ),
       child: Column(

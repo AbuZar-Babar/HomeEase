@@ -9,6 +9,7 @@ import '../services/booking_repository.dart';
 import '../services/hardware_interoperability.dart';
 import '../services/localization_service.dart';
 import '../theme/home_ease_theme.dart';
+import '../theme/home_ease_icons.dart';
 
 /// Available P2P payment channels.
 enum P2PPaymentMethod {
@@ -186,7 +187,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
       context: context,
       backgroundColor: HomeEaseTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusCard)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -216,9 +217,9 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: HomeEaseTheme.brand.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                   ),
-                  child: const Icon(Icons.camera_alt_rounded, color: HomeEaseTheme.brand),
+                  child: const Icon(HomeEaseIcons.cameraAlt, color: HomeEaseTheme.brand),
                 ),
                 title: Text(isUrdu ? 'کیمرے سے تصویر لیں' : 'Take Photo (Camera)'),
                 subtitle: Text(isUrdu ? 'کیمرہ استعمال کریں' : 'Capture using device camera'),
@@ -232,9 +233,9 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: HomeEaseTheme.mintSoft,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                   ),
-                  child: const Icon(Icons.photo_library_rounded, color: HomeEaseTheme.brand),
+                  child: const Icon(HomeEaseIcons.photoLibrary, color: HomeEaseTheme.brand),
                 ),
                 title: Text(isUrdu ? 'گیلری سے منتخب کریں' : 'Choose from Gallery'),
                 subtitle: Text(isUrdu ? 'تصویر منتخب کریں' : 'Pick from device gallery'),
@@ -320,13 +321,13 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: HomeEaseTheme.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
         border: Border.all(color: HomeEaseTheme.brand, width: 1.5),
       ),
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
             child: SizedBox(
               width: 52,
               height: 52,
@@ -340,7 +341,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.check_circle_rounded, color: HomeEaseTheme.statusVerified, size: 16),
+                    Icon(HomeEaseIcons.checkCircle, color: HomeEaseTheme.statusVerified, size: 16),
                     SizedBox(width: 4),
                     Text(
                       'Receipt Attached',
@@ -359,7 +360,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.close_rounded, color: HomeEaseTheme.statusConflict, size: 20),
+            icon: const Icon(HomeEaseIcons.close, color: HomeEaseTheme.statusConflict, size: 20),
             onPressed: () => setState(() {
               _receiptAttachmentPath = null;
               _receiptPreviewBytes = null;
@@ -401,7 +402,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
     return Container(
       color: HomeEaseTheme.mintSoft,
       alignment: Alignment.center,
-      child: const Icon(Icons.receipt_rounded, color: HomeEaseTheme.brand, size: 28),
+      child: const Icon(HomeEaseIcons.receipt, color: HomeEaseTheme.brand, size: 28),
     );
   }
 
@@ -434,11 +435,11 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
           ),
           if (copyable)
             InkWell(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
               onTap: () => _copyToClipboard(value, label),
               child: Container(
                 padding: const EdgeInsets.all(6),
-                child: const Icon(Icons.copy_rounded, size: 16, color: HomeEaseTheme.brand),
+                child: const Icon(HomeEaseIcons.contentCopy, size: 16, color: HomeEaseTheme.brand),
               ),
             ),
         ],
@@ -456,12 +457,12 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
             _selectedMethod = method;
           });
         },
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
           decoration: BoxDecoration(
             color: isSelected ? color.withValues(alpha: 0.12) : HomeEaseTheme.surface,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
             border: Border.all(
               color: isSelected ? color : HomeEaseTheme.outline,
               width: isSelected ? 2 : 1,
@@ -504,7 +505,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
         ),
         decoration: const BoxDecoration(
           color: HomeEaseTheme.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusSheet)),
           boxShadow: [
             BoxShadow(
               color: Colors.black12,
@@ -538,9 +539,9 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF0B90B).withValues(alpha: 0.15), // Binance Yellow tone
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                     ),
-                    child: const Icon(Icons.currency_exchange_rounded, color: HomeEaseTheme.statusPending, size: 24),
+                    child: const Icon(HomeEaseIcons.currencyExchange, color: HomeEaseTheme.statusPending, size: 24),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -562,7 +563,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
                                 color: HomeEaseTheme.statusVerified.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                               ),
                               child: const Text(
                                 'ESCROW',
@@ -587,7 +588,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: HomeEaseTheme.muted),
+                    icon: const Icon(HomeEaseIcons.close, color: HomeEaseTheme.muted),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -599,7 +600,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
                   color: HomeEaseTheme.mintSoft,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                   border: Border.all(color: HomeEaseTheme.brand.withValues(alpha: 0.2)),
                 ),
                 child: Row(
@@ -625,7 +626,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                     ),
                     ElevatedButton.icon(
                       onPressed: () => _copyToClipboard(amount.toStringAsFixed(0), 'Amount'),
-                      icon: const Icon(Icons.copy_rounded, size: 14),
+                      icon: const Icon(HomeEaseIcons.contentCopy, size: 14),
                       label: const Text('Copy', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: HomeEaseTheme.brand,
@@ -633,7 +634,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         minimumSize: const Size(0, 36),
                         elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
                       ),
                     ),
                   ],
@@ -647,21 +648,21 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                   _buildMethodChip(
                     P2PPaymentMethod.easypaisa,
                     'Easypaisa',
-                    Icons.account_balance_wallet_rounded,
+                    HomeEaseIcons.accountBalanceWallet,
                     const Color(0xFF00A859),
                   ),
                   const SizedBox(width: 8),
                   _buildMethodChip(
                     P2PPaymentMethod.jazzcash,
                     'JazzCash',
-                    Icons.phone_android_rounded,
+                    HomeEaseIcons.smartphone,
                     const Color(0xFFFF6600),
                   ),
                   const SizedBox(width: 8),
                   _buildMethodChip(
                     P2PPaymentMethod.bankTransfer,
                     'Bank Transfer',
-                    Icons.account_balance_rounded,
+                    HomeEaseIcons.accountBalance,
                     HomeEaseTheme.blue,
                   ),
                 ],
@@ -673,7 +674,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: HomeEaseTheme.surface,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                   border: Border.all(color: HomeEaseTheme.outline),
                 ),
                 child: Column(
@@ -681,7 +682,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.person_outline_rounded, color: HomeEaseTheme.brand, size: 18),
+                        const Icon(HomeEaseIcons.person, color: HomeEaseTheme.brand, size: 18),
                         const SizedBox(width: 8),
                         Text(
                           isUrdu ? 'وصول کنندہ ورکر کی تفصیلات' : 'Recipient Worker Account Details',
@@ -712,7 +713,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
               // Mandatory Receipt Screenshot Section
               Row(
                 children: [
-                  const Icon(Icons.attach_file_rounded, size: 18, color: HomeEaseTheme.brand),
+                  const Icon(HomeEaseIcons.attachFile, size: 18, color: HomeEaseTheme.brand),
                   const SizedBox(width: 6),
                   Text(
                     isUrdu ? 'ادائیگی کا ثبوت (رسید لازمی ہے) *' : 'Payment Proof (Screenshot Mandatory) *',
@@ -731,12 +732,12 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
               else
                 InkWell(
                   onTap: _showImageSourceDialog,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                   child: Container(
                     height: 84,
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.surface,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                       border: Border.all(
                         color: _errorMessage != null ? HomeEaseTheme.statusConflict : HomeEaseTheme.outline,
                         width: 1.5,
@@ -746,7 +747,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.add_photo_alternate_rounded, color: HomeEaseTheme.brand, size: 28),
+                          const Icon(HomeEaseIcons.addPhotoAlternate, color: HomeEaseTheme.brand, size: 28),
                           const SizedBox(height: 4),
                           Text(
                             isUrdu
@@ -768,7 +769,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                 decoration: InputDecoration(
                   labelText: isUrdu ? 'ٹرانزیکشن ریفرنس / ٹی آر ایکس آئی ڈی (اختیاری)' : 'TRX ID / Reference No. (Optional)',
                   hintText: 'e.g. 98124018241',
-                  prefixIcon: const Icon(Icons.tag_rounded, color: HomeEaseTheme.brand),
+                  prefixIcon: const Icon(HomeEaseIcons.tag, color: HomeEaseTheme.brand),
                 ),
               ),
               const SizedBox(height: 16),
@@ -778,12 +779,12 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: HomeEaseTheme.surfaceHigh, // Amber 100
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFF59E0B)),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
+                  border: Border.all(color: HomeEaseTheme.statusPending),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.shield_rounded, color: HomeEaseTheme.statusPending, size: 20),
+                    const Icon(HomeEaseIcons.shield, color: HomeEaseTheme.statusPending, size: 20),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -810,14 +811,14 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                         )
-                      : const Icon(Icons.send_rounded, color: Colors.white),
+                      : const Icon(HomeEaseIcons.send, color: Colors.white),
                   label: Text(
                     isUrdu ? 'ادائیگی بھیج دی گئی (ایسکرو ہولڈ)' : 'Payment Sent',
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: HomeEaseTheme.brand,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                     elevation: 0,
                   ),
                 ),

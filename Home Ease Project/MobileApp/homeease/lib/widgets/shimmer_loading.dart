@@ -44,7 +44,7 @@ class ShimmerWorkerCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: HomeEaseTheme.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
         border: Border.all(color: HomeEaseTheme.outline),
       ),
       child: Row(
@@ -89,7 +89,7 @@ class ShimmerJobCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: HomeEaseTheme.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
         border: Border.all(color: HomeEaseTheme.outline),
       ),
       child: Column(

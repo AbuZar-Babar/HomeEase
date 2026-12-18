@@ -595,7 +595,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(errMsg),
-                      backgroundColor: Colors.red.shade700,
+                      backgroundColor: HomeEaseTheme.statusConflict,
                     ),
                   );
                 }
@@ -630,7 +630,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text('Error creating account: $e'),
-                    backgroundColor: Colors.red.shade700,
+                    backgroundColor: HomeEaseTheme.statusConflict,
                   ),
                 );
               }
@@ -1321,7 +1321,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
               _jobPosts.insert(0, newJob);
               _myJobPosts.insert(0, newJob);
             });
-            _goTo(AppStage.homeSearch);
+            // The screen shows its own success state and then the My gigs tab.
           },
           onBack: null,
           bottomNavigationBar: _buildBottomNav(),

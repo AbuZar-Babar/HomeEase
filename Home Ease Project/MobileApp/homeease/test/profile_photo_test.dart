@@ -8,6 +8,7 @@ import 'package:homeease/screens/profile_screen.dart';
 import 'package:homeease/screens/sign_up_screen.dart';
 import 'package:homeease/services/localization_service.dart';
 import 'package:homeease/services/supabase_auth_service.dart';
+import 'package:homeease/theme/home_ease_icons.dart';
 
 void main() {
   setUp(() {
@@ -55,7 +56,7 @@ void main() {
 
       expect(find.text('Profile Photo (Optional)'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.camera_alt_rounded).first);
+      await tester.tap(find.byIcon(HomeEaseIcons.cameraAlt).first);
       await tester.pumpAndSettle();
 
       expect(find.text('Add Profile Photo'), findsOneWidget);

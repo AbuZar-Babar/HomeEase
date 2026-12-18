@@ -8,6 +8,7 @@ import '../theme/home_ease_theme.dart';
 import 'animated_scale_button.dart';
 import 'home_ease_widgets.dart';
 import 'home_mascot.dart';
+import '../theme/home_ease_icons.dart';
 
 /// Segmented progress bar for multi-step flows ("Step 2 of 3").
 class StepProgress extends StatelessWidget {
@@ -40,7 +41,7 @@ class StepProgress extends StatelessWidget {
               if (i > 0) const SizedBox(width: 6),
               Expanded(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(99),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                   child: Container(
                     height: 5,
                     color: HomeEaseTheme.surfaceHigh,
@@ -275,7 +276,7 @@ class NextActionButton extends StatelessWidget {
       context: context,
       backgroundColor: HomeEaseTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusSheet)),
       ),
       builder: (sheetContext) => SafeArea(
         child: Padding(
@@ -289,7 +290,7 @@ class NextActionButton extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 10),
                 decoration: BoxDecoration(
                   color: HomeEaseTheme.hairline,
-                  borderRadius: BorderRadius.circular(99),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                 ),
               ),
               for (final a in secondary)
@@ -302,7 +303,7 @@ class NextActionButton extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     a.onTap();
@@ -334,7 +335,7 @@ class NextActionButton extends StatelessWidget {
                   child: const SizedBox(
                     width: 52,
                     height: 52,
-                    child: Icon(Icons.more_horiz_rounded, color: HomeEaseTheme.onDark),
+                    child: Icon(HomeEaseIcons.moreHoriz, color: HomeEaseTheme.onDark),
                   ),
                 ),
               ),

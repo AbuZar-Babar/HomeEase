@@ -275,10 +275,14 @@ void main() {
       expect(find.text('Waiting for Admin Approval'), findsOneWidget);
       expect(find.text('CNIC: 13101-1234567-1'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('Check Approval Status'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Check Approval Status'));
       await tester.pumpAndSettle();
       expect(refreshed, isTrue);
 
+      await tester.ensureVisible(find.text('Sign Out'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Sign Out'));
       await tester.pump();
       expect(loggedOut, isTrue);

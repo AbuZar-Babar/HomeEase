@@ -7,6 +7,8 @@ import '../theme/home_ease_theme.dart';
 import '../widgets/home_ease_widgets.dart';
 import '../widgets/home_mascot.dart';
 import '../widgets/rich_serif_title.dart';
+import '../theme/home_ease_icons.dart';
+import '../widgets/ui_kit.dart';
 
 /// One choice in the picker.
 class NeedOption {
@@ -31,7 +33,8 @@ class NeedOption {
   final Color color;
 
   String get localizedLabel => LocalizationService.isUrdu ? labelUr : label;
-  String get localizedDescription => LocalizationService.isUrdu ? descriptionUr : description;
+  String get localizedDescription =>
+      LocalizationService.isUrdu ? descriptionUr : description;
 }
 
 const List<NeedOption> kNeedOptions = [
@@ -106,7 +109,8 @@ class NeedPickerScreen extends StatefulWidget {
 }
 
 class _NeedPickerScreenState extends State<NeedPickerScreen> {
-  late final PageController _pages = PageController(initialPage: widget.initialIndex);
+  late final PageController _pages =
+      PageController(initialPage: widget.initialIndex);
   late double _page = widget.initialIndex.toDouble();
 
   int get _index => _page.round().clamp(0, kNeedOptions.length - 1);
@@ -139,7 +143,9 @@ class _NeedPickerScreenState extends State<NeedPickerScreen> {
     if (reduce) {
       _pages.jumpToPage(index);
     } else {
-      _pages.animateToPage(index, duration: HomeEaseTheme.animPicker, curve: HomeEaseTheme.curveEmphasized);
+      _pages.animateToPage(index,
+          duration: HomeEaseTheme.animPicker,
+          curve: HomeEaseTheme.curveEmphasized);
     }
   }
 
@@ -147,9 +153,13 @@ class _NeedPickerScreenState extends State<NeedPickerScreen> {
     final isUrdu = LocalizationService.isUrdu;
     final first = widget.userName?.trim().split(RegExp(r'\s+')).first ?? '';
     if (isUrdu) {
-      return first.isEmpty ? 'آج آپ کے گھر کو *کیا* چاہیے؟' : '*$first*، آج آپ کے گھر کو *کیا* چاہیے؟';
+      return first.isEmpty
+          ? 'آج آپ کے گھر کو *کیا* چاہیے؟'
+          : '*$first*، آج آپ کے گھر کو *کیا* چاہیے؟';
     }
-    return first.isEmpty ? 'What does your home *need* today?' : '*$first*, what does your home *need* today?';
+    return first.isEmpty
+        ? 'What does your home *need* today?'
+        : '*$first*, what does your home *need* today?';
   }
 
   @override
@@ -175,35 +185,22 @@ class _NeedPickerScreenState extends State<NeedPickerScreen> {
                     children: [
                       Align(
                         alignment: AlignmentDirectional.centerStart,
-                        child: Semantics(
-                          label: 'Back',
-                          button: true,
-                          excludeSemantics: true,
-                          child: Material(
-                            color: HomeEaseTheme.surface,
-                            shape: const CircleBorder(),
-                            child: InkWell(
-                              customBorder: const CircleBorder(),
-                              onTap: widget.onBack,
-                              child: SizedBox.square(
-                                dimension: 48,
-                                child: Icon(
-                                  isUrdu ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded,
-                                  color: HomeEaseTheme.onDark,
-                                  size: 20,
-                                ),
-                              ),
-                            ),
-                          ),
+                        child: RoundIconButton(
+                          icon: HomeEaseIcons.arrowBack,
+                          semanticLabel: 'Back',
+                          onTap: widget.onBack,
                         ),
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 56),
                         child: Text(
-                          isUrdu ? 'آج کی گھریلو ضروریات' : 'Today\'s home needs',
+                          isUrdu
+                              ? 'آج کی گھریلو ضروریات'
+                              : 'Today\'s home needs',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: HomeEaseTheme.serif(size: 18, weight: FontWeight.w600),
+                          style: HomeEaseTheme.serif(
+                              size: 18, weight: FontWeight.w600),
                         ),
                       ),
                     ],
@@ -219,7 +216,8 @@ class _NeedPickerScreenState extends State<NeedPickerScreen> {
                     key: const ValueKey('need-picker-card'),
                     decoration: BoxDecoration(
                       color: _cardColor,
-                      borderRadius: BorderRadius.circular(32),
+                      borderRadius:
+                          BorderRadius.circular(HomeEaseTheme.radiusSheet),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: Column(
@@ -231,7 +229,10 @@ class _NeedPickerScreenState extends State<NeedPickerScreen> {
                             size: 28,
                             textAlign: TextAlign.center,
                           ),
-                        ).animate().fadeIn(duration: reduce ? 0.ms : 400.ms).slideY(begin: 0.1, end: 0),
+                        )
+                            .animate()
+                            .fadeIn(duration: reduce ? 0.ms : 400.ms)
+                            .slideY(begin: 0.1, end: 0),
                         Expanded(
                           child: Stack(
                             alignment: Alignment.center,
@@ -241,7 +242,8 @@ class _NeedPickerScreenState extends State<NeedPickerScreen> {
                                   key: const ValueKey('need-picker-pages'),
                                   controller: _pages,
                                   itemCount: kNeedOptions.length,
-                                  onPageChanged: (_) => HapticFeedback.selectionClick(),
+                                  onPageChanged: (_) =>
+                                      HapticFeedback.selectionClick(),
                                   itemBuilder: (context, i) => Semantics(
                                     label: kNeedOptions[i].localizedLabel,
                                     child: const SizedBox.expand(),
@@ -251,8 +253,10 @@ class _NeedPickerScreenState extends State<NeedPickerScreen> {
                               IgnorePointer(
                                 child: LayoutBuilder(
                                   builder: (context, c) {
-                                    final side = (c.biggest.shortestSide * 0.95).clamp(0.0, 330.0);
-                                    return HomeMascot(position: _page, size: side);
+                                    final side = (c.biggest.shortestSide * 0.95)
+                                        .clamp(0.0, 330.0);
+                                    return HomeMascot(
+                                        position: _page, size: side);
                                   },
                                 ),
                               ),
@@ -264,25 +268,33 @@ class _NeedPickerScreenState extends State<NeedPickerScreen> {
                         Padding(
                           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                           child: AnimatedSwitcher(
-                            duration: reduce ? Duration.zero : HomeEaseTheme.animSlow,
+                            duration:
+                                reduce ? Duration.zero : HomeEaseTheme.animSlow,
                             // Old text fades out in the first half, new text in the second,
                             // so the two descriptions never overlap.
-                            switchInCurve: const Interval(0.5, 1.0, curve: Curves.easeOut),
-                            switchOutCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
+                            switchInCurve:
+                                const Interval(0.5, 1.0, curve: Curves.easeOut),
+                            switchOutCurve:
+                                const Interval(0.5, 1.0, curve: Curves.easeIn),
                             transitionBuilder: (child, anim) => FadeTransition(
                               opacity: anim,
                               child: SlideTransition(
-                                position: Tween(begin: const Offset(0, 0.25), end: Offset.zero).animate(anim),
+                                position: Tween(
+                                        begin: const Offset(0, 0.25),
+                                        end: Offset.zero)
+                                    .animate(anim),
                                 child: child,
                               ),
                             ),
                             child: Container(
                               key: ValueKey(_index),
                               width: double.infinity,
-                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 18, vertical: 14),
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.18),
-                                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
+                                borderRadius: BorderRadius.circular(
+                                    HomeEaseTheme.radiusPill),
                               ),
                               child: Text(
                                 option.localizedDescription,
@@ -311,7 +323,7 @@ class _NeedPickerScreenState extends State<NeedPickerScreen> {
                   width: double.infinity,
                   child: HomeEaseButton(
                     label: isUrdu ? 'میرا میچ تلاش کریں' : 'Find my match',
-                    icon: Icons.arrow_forward_rounded,
+                    icon: HomeEaseIcons.arrowForward,
                     onPressed: () {
                       HapticFeedback.mediumImpact();
                       widget.onFindMatch(option.category);
@@ -373,7 +385,8 @@ class _LabelStrip extends StatelessWidget {
     final active = distance.abs() < 0.5;
     final dx = distance * spacing * (rtl ? -1 : 1);
     final style = active
-        ? HomeEaseTheme.serif(size: 22 + 2 * closeness, weight: FontWeight.w600, italic: true)
+        ? HomeEaseTheme.serif(
+            size: 22 + 2 * closeness, weight: FontWeight.w600, italic: true)
         : TextStyle(
             fontSize: 15,
             color: HomeEaseTheme.onDark.withValues(alpha: 0.7),

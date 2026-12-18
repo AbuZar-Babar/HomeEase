@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../models/worker_profile.dart';
 import '../services/job_repository.dart';
 import '../services/localization_service.dart';
 import '../theme/home_ease_theme.dart';
 import '../widgets/app_scaffold.dart';
-import '../widgets/animated_scale_button.dart';
 import '../widgets/shimmer_loading.dart';
 import '../widgets/flow_widgets.dart';
 import '../widgets/home_mascot.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../theme/home_ease_icons.dart';
+import '../models/service_category.dart';
+import '../widgets/home_ease_widgets.dart';
+import '../widgets/ui_kit.dart';
 
 class WorkerJobFeedScreen extends StatefulWidget {
   const WorkerJobFeedScreen({
@@ -161,7 +163,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
       isScrollControlled: true,
       backgroundColor: HomeEaseTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusSheet)),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -182,7 +184,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.accentLight,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                     ),
                     child: Icon(
                       LocalizationService.getCategoryIcon(job.serviceCategory),
@@ -265,7 +267,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                     backgroundColor: HomeEaseTheme.brand,
                     foregroundColor: Colors.white,
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                   ),
                   onPressed: _isApplying
                       ? null
@@ -357,61 +359,47 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                   child: CircularProgressIndicator(strokeWidth: 2, color: HomeEaseTheme.brand),
                 ),
               ),
-            IconButton(
-              icon: const Icon(Icons.refresh_rounded, color: HomeEaseTheme.brand),
-              onPressed: _fetchLiveJobsAndApplications,
+            RoundIconButton(
+              icon: HomeEaseIcons.refresh,
+              semanticLabel: 'Refresh feed',
               tooltip: 'Refresh feed',
+              onTap: _fetchLiveJobsAndApplications,
             ),
           ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Category Filter Chips
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                children: _filters.map((f) {
-                  final isSelected = _selectedCategory == f;
-                  final icon = f == 'All' ? Icons.apps_rounded : LocalizationService.getCategoryIcon(f);
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      avatar: Icon(
-                        icon,
-                        size: 15,
-                        color: isSelected ? Colors.white : HomeEaseTheme.brand,
-                      ),
-                      label: Text(
-                        f == 'All'
-                            ? LocalizationService.tr('allWorkers')
-                            : LocalizationService.tr(f.toLowerCase()),
-                      ),
-                      selected: isSelected,
-                      selectedColor: HomeEaseTheme.brand,
-                      backgroundColor: HomeEaseTheme.surface,
-                      side: BorderSide(
-                        color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.outline,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      labelStyle: TextStyle(
-                        color: isSelected ? Colors.white : HomeEaseTheme.textPrimary,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        fontSize: 12.5,
-                      ),
-                      onSelected: (val) {
-                        if (val) {
-                          HapticFeedback.lightImpact();
-                          setState(() => _selectedCategory = f);
-                          _fetchLiveJobsAndApplications();
-                        }
-                      },
-                    ),
+            // Category filters, from the shared catalogue.
+            SizedBox(
+              height: 48,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                clipBehavior: Clip.none,
+                itemCount: _filters.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, i) {
+                  final f = _filters[i];
+                  void select() {
+                    setState(() => _selectedCategory = f);
+                    _fetchLiveJobsAndApplications();
+                  }
+
+                  if (f == 'All') {
+                    return HEChip(
+                      label: LocalizationService.tr('allWorkers'),
+                      icon: HomeEaseIcons.apps,
+                      selected: _selectedCategory == f,
+                      onTap: select,
+                    );
+                  }
+                  return HEChip.category(
+                    ServiceCategory.of(f),
+                    isUrdu: isUrdu,
+                    selected: _selectedCategory == f,
+                    onTap: select,
                   );
-                }).toList(),
+                },
               ),
             ),
             const SizedBox(height: 14),
@@ -439,218 +427,112 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                 final job = entry.value;
                 final isApplied = _appliedJobIds.contains(job.id) ||
                     _appliedJobIds.any((id) => IdMapping.matchesJob(id, job.id));
-                final icon = LocalizationService.getCategoryIcon(job.serviceCategory);
-                final color = LocalizationService.getCategoryColor(job.serviceCategory);
+                final cat = ServiceCategory.of(job.serviceCategory);
+                final dateText = '${job.requiredDate.day}/${job.requiredDate.month}/${job.requiredDate.year}';
 
                 return Container(
                   margin: const EdgeInsets.only(bottom: 14),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: HomeEaseTheme.surface,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: HomeEaseTheme.outline),
-                    boxShadow: HomeEaseTheme.cardShadow,
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Top row: Category tag & Budget badge
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: color.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(icon, size: 14, color: color),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    LocalizationService.tr(job.serviceCategory.toLowerCase()),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: color,
-                                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Category icon, title and meta; budget on the end.
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(color: cat.tint, shape: BoxShape.circle),
+                            child: Icon(cat.icon, color: cat.color, size: 22),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  job.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: HomeEaseTheme.onDark,
                                   ),
-                                ],
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                              decoration: BoxDecoration(
-                                color: HomeEaseTheme.accentLight,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                'PKR ${job.budget.toStringAsFixed(0)}',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: HomeEaseTheme.brand,
                                 ),
-                              ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  cat == ServiceCategory.general
+                                      ? LocalizationService.tr(job.serviceCategory.toLowerCase())
+                                      : cat.label(isUrdu),
+                                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: cat.color),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-
-                        // Title
-                        Text(
-                          job.title,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: HomeEaseTheme.textPrimary,
                           ),
-                        ),
-                        const SizedBox(height: 6),
-
-                        // Description
-                        Text(
-                          job.description,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: HomeEaseTheme.textSecondary,
-                            height: 1.35,
+                          const SizedBox(width: 8),
+                          Text(
+                            'PKR ${job.budget.toStringAsFixed(0)}',
+                            style: HomeEaseTheme.serif(size: 18, weight: FontWeight.w600),
                           ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 12),
-
-                        // Meta details row: Area, Date
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.location_on_outlined,
-                              size: 15,
-                              color: HomeEaseTheme.brand,
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        job.description,
+                        style: const TextStyle(fontSize: 13, color: HomeEaseTheme.onDarkMuted, height: 1.4),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 14,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          _meta(HomeEaseIcons.locationOn, job.area),
+                          _meta(HomeEaseIcons.calendarToday, dateText),
+                          if (isApplied)
+                            StatusPill(
+                              label: isUrdu ? 'درخواست بھیج دی گئی' : 'Applied',
+                              color: HomeEaseTheme.statusVerified,
+                              icon: HomeEaseIcons.checkCircle,
+                              dense: true,
                             ),
-                            const SizedBox(width: 4),
-                            Text(
-                              job.area,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: HomeEaseTheme.textSecondary,
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            const Icon(
-                              Icons.calendar_today_outlined,
-                              size: 14,
-                              color: HomeEaseTheme.brand,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '${job.requiredDate.day}/${job.requiredDate.month}/${job.requiredDate.year}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: HomeEaseTheme.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
+                        ],
+                      ),
+                      if (!isApplied) ...[
                         const SizedBox(height: 14),
-
-                        // Action Buttons: 1-Tap Apply & Custom Bid
-                        SizedBox(
-                          width: double.infinity,
-                          child: isApplied
-                              ? Container(
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: HomeEaseTheme.statusVerified.withValues(alpha: 0.12),
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(color: HomeEaseTheme.statusVerified),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Icon(
-                                        Icons.check_circle_rounded,
-                                        color: HomeEaseTheme.statusVerified,
-                                        size: 18,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        isUrdu ? 'درخواست بھیج دی گئی' : 'Applied',
-                                        style: const TextStyle(
-                                          color: HomeEaseTheme.statusVerified,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : Row(
-                                  children: [
-                                    Expanded(
-                                      flex: 3,
-                                      child: AnimatedScaleTap(
-                                        onTap: _isApplying ? null : () => _applyOneTap(job),
-                                        child: Container(
-                                          height: 46,
-                                          decoration: BoxDecoration(
-                                            color: HomeEaseTheme.brand,
-                                            borderRadius: BorderRadius.circular(14),
-                                            boxShadow: HomeEaseTheme.brandGlow,
-                                          ),
-                                          alignment: Alignment.center,
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.center,
-                                            children: [
-                                              const Icon(Icons.bolt_rounded, color: Colors.white, size: 18),
-                                              const SizedBox(width: 6),
-                                              Text(
-                                                isUrdu ? '1-ٹیپ اپلائی' : '1-Tap Apply',
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      flex: 2,
-                                      child: AnimatedScaleTap(
-                                        onTap: _isApplying ? null : () => _showApplyDialog(job),
-                                        child: Container(
-                                          height: 46,
-                                          decoration: BoxDecoration(
-                                            color: HomeEaseTheme.surface,
-                                            borderRadius: BorderRadius.circular(14),
-                                            border: Border.all(color: HomeEaseTheme.brand),
-                                          ),
-                                          alignment: Alignment.center,
-                                          child: Text(
-                                            isUrdu ? 'اپنی قیمت' : 'Custom Bid',
-                                            style: const TextStyle(
-                                              color: HomeEaseTheme.brand,
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                        Row(
+                          children: [
+                            Expanded(
+                              flex: 1,
+                              child: HomeEaseButton(
+                                label: isUrdu ? '1-ٹیپ اپلائی' : '1-Tap Apply',
+                                icon: HomeEaseIcons.bolt,
+                                dense: true,
+                                onPressed: _isApplying ? null : () => _applyOneTap(job),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              flex: 1,
+                              child: HomeEaseButton(
+                                label: isUrdu ? 'اپنی قیمت' : 'Custom Bid',
+                                isPrimary: false,
+                                dense: true,
+                                onPressed: _isApplying ? null : () => _showApplyDialog(job),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
-                    ),
+                    ],
                   ),
                 ).animate().fadeIn(duration: 250.ms, delay: (index * 40).ms).slideY(begin: 0.05, end: 0, curve: Curves.easeOutCubic);
               }),
@@ -659,4 +541,13 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
       ),
     );
   }
+
+  Widget _meta(IconData icon, String text) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: HomeEaseTheme.onDarkMuted),
+          const SizedBox(width: 4),
+          Text(text, style: const TextStyle(fontSize: 12.5, color: HomeEaseTheme.onDarkMuted)),
+        ],
+      );
 }

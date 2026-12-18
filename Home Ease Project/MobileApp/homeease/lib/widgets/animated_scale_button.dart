@@ -138,7 +138,7 @@ class AnimatedPrimaryButton extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: onPressed == null ? HomeEaseTheme.muted.withValues(alpha: 0.3) : bg,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
           boxShadow: onPressed == null ? [] : HomeEaseTheme.brandGlow,
         ),
         child: isLoading

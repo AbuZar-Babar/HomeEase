@@ -12,6 +12,7 @@ import 'package:homeease/services/dispute_repository.dart';
 import 'package:homeease/services/localization_service.dart';
 import 'package:homeease/services/supabase_auth_service.dart';
 import 'package:homeease/services/worker_repository.dart';
+import 'package:homeease/theme/home_ease_icons.dart';
 
 /// Test HTTP overrides to guarantee 100% offline execution.
 class MockHttpOverrides extends HttpOverrides {
@@ -340,7 +341,7 @@ void main() {
       expect(SupabaseAuthService().isAuthenticated, isTrue);
 
       // Tap Mobile Logout button in top bar (icon logout_rounded)
-      final mobileLogoutBtn = find.byIcon(Icons.logout_rounded);
+      final mobileLogoutBtn = find.byIcon(HomeEaseIcons.logout);
       expect(mobileLogoutBtn, findsOneWidget);
       await tester.tap(mobileLogoutBtn);
       await tester.pumpAndSettle();
@@ -383,7 +384,7 @@ void main() {
       expect(find.byType(AdminDashboardScreen), findsOneWidget);
 
       // On Web: find desktop sidebar logout button
-      final desktopLogoutBtn = find.byIcon(Icons.logout_rounded);
+      final desktopLogoutBtn = find.byIcon(HomeEaseIcons.logout);
       expect(desktopLogoutBtn, findsOneWidget);
       await tester.tap(desktopLogoutBtn);
       await tester.pumpAndSettle();
@@ -525,7 +526,7 @@ void main() {
 
       // Check desktop logout button
       final logoutContainer = find.ancestor(
-        of: find.byIcon(Icons.logout_rounded).first,
+        of: find.byIcon(HomeEaseIcons.logout).first,
         matching: find.byType(Container),
       ).first;
       final logoutSize = tester.getSize(logoutContainer);
@@ -562,7 +563,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Mobile logout button
-      final mobileLogout = find.byIcon(Icons.logout_rounded);
+      final mobileLogout = find.byIcon(HomeEaseIcons.logout);
       expect(mobileLogout, findsOneWidget);
       final logoutParent = find.ancestor(of: mobileLogout, matching: find.byType(Container)).first;
       final logoutSize = tester.getSize(logoutParent);

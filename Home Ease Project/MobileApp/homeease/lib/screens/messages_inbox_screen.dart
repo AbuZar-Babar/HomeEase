@@ -8,6 +8,7 @@ import '../theme/home_ease_theme.dart';
 import '../widgets/app_scaffold.dart';
 import '../widgets/home_ease_widgets.dart';
 import '../widgets/in_app_chat_sheet.dart';
+import '../theme/home_ease_icons.dart';
 
 class MessagesInboxScreen extends StatefulWidget {
   const MessagesInboxScreen({
@@ -118,7 +119,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
             ),
           IconButton(
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            icon: const Icon(Icons.refresh_rounded, color: HomeEaseTheme.brand),
+            icon: const Icon(HomeEaseIcons.refresh, color: HomeEaseTheme.brand),
             tooltip: isUrdu ? 'تازہ کریں' : 'Refresh messages',
             onPressed: _refreshThreads,
           ),
@@ -152,7 +153,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
-                        Icons.chat_bubble_outline_rounded,
+                        HomeEaseIcons.chatBubble,
                         size: 34,
                         color: HomeEaseTheme.brand,
                       ),
@@ -193,7 +194,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                   onTap: () {
                     HapticFeedback.selectionClick();
                     InAppChatSheet.show(
@@ -286,7 +287,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                     decoration: BoxDecoration(
                                       color: HomeEaseTheme.brand
                                           .withValues(alpha: 0.08),
-                                      borderRadius: BorderRadius.circular(6),
+                                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                     ),
                                     child: Text(
                                       thread.counterpartyRole,
@@ -300,7 +301,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                   const SizedBox(width: 8),
                                   if (thread.hasAttachment) ...[
                                     const Icon(
-                                      Icons.photo_camera_rounded,
+                                      HomeEaseIcons.photoCamera,
                                       size: 13,
                                       color: HomeEaseTheme.textSecondary,
                                     ),
@@ -329,7 +330,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                           horizontal: 7, vertical: 2),
                                       decoration: BoxDecoration(
                                         color: HomeEaseTheme.brand,
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                       ),
                                       child: Text(
                                         '${thread.unreadCount}',

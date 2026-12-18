@@ -12,6 +12,7 @@ import 'package:homeease/screens/home_search_screen.dart';
 import 'package:homeease/screens/worker_map_screen.dart';
 import 'package:homeease/services/ai_recommendation_engine.dart';
 import 'package:homeease/services/localization_service.dart';
+import 'package:homeease/theme/home_ease_icons.dart';
 
 /// Test HTTP overrides to guarantee 100% offline test execution.
 class MockHttpOverrides extends HttpOverrides {
@@ -721,7 +722,7 @@ void main() {
 
       expect(find.text('Book Now'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.tap(find.byIcon(HomeEaseIcons.close));
       await tester.pumpAndSettle();
 
       expect(find.text('Book Now'), findsNothing);
@@ -827,7 +828,7 @@ void main() {
 
       final mapBtnFinder = find.text('Map View');
       expect(mapBtnFinder, findsOneWidget);
-      expect(find.byIcon(Icons.map_rounded), findsOneWidget);
+      expect(find.byIcon(HomeEaseIcons.map), findsOneWidget);
 
       await tester.tap(mapBtnFinder);
       await tester.pumpAndSettle();
@@ -873,7 +874,7 @@ void main() {
       expect(find.text('Abbottabad Worker Map'), findsOneWidget);
 
       // Verify back navigation returns to HomeSearchScreen
-      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.tap(find.byIcon(HomeEaseIcons.arrowBack));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
 
@@ -903,7 +904,7 @@ void main() {
 
       // 1. Back button container touch target (>= 48x48dp)
       final backBtnContainer = find.ancestor(
-        of: find.byIcon(Icons.arrow_back_rounded),
+        of: find.byIcon(HomeEaseIcons.arrowBack),
         matching: find.byType(Container),
       ).first;
       expect(backBtnContainer, findsOneWidget);

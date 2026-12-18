@@ -14,6 +14,7 @@ import 'package:homeease/services/localization_service.dart';
 import 'package:homeease/widgets/app_scaffold.dart';
 import 'package:homeease/widgets/in_app_chat_sheet.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:homeease/theme/home_ease_icons.dart';
 
 class _CapturedHttpRequest {
   final String method;
@@ -567,7 +568,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('3'), findsOneWidget);
-      expect(find.byIcon(Icons.chat_bubble_outline_rounded), findsOneWidget);
+      expect(find.byIcon(HomeEaseIcons.chatBubble), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

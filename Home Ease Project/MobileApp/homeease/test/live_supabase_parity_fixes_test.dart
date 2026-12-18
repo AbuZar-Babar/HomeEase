@@ -12,6 +12,7 @@ import 'package:homeease/services/dispute_repository.dart';
 import 'package:homeease/services/localization_service.dart';
 import 'package:homeease/services/worker_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:homeease/theme/home_ease_icons.dart';
 
 class _CapturedHttpRequest {
   final String method;
@@ -635,7 +636,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('evidence_dispute_301.jpg'), findsOneWidget);
-      expect(find.byIcon(Icons.receipt_long_rounded), findsOneWidget);
+      expect(find.byIcon(HomeEaseIcons.receiptLong), findsOneWidget);
       expect(find.byType(Image), findsNothing);
     });
 
@@ -740,7 +741,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byIcon(Icons.receipt_long_rounded), findsOneWidget);
+        expect(find.byIcon(HomeEaseIcons.receiptLong), findsOneWidget);
         expect(find.text(brokenUrl), findsOneWidget);
       } finally {
         painting.debugNetworkImageHttpClientProvider = null;

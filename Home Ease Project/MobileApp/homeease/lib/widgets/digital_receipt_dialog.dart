@@ -5,6 +5,7 @@ import '../models/worker_profile.dart';
 import '../services/localization_service.dart';
 import '../theme/home_ease_theme.dart';
 import 'payment_gateway_sheet.dart';
+import '../theme/home_ease_icons.dart';
 
 /// Serene Hearth Branded Digital Payment Receipt Dialog with watermark and verified escrow proof.
 class DigitalReceiptDialog extends StatelessWidget {
@@ -63,17 +64,17 @@ class DigitalReceiptDialog extends StatelessWidget {
       case PaymentMode.easypaisa:
         bg = const Color(0xFF00A859).withValues(alpha: 0.12);
         fg = const Color(0xFF00A859);
-        icon = Icons.account_balance_wallet_rounded;
+        icon = HomeEaseIcons.accountBalanceWallet;
         break;
       case PaymentMode.jazzcash:
         bg = const Color(0xFFFF6600).withValues(alpha: 0.12);
         fg = const Color(0xFFFF6600);
-        icon = Icons.phone_android_rounded;
+        icon = HomeEaseIcons.smartphone;
         break;
       case PaymentMode.stripe:
         bg = const Color(0xFF635BFF).withValues(alpha: 0.12);
         fg = const Color(0xFF635BFF);
-        icon = Icons.credit_card_rounded;
+        icon = HomeEaseIcons.creditCard;
         if (paymentResult.brand != null && paymentResult.brand!.isNotEmpty) {
           label = '${paymentResult.brand} Card';
         }
@@ -81,7 +82,7 @@ class DigitalReceiptDialog extends StatelessWidget {
       case PaymentMode.cod:
         bg = HomeEaseTheme.brand.withValues(alpha: 0.12);
         fg = HomeEaseTheme.brand;
-        icon = Icons.handshake_rounded;
+        icon = HomeEaseIcons.handshake;
         break;
     }
 
@@ -89,7 +90,7 @@ class DigitalReceiptDialog extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -153,7 +154,7 @@ class DigitalReceiptDialog extends StatelessWidget {
     return Directionality(
       textDirection: LocalizationService.direction,
       child: Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard)),
         backgroundColor: HomeEaseTheme.surface,
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         child: ConstrainedBox(
@@ -202,7 +203,7 @@ class DigitalReceiptDialog extends StatelessWidget {
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
-                            Icons.verified_rounded,
+                            HomeEaseIcons.verified,
                             color: HomeEaseTheme.statusVerified,
                             size: 34,
                           ),
@@ -237,7 +238,7 @@ class DigitalReceiptDialog extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         decoration: BoxDecoration(
                           color: HomeEaseTheme.surface,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                           border: Border.all(color: HomeEaseTheme.outline),
                         ),
                         child: Row(
@@ -279,14 +280,14 @@ class DigitalReceiptDialog extends StatelessWidget {
                                   ),
                                 );
                               },
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                               child: Container(
                                 constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(Icons.copy_rounded, size: 18, color: HomeEaseTheme.brand),
+                                    const Icon(HomeEaseIcons.contentCopy, size: 18, color: HomeEaseTheme.brand),
                                     const SizedBox(width: 4),
                                     Text(
                                       LocalizationService.tr('copyTxId'),
@@ -330,7 +331,7 @@ class DigitalReceiptDialog extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         decoration: BoxDecoration(
                           color: HomeEaseTheme.mintSoft,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                           border: Border.all(color: HomeEaseTheme.brandSoft.withValues(alpha: 0.3)),
                         ),
                         child: Row(
@@ -367,12 +368,12 @@ class DigitalReceiptDialog extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(
                                 color: HomeEaseTheme.statusVerified,
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.check_circle_rounded, color: Colors.white, size: 14),
+                                  const Icon(HomeEaseIcons.checkCircle, color: Colors.white, size: 14),
                                   const SizedBox(width: 4),
                                   Text(
                                     isUrdu ? 'تصدیق شدہ' : 'Confirmed',
@@ -420,7 +421,7 @@ class DigitalReceiptDialog extends StatelessWidget {
                           key: const Key('receipt_done_button'),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: HomeEaseTheme.brand,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                             elevation: 0,
                           ),
                           onPressed: onDismiss ?? () => Navigator.of(context).pop(),

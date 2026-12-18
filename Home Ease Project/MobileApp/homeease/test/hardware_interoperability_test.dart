@@ -11,6 +11,7 @@ import 'package:homeease/screens/worker_detail_screen.dart';
 import 'package:homeease/services/hardware_interoperability.dart';
 import 'package:homeease/services/localization_service.dart';
 import 'package:homeease/widgets/in_app_chat_sheet.dart';
+import 'package:homeease/theme/home_ease_icons.dart';
 
 // ============================================================================
 // Platform Mocks for Isolated, Deterministic Testing
@@ -220,7 +221,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final phoneButton = find.widgetWithIcon(IconButton, Icons.phone_rounded);
+      final phoneButton = find.widgetWithIcon(IconButton, HomeEaseIcons.phone);
       expect(phoneButton, findsOneWidget);
 
       // Verify touch target >= 48x48 dp
@@ -248,7 +249,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final phoneButton = find.widgetWithIcon(IconButton, Icons.phone_rounded);
+      final phoneButton = find.widgetWithIcon(IconButton, HomeEaseIcons.phone);
       expect(phoneButton, findsOneWidget);
       await tester.tap(phoneButton);
       await tester.pumpAndSettle();

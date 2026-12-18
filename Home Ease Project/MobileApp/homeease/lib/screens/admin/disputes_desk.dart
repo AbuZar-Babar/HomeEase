@@ -7,6 +7,9 @@ import '../../models/worker_profile.dart';
 import '../../services/localization_service.dart';
 import '../../theme/home_ease_theme.dart';
 import 'admin_filter_chip.dart';
+import '../../widgets/flow_widgets.dart';
+import '../../widgets/home_mascot.dart';
+import '../../theme/home_ease_icons.dart';
 
 class DisputesDesk extends StatefulWidget {
   const DisputesDesk({
@@ -61,7 +64,7 @@ class _DisputesDeskState extends State<DisputesDesk> {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.receipt_long_rounded,
+            const Icon(HomeEaseIcons.receiptLong,
                 size: 44, color: HomeEaseTheme.brand),
             const SizedBox(height: 8),
             Text(
@@ -134,10 +137,10 @@ class _DisputesDeskState extends State<DisputesDesk> {
           child: AlertDialog(
             backgroundColor: HomeEaseTheme.card,
             shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard)),
             title: Row(
               children: [
-                const Icon(Icons.image_search_rounded,
+                const Icon(HomeEaseIcons.imageSearch,
                     color: HomeEaseTheme.brand, size: 24),
                 const SizedBox(width: 10),
                 Expanded(
@@ -161,12 +164,12 @@ class _DisputesDeskState extends State<DisputesDesk> {
                     width: 340,
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.outline.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                       border: Border.all(
                           color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(13),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                       child: _buildEvidenceContent(
                         dispute.evidencePath,
                         fit: BoxFit.contain,
@@ -292,20 +295,11 @@ class _DisputesDeskState extends State<DisputesDesk> {
           const SizedBox(height: 18),
 
           if (filteredDisputes.isEmpty)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 48),
-              alignment: Alignment.center,
-              child: Column(
-                children: [
-                  const Icon(Icons.done_all_rounded,
-                      size: 54, color: HomeEaseTheme.statusVerified),
-                  const SizedBox(height: 12),
-                  Text(LocalizationService.tr('noDisputesFound'),
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w700)),
-                ],
-              ),
+            EmptyState(
+              compact: true,
+              mascot: MascotKind.repairs,
+              title: LocalizationService.tr('noDisputesFound'),
+              message: LocalizationService.isUrdu ? 'تمام معاملات حل ہو چکے ہیں۔' : 'Everything is settled. New disputes appear here.',
             )
           else
             ListView.separated(
@@ -338,22 +332,21 @@ class _DisputesDeskState extends State<DisputesDesk> {
     final isPayout = dispute.status.toLowerCase() == 'resolved_payout';
     final isDismissed = dispute.status.toLowerCase() == 'dismissed';
 
-    Color statusColor = const Color(0xFFD97706);
-    if (isRefund) statusColor = const Color(0xFF0284C7);
+    Color statusColor = HomeEaseTheme.statusPending;
+    if (isRefund) statusColor = HomeEaseTheme.statusInfo;
     if (isPayout) statusColor = HomeEaseTheme.statusVerified;
     if (isDismissed) statusColor = HomeEaseTheme.muted;
 
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: HomeEaseTheme.card,
-        borderRadius: BorderRadius.circular(18),
+        color: HomeEaseTheme.surface,
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
         border: Border.all(
           color: isOpen
               ? HomeEaseTheme.statusConflict.withValues(alpha: 0.5)
-              : HomeEaseTheme.outline.withValues(alpha: 0.5),
+              : Colors.transparent,
         ),
-        boxShadow: HomeEaseTheme.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -375,7 +368,7 @@ class _DisputesDeskState extends State<DisputesDesk> {
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.brand.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                     ),
                     child: Text(
                       '#DISP-${dispute.id.length > 8 ? dispute.id.substring(0, 8) : dispute.id}',
@@ -390,7 +383,7 @@ class _DisputesDeskState extends State<DisputesDesk> {
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.outline.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                     ),
                     child: Text(
                       dispute.category,
@@ -405,7 +398,7 @@ class _DisputesDeskState extends State<DisputesDesk> {
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                 ),
                 child: Text(
                   dispute.status,
@@ -463,7 +456,7 @@ class _DisputesDeskState extends State<DisputesDesk> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.photo_camera_rounded,
+                const Icon(HomeEaseIcons.photoCamera,
                     size: 15, color: HomeEaseTheme.statusVerified),
                 const SizedBox(width: 5),
                 Text(
@@ -488,7 +481,7 @@ class _DisputesDeskState extends State<DisputesDesk> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: statusColor.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                 border: Border.all(color: statusColor.withValues(alpha: 0.2)),
               ),
               child: Text(
@@ -515,7 +508,7 @@ class _DisputesDeskState extends State<DisputesDesk> {
                 label: LocalizationService.tr('evidencePhoto'),
                 child: InkWell(
                   onTap: () => _showEvidenceDialog(context, dispute),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                   child: Container(
                     constraints:
                         const BoxConstraints(minHeight: 48, minWidth: 130),
@@ -523,14 +516,14 @@ class _DisputesDeskState extends State<DisputesDesk> {
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.surface,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                       border: Border.all(
                           color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.photo_library_rounded,
+                        const Icon(HomeEaseIcons.photoLibrary,
                             size: 18, color: HomeEaseTheme.brand),
                         const SizedBox(width: 6),
                         Text(
@@ -559,20 +552,20 @@ class _DisputesDeskState extends State<DisputesDesk> {
                               'resolved_refund',
                               'Full refund authorized to household escrow wallet.',
                             ),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                     child: Container(
                       constraints:
                           const BoxConstraints(minHeight: 48, minWidth: 140),
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0284C7),
-                        borderRadius: BorderRadius.circular(12),
+                        color: HomeEaseTheme.statusInfo,
+                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.undo_rounded,
+                          const Icon(HomeEaseIcons.undo,
                               size: 16, color: Colors.white),
                           const SizedBox(width: 6),
                           Text(
@@ -600,7 +593,7 @@ class _DisputesDeskState extends State<DisputesDesk> {
                               'resolved_payout',
                               'Payment release authorized to worker payout balance.',
                             ),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                     child: Container(
                       constraints:
                           const BoxConstraints(minHeight: 48, minWidth: 140),
@@ -608,12 +601,12 @@ class _DisputesDeskState extends State<DisputesDesk> {
                           horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: HomeEaseTheme.statusVerified,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.check_circle_outline_rounded,
+                          const Icon(HomeEaseIcons.checkCircle,
                               size: 16, color: Colors.white),
                           const SizedBox(width: 6),
                           Text(
@@ -641,7 +634,7 @@ class _DisputesDeskState extends State<DisputesDesk> {
                               'dismissed',
                               'Dispute dismissed after administrative review.',
                             ),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                     child: Container(
                       constraints:
                           const BoxConstraints(minHeight: 48, minWidth: 110),
@@ -649,12 +642,12 @@ class _DisputesDeskState extends State<DisputesDesk> {
                           horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: HomeEaseTheme.outline.withValues(alpha: 0.25),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.close_rounded,
+                          const Icon(HomeEaseIcons.close,
                               size: 16, color: HomeEaseTheme.textSecondary),
                           const SizedBox(width: 4),
                           Text(

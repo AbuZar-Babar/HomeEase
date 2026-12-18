@@ -4,6 +4,7 @@ import 'package:homeease/data/sample_data.dart';
 import 'package:homeease/models/worker_profile.dart';
 import 'package:homeease/services/ai_recommendation_engine.dart';
 import 'package:homeease/services/localization_service.dart';
+import 'package:homeease/theme/home_ease_icons.dart';
 
 void main() {
   group('AIRecommendationEngine - Mathematical Formulations & Ranking', () {
@@ -139,9 +140,9 @@ void main() {
       final cleanIcon = LocalizationService.getCategoryIcon('Cleaner');
       final nannyIcon = LocalizationService.getCategoryIcon('Nanny');
 
-      expect(cookIcon, Icons.restaurant_rounded);
-      expect(cleanIcon, Icons.cleaning_services_rounded);
-      expect(nannyIcon, Icons.child_care_rounded);
+      expect(cookIcon, HomeEaseIcons.restaurant);
+      expect(cleanIcon, HomeEaseIcons.cleaningServices);
+      expect(nannyIcon, HomeEaseIcons.childCare);
 
       final cookColor = LocalizationService.getCategoryColor('Cook');
       final cleanColor = LocalizationService.getCategoryColor('Cleaner');

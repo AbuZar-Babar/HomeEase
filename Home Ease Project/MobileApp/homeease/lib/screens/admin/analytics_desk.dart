@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../models/worker_profile.dart';
 import '../../services/localization_service.dart';
 import '../../theme/home_ease_theme.dart';
+import '../../widgets/ui_kit.dart';
+import '../../theme/home_ease_icons.dart';
 
 class AnalyticsDesk extends StatelessWidget {
   const AnalyticsDesk({
@@ -88,7 +90,7 @@ class AnalyticsDesk extends StatelessWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               final crossAxisCount =
-                  isWide ? 4 : (constraints.maxWidth > 500 ? 2 : 1);
+                  isWide ? 4 : (constraints.maxWidth >= 320 ? 2 : 1);
               final itemWidth =
                   (constraints.maxWidth - ((crossAxisCount - 1) * 16)) /
                       crossAxisCount;
@@ -98,52 +100,55 @@ class AnalyticsDesk extends StatelessWidget {
                 runSpacing: 16,
                 children: [
                   // KPI 1: Gross PKR Volume
-                  _buildKpiCard(
+                  StatTile(
                     width: itemWidth,
-                    title: LocalizationService.tr('grossPkrVolume'),
+                    compact: crossAxisCount == 2 && !isWide,
+                    label: LocalizationService.tr('grossPkrVolume'),
                     value: 'PKR ${grossPkrVolume.toInt()}',
-                    subtitle: LocalizationService.isUrdu
+                    caption: LocalizationService.isUrdu
                         ? '$completedBookings مکمل بکنگز طے پا گئیں'
                         : '$completedBookings completed bookings settled',
-                    icon: Icons.account_balance_wallet_rounded,
+                    icon: HomeEaseIcons.accountBalanceWallet,
                     color: HomeEaseTheme.statusVerified,
                   ),
 
                   // KPI 2: Total Bookings
-                  _buildKpiCard(
+                  StatTile(
                     width: itemWidth,
-                    title: LocalizationService.tr('totalBookings'),
+                    compact: crossAxisCount == 2 && !isWide,
+                    label: LocalizationService.tr('totalBookings'),
                     value: '${bookings.length}',
-                    subtitle: LocalizationService.isUrdu
+                    caption: LocalizationService.isUrdu
                         ? '$completedBookings مکمل • $pendingBookings زیرِ جائزہ'
                         : '$completedBookings Completed • $pendingBookings Pending',
-                    icon: Icons.calendar_month_rounded,
+                    icon: HomeEaseIcons.calendarMonth,
                     color: HomeEaseTheme.brand,
                   ),
 
                   // KPI 3: Active Disputes
-                  _buildKpiCard(
+                  StatTile(
                     width: itemWidth,
-                    title: LocalizationService.tr('activeDisputes'),
+                    compact: crossAxisCount == 2 && !isWide,
+                    label: LocalizationService.tr('activeDisputes'),
                     value: '$activeDisputesCount',
-                    subtitle: LocalizationService.tr('requiresArbitration'),
-                    icon: Icons.gavel_rounded,
+                    caption: LocalizationService.tr('requiresArbitration'),
+                    icon: HomeEaseIcons.gavel,
                     color: activeDisputesCount > 0
                         ? HomeEaseTheme.statusConflict
                         : HomeEaseTheme.muted,
                   ),
 
                   // KPI 4: Verified Workers
-                  _buildKpiCard(
+                  StatTile(
                     width: itemWidth,
-                    title: LocalizationService.tr('verifiedWorkers'),
-                    value:
-                        '$verifiedWorkers / $totalWorkers ($verifiedPercent%)',
-                    subtitle: LocalizationService.isUrdu
+                    compact: crossAxisCount == 2 && !isWide,
+                    label: LocalizationService.tr('verifiedWorkers'),
+                    value: '$verifiedWorkers / $totalWorkers ($verifiedPercent%)',
+                    caption: LocalizationService.isUrdu
                         ? '$pendingWorkersCount زیرِ جائزہ درخواستیں'
                         : '$pendingWorkersCount pending review',
-                    icon: Icons.verified_user_rounded,
-                    color: const Color(0xFF0284C7),
+                    icon: HomeEaseIcons.verifiedUser,
+                    color: HomeEaseTheme.statusInfo,
                   ),
                 ],
               );
@@ -156,10 +161,8 @@ class AnalyticsDesk extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: HomeEaseTheme.card,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                  color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
+              color: HomeEaseTheme.surface,
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,8 +173,7 @@ class AnalyticsDesk extends StatelessWidget {
                     Expanded(
                       child: Text(
                         LocalizationService.tr('categoryDistribution'),
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w800),
+                        style: HomeEaseTheme.serif(size: 19),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -206,8 +208,15 @@ class AnalyticsDesk extends StatelessWidget {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(LocalizationService.getCategoryIcon(cat),
-                                      size: 16, color: color),
+                                  Container(
+                                    width: 28,
+                                    height: 28,
+                                    decoration: BoxDecoration(
+                                      color: color.withValues(alpha: 0.16),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(LocalizationService.getCategoryIcon(cat), size: 16, color: color),
+                                  ),
                                   const SizedBox(width: 6),
                                   Flexible(
                                     child: Text(
@@ -235,12 +244,11 @@ class AnalyticsDesk extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                           child: LinearProgressIndicator(
                             value: fraction,
                             minHeight: 8,
-                            backgroundColor:
-                                HomeEaseTheme.outline.withValues(alpha: 0.3),
+                            backgroundColor: HomeEaseTheme.surfaceHigh,
                             valueColor: AlwaysStoppedAnimation<Color>(color),
                           ),
                         ),
@@ -263,75 +271,5 @@ class AnalyticsDesk extends StatelessWidget {
       );
     }
     return content;
-  }
-
-  Widget _buildKpiCard({
-    required double width,
-    required String title,
-    required String value,
-    required String subtitle,
-    required IconData icon,
-    required Color color,
-  }) {
-    return Container(
-      width: width,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: HomeEaseTheme.card,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
-        boxShadow: HomeEaseTheme.cardShadow,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: HomeEaseTheme.textSecondary),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, size: 20, color: color),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w900,
-              color: HomeEaseTheme.text,
-              letterSpacing: -0.5,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-                fontSize: 11.5,
-                color: HomeEaseTheme.muted,
-                fontWeight: FontWeight.w500),
-          ),
-        ],
-      ),
-    );
   }
 }

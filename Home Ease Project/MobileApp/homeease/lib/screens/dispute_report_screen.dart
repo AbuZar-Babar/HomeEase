@@ -12,6 +12,7 @@ import '../theme/home_ease_theme.dart';
 import '../widgets/animated_scale_button.dart';
 import '../widgets/app_scaffold.dart';
 import '../widgets/home_ease_widgets.dart';
+import '../theme/home_ease_icons.dart';
 
 class DisputeReportScreen extends StatefulWidget {
   const DisputeReportScreen({
@@ -41,25 +42,25 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
     {
       'title': 'Payment Discrepancy',
       'subtitle': 'Demanded additional cash or rate disagreement',
-      'icon': Icons.payments_rounded,
+      'icon': HomeEaseIcons.payments,
       'color': HomeEaseTheme.brand,
     },
     {
       'title': 'Incomplete / Substandard Work',
       'subtitle': 'Agreed tasks were skipped or left incomplete',
-      'icon': Icons.cleaning_services_rounded,
+      'icon': HomeEaseIcons.cleaningServices,
       'color': HomeEaseTheme.statusPending,
     },
     {
       'title': 'Unprofessional Behavior / Late',
       'subtitle': 'Significant unannounced delay or misconduct',
-      'icon': Icons.person_off_rounded,
-      'color': Colors.deepOrange,
+      'icon': HomeEaseIcons.personOff,
+      'color': HomeEaseTheme.coral,
     },
     {
       'title': 'Property Damage / Urgent Safety',
       'subtitle': 'High priority immediate admin intervention',
-      'icon': Icons.shield_rounded,
+      'icon': HomeEaseIcons.shield,
       'color': HomeEaseTheme.statusConflict,
     },
   ];
@@ -81,7 +82,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
       context: context,
       backgroundColor: HomeEaseTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusSheet)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -113,9 +114,9 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                   height: 48,
                   decoration: BoxDecoration(
                     color: HomeEaseTheme.brand.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                   ),
-                  child: const Icon(Icons.camera_alt_rounded, color: HomeEaseTheme.brand),
+                  child: const Icon(HomeEaseIcons.cameraAlt, color: HomeEaseTheme.brand),
                 ),
                 title: Text(
                   isUrdu ? 'کیمرے سے تصویر لیں' : 'Take Photo (Camera)',
@@ -138,9 +139,9 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                   height: 48,
                   decoration: BoxDecoration(
                     color: HomeEaseTheme.mintSoft,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                   ),
-                  child: const Icon(Icons.photo_library_rounded, color: HomeEaseTheme.brand),
+                  child: const Icon(HomeEaseIcons.photoLibrary, color: HomeEaseTheme.brand),
                 ),
                 title: Text(
                   isUrdu ? 'گیلری سے منتخب کریں' : 'Choose from Gallery',
@@ -231,13 +232,13 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: HomeEaseTheme.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
         border: Border.all(color: HomeEaseTheme.brand, width: 1.5),
       ),
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
             child: SizedBox(
               width: 56,
               height: 56,
@@ -259,7 +260,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2, color: HomeEaseTheme.brand),
                       )
                     else
-                      const Icon(Icons.check_circle_rounded, color: HomeEaseTheme.statusVerified, size: 16),
+                      const Icon(HomeEaseIcons.checkCircle, color: HomeEaseTheme.statusVerified, size: 16),
                     const SizedBox(width: 4),
                     Text(
                       _isUploadingEvidence
@@ -285,7 +286,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
           ),
           IconButton(
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            icon: const Icon(Icons.delete_outline_rounded, color: HomeEaseTheme.statusConflict, size: 22),
+            icon: const Icon(HomeEaseIcons.delete, color: HomeEaseTheme.statusConflict, size: 22),
             tooltip: isUrdu ? 'تصویر ہٹائیں' : 'Remove photo',
             onPressed: onRemove,
           ),
@@ -324,7 +325,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
     return Container(
       color: HomeEaseTheme.brand.withValues(alpha: 0.1),
       alignment: Alignment.center,
-      child: const Icon(Icons.shield_rounded, color: HomeEaseTheme.brand, size: 28),
+      child: const Icon(HomeEaseIcons.shield, color: HomeEaseTheme.brand, size: 28),
     );
   }
 
@@ -335,7 +336,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
       backgroundColor: HomeEaseTheme.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusSheet)),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -358,7 +359,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: HomeEaseTheme.statusConflict),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close_rounded),
+                      icon: const Icon(HomeEaseIcons.close),
                       tooltip: 'Close',
                       onPressed: () => Navigator.pop(ctx),
                     ),
@@ -375,9 +376,9 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.statusConflict.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                     ),
-                    child: const Icon(Icons.phone_in_talk_rounded, color: HomeEaseTheme.statusConflict),
+                    child: const Icon(HomeEaseIcons.phoneInTalk, color: HomeEaseTheme.statusConflict),
                   ),
                   title: const Text('Direct Safety Emergency Line', style: TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: const Text('0992-111-4663 (Abbottabad Control Center)'),
@@ -392,9 +393,9 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.statusVerified.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                     ),
-                    child: const Icon(Icons.chat_rounded, color: HomeEaseTheme.statusVerified),
+                    child: const Icon(HomeEaseIcons.chat, color: HomeEaseTheme.statusVerified),
                   ),
                   title: const Text('WhatsApp Dispute Mediation Desk', style: TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: const Text('Instant live agent response: +92 300 1234567'),
@@ -426,7 +427,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
           : 'HomeEase Abbottabad mediation & admin arbitration',
       onBack: widget.onBack,
       trailing: IconButton(
-        icon: const Icon(Icons.support_agent_rounded, color: HomeEaseTheme.brand),
+        icon: const Icon(HomeEaseIcons.supportAgent, color: HomeEaseTheme.brand),
         onPressed: _showUrgentHelplineModal,
         tooltip: 'Urgent Helpline',
       ),
@@ -444,7 +445,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                     color: HomeEaseTheme.brand.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.verified_user_rounded, color: HomeEaseTheme.brand, size: 22),
+                  child: const Icon(HomeEaseIcons.verifiedUser, color: HomeEaseTheme.brand, size: 22),
                 ),
                 const SizedBox(width: 12),
                 const Expanded(
@@ -492,7 +493,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: isSelected ? HomeEaseTheme.white : HomeEaseTheme.surface,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                     border: Border.all(
                       color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.outline,
                       width: isSelected ? 2 : 1,
@@ -513,7 +514,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: (cat['color'] as Color).withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                         ),
                         child: Icon(cat['icon'] as IconData, color: cat['color'] as Color, size: 20),
                       ),
@@ -539,7 +540,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                         ),
                       ),
                       Icon(
-                        isSelected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                        isSelected ? HomeEaseIcons.radioButtonChecked : HomeEaseIcons.radioButtonUnchecked,
                         color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.outline,
                         size: 20,
                       ),
@@ -554,7 +555,6 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
 
           // 3. Detailed Incident Description
           HomeEaseCard(
-            color: HomeEaseTheme.white,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -591,7 +591,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 14),
                           decoration: BoxDecoration(
                             color: HomeEaseTheme.surface,
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                             border: Border.all(
                               color: HomeEaseTheme.outline,
                               width: 1.5,
@@ -601,7 +601,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.add_a_photo_rounded, color: HomeEaseTheme.brand, size: 24),
+                              const Icon(HomeEaseIcons.addAPhoto, color: HomeEaseTheme.brand, size: 24),
                               const SizedBox(height: 4),
                               Text(
                                 isUrdu ? 'تصویر لینے یا گیلری سے منتخب کرنے کے لیے ٹیپ کریں' : 'Tap to take photo or attach from gallery',
@@ -653,7 +653,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
             color: HomeEaseTheme.surface,
             child: Row(
               children: [
-                const Icon(Icons.phone_forwarded_rounded, color: HomeEaseTheme.brand, size: 24),
+                const Icon(HomeEaseIcons.phoneForwarded, color: HomeEaseTheme.brand, size: 24),
                 const SizedBox(width: 12),
                 const Expanded(
                   child: Column(
