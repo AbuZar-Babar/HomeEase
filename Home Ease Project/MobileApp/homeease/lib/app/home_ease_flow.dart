@@ -177,6 +177,11 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
     });
   }
 
+  static bool _isActiveBookingStatus(String status) {
+    final s = status.toLowerCase();
+    return s == 'pending' || s == 'accepted' || s == 'in progress';
+  }
+
   void _toggleService(String service) {
     setState(() {
       if (_selectedServices.contains(service)) {
@@ -633,6 +638,10 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
           onOpenWorkers: () => _goTo(AppStage.workerList),
           onOpenWorker: (worker) => _selectWorker(worker, AppStage.workerDetail),
           onOpenWorkerMap: () => _goTo(AppStage.workerMap),
+          onOpenNeedPicker: () => _goTo(AppStage.needPicker),
+          activeBookingsCount: _bookings.where((b) => _isActiveBookingStatus(b.status)).length,
+          completedBookingsCount: _bookings.where((b) => b.status.toLowerCase() == 'completed').length,
+          postedJobsCount: _myJobPosts.length,
           onLogout: _handleLogout,
           onOpenBookings: () => _goTo(AppStage.bookingsHistory),
           onOpenNotifications: () => NotificationModalSheet.show(context),
