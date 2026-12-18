@@ -641,11 +641,13 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                             Expanded(
                               child: OutlinedButton.icon(
                                 icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
-                                label: Text(
+                                label: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
                                   isUrdu ? 'چیٹ' : 'Chat',
                                   maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+                                ),
                                 ),
                                 onPressed: () {
                                   final isWorkerView =
@@ -677,11 +679,13 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                             Expanded(
                               child: OutlinedButton.icon(
                                 icon: const Icon(Icons.description_outlined, size: 16),
-                                label: Text(
-                                  isUrdu ? 'معاہدہ دیکھیں' : 'View Agreement',
+                                label: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                  isUrdu ? 'معاہدہ' : 'Agreement',
                                   maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+                                ),
                                 ),
                                 onPressed: () => widget.onSelectBooking(booking),
                                 style: OutlinedButton.styleFrom(
@@ -701,11 +705,14 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                               child: OutlinedButton.icon(
                             onPressed: () => widget.onRaiseDispute(booking),
                             icon: const Icon(Icons.report_problem_outlined, size: 16),
-                            label: Text(
+                            label: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
                               isUrdu ? 'تنازعہ درج کریں' : 'Dispute',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+                            ),
                             ),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: HomeEaseTheme.statusConflict,

@@ -880,7 +880,7 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
                 children: [
                   if (_step > 0) ...[
                     Expanded(
-                      flex: 2,
+                      flex: _step == 2 ? 1 : 2,
                       child: HomeEaseButton(
                         label: isUrdu ? 'واپس' : 'Back',
                         isPrimary: false,

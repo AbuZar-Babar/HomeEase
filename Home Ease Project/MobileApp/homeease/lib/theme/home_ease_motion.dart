@@ -14,9 +14,10 @@ class HomeEaseMotion {
   static bool reduced(BuildContext context) =>
       MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
-  /// [d], or zero when motion is reduced.
+  /// [d], or (near) zero when motion is reduced. One millisecond rather
+  /// than zero: `AnimatedSize` asserts when re-laid out with a zero duration.
   static Duration duration(BuildContext context, Duration d) =>
-      reduced(context) ? Duration.zero : d;
+      reduced(context) ? const Duration(milliseconds: 1) : d;
 
   /// Staggered fade + rise entrance for the [order]-th item of a screen.
   static Widget entrance(BuildContext context, Widget child, int order) {

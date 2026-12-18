@@ -834,7 +834,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         children: [
           // Basic Info Header
           Text(
-            'Basic Information',
+            (isWorker && _signupStep == 1) ? 'Work Details' : 'Basic Information',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,

@@ -1078,8 +1078,8 @@ void main() {
       final chatMinSize = chatBtn.style?.minimumSize?.resolve({}) ?? Size.zero;
       expect(chatMinSize.height, greaterThanOrEqualTo(48.0));
 
-      // View Agreement button
-      final viewBtn = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'View Agreement'));
+      // Agreement button (compact secondary row label)
+      final viewBtn = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Agreement'));
       final viewMinSize = viewBtn.style?.minimumSize?.resolve({}) ?? Size.zero;
       expect(viewMinSize.height, greaterThanOrEqualTo(48.0));
     });
