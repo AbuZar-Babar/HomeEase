@@ -26,7 +26,8 @@ class HomeEaseTheme {
   static const Color onDarkMuted = Color(0xFFA1A1AA); // secondary text
 
   /// Card colours for the "What does your home need?" picker, in order.
-  static const List<Color> pickerPalette = [pine, teal, blue, plum, Color(0xFF6B4A2E)];
+  static const Color rust = Color(0xFF8A3B32);
+  static const List<Color> pickerPalette = [pine, teal, blue, plum, rust];
 
   // ---------------------------------------------------------------------------
   // Semantic tokens (names kept from the previous theme so every screen

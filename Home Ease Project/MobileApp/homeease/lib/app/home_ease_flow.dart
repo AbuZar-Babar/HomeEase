@@ -13,6 +13,7 @@ import '../screens/bookings_history_screen.dart';
 import '../screens/dispute_report_screen.dart';
 import '../screens/home_search_screen.dart';
 import '../screens/messages_inbox_screen.dart';
+import '../screens/need_picker_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/post_job_screen.dart';
 import '../screens/rating_review_screen.dart';
@@ -640,6 +641,20 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
           onOpenProfile: () => _goTo(AppStage.profile),
           onLanguageChanged: () => setState(() {}),
           bottomNavigationBar: _buildBottomNav(),
+        );
+
+      case AppStage.needPicker:
+        return NeedPickerScreen(
+          userName: SupabaseAuthService().currentUser?.fullName,
+          onBack: _goBack,
+          onFindMatch: (category) {
+            setState(() {
+              _selectedServices
+                ..clear()
+                ..add(category);
+            });
+            _goTo(AppStage.workerList);
+          },
         );
 
       case AppStage.workerMap:
@@ -1374,6 +1389,7 @@ enum AppStage {
   signIn,
   signUp,
   homeSearch,
+  needPicker,
   workerList,
   workerDetail,
   workerMap,
