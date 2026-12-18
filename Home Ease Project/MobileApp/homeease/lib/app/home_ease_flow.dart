@@ -1321,7 +1321,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
               _jobPosts.insert(0, newJob);
               _myJobPosts.insert(0, newJob);
             });
-            _goTo(AppStage.homeSearch);
+            // The screen shows its own success state and then the My gigs tab.
           },
           onBack: null,
           bottomNavigationBar: _buildBottomNav(),

@@ -410,6 +410,9 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
+      // Applications live on the My gigs tab.
+      await tester.tap(find.textContaining('My gigs'));
+      await tester.pumpAndSettle();
 
       // Accept Proposal button must NOT be rendered for already accepted proposal
       expect(find.widgetWithText(ElevatedButton, LocalizationService.tr('acceptProposal')), findsNothing);
@@ -1016,6 +1019,13 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
+      // Budget presets are on step 3 of the Post a gig wizard.
+      await tester.enterText(find.byType(TextField).first, 'Dinner cook');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
 
       // 1. Budget preset chips
       final chipContainer = tester.widget<Container>(
@@ -1023,6 +1033,9 @@ void main() {
       );
       expect(chipContainer.constraints?.minWidth ?? 0, greaterThanOrEqualTo(48.0));
       expect(chipContainer.constraints?.minHeight ?? 0, greaterThanOrEqualTo(48.0));
+
+      await tester.tap(find.textContaining('My gigs'));
+      await tester.pumpAndSettle();
 
       // 2. Chat icon button on proposal
       final chatBtn = tester.widget<IconButton>(find.widgetWithIcon(IconButton, HomeEaseIcons.chatBubble));

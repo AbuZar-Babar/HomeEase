@@ -85,6 +85,9 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
+      // Applications live on the My gigs tab.
+      await tester.tap(find.textContaining('My gigs'));
+      await tester.pumpAndSettle();
 
       // Verify that Rabia Bibi's bid appears under the job
       expect(find.text('Rabia Bibi'), findsOneWidget);
@@ -121,6 +124,9 @@ void main() {
           onJobPosted: (_) {},
         ),
       ));
+      await tester.pumpAndSettle();
+      // Applications live on the My gigs tab.
+      await tester.tap(find.textContaining('My gigs'));
       await tester.pumpAndSettle();
 
       expect(find.text(LocalizationService.tr('noProposalsYet')), findsOneWidget);
@@ -170,6 +176,9 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
+      // Applications live on the My gigs tab.
+      await tester.tap(find.textContaining('My gigs'));
+      await tester.pumpAndSettle();
 
       final acceptBtnFinder = find.widgetWithText(ElevatedButton, LocalizationService.tr('acceptProposal'));
       expect(acceptBtnFinder, findsOneWidget);
@@ -191,6 +200,13 @@ void main() {
           onJobPosted: (_) {},
         ),
       ));
+      await tester.pumpAndSettle();
+      // Budget presets are on step 3 of the Post a gig wizard.
+      await tester.enterText(find.byType(TextField).first, 'Dinner cook');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
 
       // Find preset budget chip 'Rs. 2500'
@@ -246,6 +262,9 @@ void main() {
           onJobPosted: (_) {},
         ),
       ));
+      await tester.pumpAndSettle();
+      // Applications live on the My gigs tab.
+      await tester.tap(find.textContaining('My gigs'));
       await tester.pumpAndSettle();
 
       final chatIconFinder = find.widgetWithIcon(IconButton, HomeEaseIcons.chatBubble);
