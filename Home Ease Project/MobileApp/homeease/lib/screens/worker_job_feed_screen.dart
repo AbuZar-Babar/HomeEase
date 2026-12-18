@@ -372,7 +372,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
           children: [
             // Category filters, from the shared catalogue.
             SizedBox(
-              height: 44,
+              height: 48,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 clipBehavior: Clip.none,

@@ -16,6 +16,7 @@ import 'admin/audit_logs_desk.dart';
 import 'admin/disputes_desk.dart';
 import 'admin/verification_desk.dart';
 import '../theme/home_ease_icons.dart';
+import '../widgets/ui_kit.dart';
 
 /// Milestone 3: Responsive Web & Mobile Admin Governance & Moderation Dashboard.
 ///
@@ -352,9 +353,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         // Persistent Left Sidebar (260dp width)
         _buildSidebar(),
 
-        // Vertical Divider
-        Container(width: 1, color: HomeEaseTheme.outline.withValues(alpha: 0.4)),
-
         // Main Content Pane
         Expanded(
           child: Column(
@@ -382,7 +380,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
     return Container(
       width: 260,
-      color: HomeEaseTheme.card,
+      color: HomeEaseTheme.surface,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -390,38 +388,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           // Logo & Branding
           Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: HomeEaseTheme.pine,
-                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
-                  boxShadow: HomeEaseTheme.brandGlow,
-                ),
-                child: const Center(
-                  child: Icon(HomeEaseIcons.shield, color: Colors.white, size: 24),
-                ),
-              ),
+              const BrandMark.icon(size: 44),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'HomeEase',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                        color: HomeEaseTheme.textPrimary,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
+                    Text('HomeEase', style: HomeEaseTheme.serif(size: 19, weight: FontWeight.w600)),
                     Text(
                       LocalizationService.tr('adminDashboard'),
                       style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: HomeEaseTheme.muted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: HomeEaseTheme.onDarkMuted,
                       ),
                     ),
                   ],
@@ -450,20 +429,22 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       HapticFeedback.selectionClick();
                       setState(() => _selectedTabIndex = index);
                     },
-                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
-                    child: Container(
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
+                    child: AnimatedContainer(
+                      duration: HomeEaseTheme.animFast,
                       constraints: const BoxConstraints(minHeight: 48),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       decoration: BoxDecoration(
-                        color: isSelected ? HomeEaseTheme.brand : Colors.transparent,
-                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
+                        color: isSelected ? HomeEaseTheme.coral : Colors.transparent,
+                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                       ),
                       child: Row(
                         children: [
                           Icon(
                             item['icon'] as IconData,
                             size: 20,
-                            color: isSelected ? Colors.white : HomeEaseTheme.textSecondary,
+                            fill: isSelected ? 1 : 0,
+                            color: isSelected ? Colors.white : HomeEaseTheme.onDarkMuted,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -480,8 +461,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                               decoration: BoxDecoration(
-                                color: isSelected ? Colors.white : HomeEaseTheme.statusConflict,
-                                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
+                                color: isSelected ? Colors.white : HomeEaseTheme.coral,
+                                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                               ),
                               child: Text(
                                 '$badgeCount',
@@ -505,9 +486,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: HomeEaseTheme.surface,
+              color: HomeEaseTheme.surfaceHigh,
               borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
-              border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
             ),
             child: Row(
               children: [
@@ -545,26 +525,25 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             label: LocalizationService.tr('logout'),
             child: InkWell(
               onTap: widget.onLogout,
-              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
               child: Container(
                 constraints: const BoxConstraints(minHeight: 48),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: HomeEaseTheme.statusConflict.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
-                  border: Border.all(color: HomeEaseTheme.statusConflict.withValues(alpha: 0.3)),
+                  color: HomeEaseTheme.surfaceHigh,
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(HomeEaseIcons.logout, size: 18, color: HomeEaseTheme.statusConflict),
+                    const Icon(HomeEaseIcons.logout, size: 18, color: HomeEaseTheme.coral),
                     const SizedBox(width: 8),
                     Text(
                       LocalizationService.tr('logout'),
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w700,
-                        color: HomeEaseTheme.statusConflict,
+                        color: HomeEaseTheme.coral,
                       ),
                     ),
                   ],
@@ -602,26 +581,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       LocalizationService.tr('systemAuditLogs'),
     ];
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: HomeEaseTheme.card,
-        border: Border(
-          bottom: BorderSide(color: HomeEaseTheme.outline.withValues(alpha: 0.4)),
-        ),
-      ),
+    final isUrdu = LocalizationService.isUrdu;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(isWide ? 28 : 16, isWide ? 20 : 12, isWide ? 28 : 16, isWide ? 8 : 4),
       child: Row(
         children: [
           if (!isWide) ...[
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: HomeEaseTheme.brand,
-                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
-              ),
-              child: const Icon(HomeEaseIcons.shield, color: Colors.white, size: 20),
-            ),
+            const BrandMark.icon(size: 40),
             const SizedBox(width: 10),
           ],
           Expanded(
@@ -630,13 +596,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               children: [
                 Text(
                   isWide ? titles[_selectedTabIndex] : LocalizationService.tr('homeEaseAdmin'),
-                  style: TextStyle(
-                    fontSize: isWide ? 20 : 16,
-                    fontWeight: FontWeight.w800,
-                    color: HomeEaseTheme.text,
-                    letterSpacing: -0.3,
-                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: HomeEaseTheme.serif(size: isWide ? 26 : 19, weight: FontWeight.w600),
                 ),
+                const SizedBox(height: 2),
                 Row(
                   children: [
                     Container(
@@ -653,7 +617,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         LocalizationService.tr('abbottabadRegionalNode'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: HomeEaseTheme.muted),
+                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: HomeEaseTheme.onDarkMuted),
                       ),
                     ),
                   ],
@@ -662,10 +626,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             ),
           ),
 
-          // Language Toggle Pill (minSize >= 48dp)
+          // Language pill (>= 48dp)
           Semantics(
             button: true,
-            label: 'Language Toggle ${LocalizationService.isUrdu ? "English" : "اردو"}',
+            label: 'Language Toggle ${isUrdu ? "English" : "اردو"}',
             child: InkWell(
               onTap: () {
                 HapticFeedback.selectionClick();
@@ -674,66 +638,44 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 });
                 widget.onLanguageChanged?.call();
               },
-              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
               child: Container(
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: HomeEaseTheme.brand.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
-                  border: Border.all(color: HomeEaseTheme.brand.withValues(alpha: 0.3)),
-                ),
-                child: Text(
-                  LocalizationService.isUrdu ? 'English' : 'اردو',
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: HomeEaseTheme.brand,
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          const SizedBox(width: 8),
-
-          // Refresh Button (minSize >= 48dp)
-          Semantics(
-            button: true,
-            label: LocalizationService.tr('refresh'),
-            child: InkWell(
-              onTap: _loadAllData,
-              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
-              child: Container(
-                width: 48,
-                height: 48,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: HomeEaseTheme.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                 ),
-                child: const Icon(HomeEaseIcons.refresh, size: 20, color: HomeEaseTheme.brand),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(HomeEaseIcons.translate, size: 17, color: HomeEaseTheme.onDarkMuted),
+                    const SizedBox(width: 6),
+                    Text(
+                      isUrdu ? 'English' : 'اردو',
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: HomeEaseTheme.onDark),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-
+          const SizedBox(width: 8),
+          RoundIconButton(
+            icon: HomeEaseIcons.refresh,
+            semanticLabel: LocalizationService.tr('refresh'),
+            tooltip: LocalizationService.tr('refresh'),
+            onTap: _loadAllData,
+          ),
           if (!isWide) ...[
-            const SizedBox(width: 6),
-            Semantics(
-              button: true,
-              label: LocalizationService.tr('logout'),
-              child: InkWell(
-                onTap: widget.onLogout,
-                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
-                child: Container(
-                  width: 48,
-                  height: 48,
-                  alignment: Alignment.center,
-                  child: const Icon(HomeEaseIcons.logout, size: 20, color: HomeEaseTheme.statusConflict),
-                ),
-              ),
+            const SizedBox(width: 8),
+            RoundIconButton(
+              icon: HomeEaseIcons.logout,
+              semanticLabel: LocalizationService.tr('logout'),
+              tooltip: LocalizationService.tr('logout'),
+              iconColor: HomeEaseTheme.coral,
+              onTap: widget.onLogout,
             ),
           ],
         ],
@@ -743,80 +685,27 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   Widget _buildMobileTabBar() {
     final tabs = [
-      {'label': LocalizationService.tr('platformAnalytics'), 'badge': 0},
-      {'label': LocalizationService.tr('workerVerificationDesk'), 'badge': _pendingWorkersCount},
-      {'label': LocalizationService.tr('disputeResolutionDesk'), 'badge': _activeDisputesCount},
-      {'label': LocalizationService.tr('systemAuditLogs'), 'badge': 0},
+      (label: LocalizationService.tr('platformAnalytics'), icon: HomeEaseIcons.insights, badge: 0),
+      (label: LocalizationService.tr('workerVerificationDesk'), icon: HomeEaseIcons.verifiedUser, badge: _pendingWorkersCount),
+      (label: LocalizationService.tr('disputeResolutionDesk'), icon: HomeEaseIcons.gavel, badge: _activeDisputesCount),
+      (label: LocalizationService.tr('systemAuditLogs'), icon: HomeEaseIcons.historyEdu, badge: 0),
     ];
 
-    return Container(
-      height: 56,
-      color: HomeEaseTheme.card,
+    return SizedBox(
+      height: 64,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         itemCount: tabs.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
-          final isSelected = _selectedTabIndex == index;
           final item = tabs[index];
-          final badge = item['badge'] as int;
-
-          return Semantics(
-            button: true,
-            label: item['label'] as String,
-            child: InkWell(
-              onTap: () {
-                HapticFeedback.selectionClick();
-                setState(() => _selectedTabIndex = index);
-              },
-              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 48),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.surface,
-                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
-                  border: Border.all(
-                    color: isSelected
-                        ? HomeEaseTheme.brand
-                        : HomeEaseTheme.outline.withValues(alpha: 0.5),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      item['label'] as String,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                        color: isSelected ? Colors.white : HomeEaseTheme.text,
-                      ),
-                    ),
-                    if (badge > 0) ...[
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: isSelected ? Colors.white : HomeEaseTheme.statusConflict,
-                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
-                        ),
-                        child: Text(
-                          '$badge',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            color: isSelected ? HomeEaseTheme.brand : Colors.white,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
+          return HEChip(
+            label: item.label,
+            icon: item.icon,
+            count: item.badge,
+            selected: _selectedTabIndex == index,
+            onTap: () => setState(() => _selectedTabIndex = index),
           );
         },
       ),

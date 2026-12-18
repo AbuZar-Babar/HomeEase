@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../widgets/ui_kit.dart';
 import '../theme/home_ease_theme.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -91,19 +92,7 @@ class _SplashScreenState extends State<SplashScreen>
                   opacity: _logoOpacity,
                   child: ScaleTransition(
                     scale: _logoScale,
-                    child: Container(
-                      width: 120,
-                      height: 120,
-                      padding: const EdgeInsets.all(16),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Image.asset(
-                        'assets/images/homeease_icon.png',
-                        fit: BoxFit.contain,
-                      ),
-                    ),
+                    child: const BrandMark.icon(size: 120),
                   ),
                 ),
                 const SizedBox(height: 28),

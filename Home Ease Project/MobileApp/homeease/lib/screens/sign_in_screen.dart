@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../services/supabase_auth_service.dart';
 import '../theme/home_ease_theme.dart';
 import '../widgets/animated_scale_button.dart';
+import '../widgets/ui_kit.dart';
 import '../theme/home_ease_icons.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -199,19 +200,8 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget _buildHeaderHero(bool isSmall) {
     return Column(
       children: [
-        // Brand logo on a white plate so the dark-green wordmark reads on the dark theme.
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
-          ),
-          child: Image.asset(
-            'assets/images/homeease_logo.png',
-            height: isSmall ? 40 : 48,
-            fit: BoxFit.contain,
-          ),
-        )
+        // The full wordmark on its white plate, shared by every entry screen.
+        BrandMark.wordmark(height: isSmall ? 58 : 68)
             .animate()
             .scale(duration: 500.ms, curve: Curves.easeOutBack)
             .fadeIn(duration: 400.ms),

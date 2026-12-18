@@ -13,6 +13,7 @@ import '../widgets/home_ease_widgets.dart';
 import '../services/hardware_interoperability.dart';
 import '../theme/home_ease_theme.dart';
 import '../widgets/animated_scale_button.dart';
+import '../widgets/ui_kit.dart';
 import '../theme/home_ease_icons.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -654,19 +655,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget _buildHeaderHero(bool isWorker, bool isSmall) {
     return Column(
       children: [
-        // Brand logo on a white plate so the dark-green wordmark reads on the dark theme.
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
-          ),
-          child: Image.asset(
-            'assets/images/homeease_logo.png',
-            height: isSmall ? 36 : 44,
-            fit: BoxFit.contain,
-          ),
-        )
+        // The full wordmark on its white plate, shared by every entry screen.
+        BrandMark.wordmark(height: isSmall ? 52 : 62)
             .animate()
             .scale(duration: 450.ms, curve: Curves.easeOutBack)
             .fadeIn(duration: 350.ms),

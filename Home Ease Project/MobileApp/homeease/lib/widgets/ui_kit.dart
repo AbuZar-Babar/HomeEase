@@ -578,7 +578,7 @@ class HEChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
         child: AnimatedContainer(
           duration: reduce ? Duration.zero : HomeEaseTheme.animFast,
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: const BoxConstraints(minHeight: 48),
           padding: EdgeInsets.symmetric(horizontal: icon != null ? 14 : 16),
           decoration: BoxDecoration(
             color: selected ? HomeEaseTheme.coral : HomeEaseTheme.surface,

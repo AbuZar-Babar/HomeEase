@@ -4,6 +4,8 @@ import '../../services/audit_log_service.dart';
 import '../../services/localization_service.dart';
 import '../../theme/home_ease_theme.dart';
 import 'admin_filter_chip.dart';
+import '../../widgets/flow_widgets.dart';
+import '../../widgets/home_mascot.dart';
 import '../../theme/home_ease_icons.dart';
 
 class AuditLogsDesk extends StatefulWidget {
@@ -89,20 +91,11 @@ class _AuditLogsDeskState extends State<AuditLogsDesk> {
               const SizedBox(height: 18),
 
               if (logs.isEmpty)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 48),
-                  alignment: Alignment.center,
-                  child: Column(
-                    children: [
-                      const Icon(HomeEaseIcons.listAlt,
-                          size: 54, color: HomeEaseTheme.muted),
-                      const SizedBox(height: 12),
-                      Text(LocalizationService.tr('noAuditLogsFound'),
-                          style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w700)),
-                    ],
-                  ),
+                EmptyState(
+                  compact: true,
+                  mascot: MascotKind.elderCare,
+                  title: LocalizationService.tr('noAuditLogsFound'),
+                  message: LocalizationService.isUrdu ? 'ایڈمن کی کارروائیاں یہاں درج ہوں گی۔' : 'Admin actions are recorded here.',
                 )
               else
                 ListView.separated(
@@ -137,7 +130,7 @@ class _AuditLogsDeskState extends State<AuditLogsDesk> {
     switch (log.actionType.toLowerCase()) {
       case 'auth':
         icon = HomeEaseIcons.lockOpen;
-        color = const Color(0xFF0284C7);
+        color = HomeEaseTheme.statusInfo;
         break;
       case 'verification':
         icon = HomeEaseIcons.verifiedUser;
@@ -145,7 +138,7 @@ class _AuditLogsDeskState extends State<AuditLogsDesk> {
         break;
       case 'dispute':
         icon = HomeEaseIcons.gavel;
-        color = const Color(0xFFD97706);
+        color = HomeEaseTheme.statusPending;
         break;
       case 'payment':
         icon = HomeEaseIcons.accountBalanceWallet;
@@ -163,10 +156,8 @@ class _AuditLogsDeskState extends State<AuditLogsDesk> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: HomeEaseTheme.card,
+        color: HomeEaseTheme.surface,
         borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
-        border:
-            Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.4)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

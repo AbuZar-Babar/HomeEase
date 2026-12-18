@@ -6,6 +6,9 @@ import '../../models/worker_profile.dart';
 import '../../services/localization_service.dart';
 import '../../theme/home_ease_theme.dart';
 import 'admin_filter_chip.dart';
+import '../../widgets/ui_kit.dart';
+import '../../widgets/flow_widgets.dart';
+import '../../widgets/home_mascot.dart';
 import '../../theme/home_ease_icons.dart';
 
 class VerificationDesk extends StatefulWidget {
@@ -326,24 +329,11 @@ class _VerificationDeskState extends State<VerificationDesk> {
           const SizedBox(height: 18),
 
           if (filteredWorkers.isEmpty)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 48),
-              alignment: Alignment.center,
-              child: Column(
-                children: [
-                  const Icon(HomeEaseIcons.checkCircle,
-                      size: 54, color: HomeEaseTheme.statusVerified),
-                  const SizedBox(height: 12),
-                  Text(
-                    LocalizationService.isUrdu
-                        ? 'کوئی درخواست زیرِ جائزہ نہیں ہے'
-                        : 'No workers in this verification queue',
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w700),
-                  ),
-                ],
-              ),
+            EmptyState(
+              compact: true,
+              mascot: MascotKind.cleaning,
+              title: LocalizationService.isUrdu ? 'کوئی درخواست زیرِ جائزہ نہیں ہے' : 'No workers in this verification queue',
+              message: LocalizationService.isUrdu ? 'نئی درخواستیں یہاں ظاہر ہوں گی۔' : 'New sign-ups waiting for review show up here.',
             )
           else
             ListView.separated(
@@ -379,12 +369,12 @@ class _VerificationDeskState extends State<VerificationDesk> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: HomeEaseTheme.card,
-        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
+        color: HomeEaseTheme.surface,
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
         border: Border.all(
           color: isPending
               ? HomeEaseTheme.brand.withValues(alpha: 0.4)
-              : HomeEaseTheme.outline.withValues(alpha: 0.5),
+              : Colors.transparent,
         ),
       ),
       child: Column(
@@ -473,29 +463,14 @@ class _VerificationDeskState extends State<VerificationDesk> {
                 ),
               ),
               // Status Badge
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
+              const SizedBox(width: 8),
+              Flexible(
+                child: StatusPill(
+                  label: worker.verificationStatus,
+                  dense: true,
                   color: isVerified
-                      ? HomeEaseTheme.statusVerified.withValues(alpha: 0.15)
-                      : (isPending
-                          ? const Color(0xFFF59E0B).withValues(alpha: 0.15)
-                          : HomeEaseTheme.statusConflict
-                              .withValues(alpha: 0.15)),
-                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
-                ),
-                child: Text(
-                  worker.verificationStatus,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w800,
-                    color: isVerified
-                        ? HomeEaseTheme.statusVerified
-                        : (isPending
-                            ? const Color(0xFFD97706)
-                            : HomeEaseTheme.statusConflict),
-                  ),
+                      ? HomeEaseTheme.statusVerified
+                      : (isPending ? HomeEaseTheme.statusPending : HomeEaseTheme.statusConflict),
                 ),
               ),
             ],
@@ -668,7 +643,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                 label: LocalizationService.tr('viewIdDoc'),
                 child: InkWell(
                   onTap: () => _showDocumentPreview(context, worker),
-                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                   child: Container(
                     constraints:
                         const BoxConstraints(minHeight: 48, minWidth: 140),
@@ -676,7 +651,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.outline.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -703,7 +678,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                 label: LocalizationService.tr('approveVerification'),
                 child: InkWell(
                   onTap: (isVerified || isBusy) ? null : () => _handleApprove(worker),
-                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                   child: Container(
                     constraints:
                         const BoxConstraints(minHeight: 48, minWidth: 140),
@@ -713,7 +688,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                       color: isVerified
                           ? HomeEaseTheme.outline.withValues(alpha: 0.3)
                           : HomeEaseTheme.statusVerified,
-                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -740,7 +715,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                 label: LocalizationService.tr('rejectVerification'),
                 child: InkWell(
                   onTap: isBusy ? null : () => _handleReject(context, worker),
-                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                   child: Container(
                     constraints:
                         const BoxConstraints(minHeight: 48, minWidth: 100),
@@ -749,7 +724,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.statusConflict
                           .withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                       border: Border.all(
                           color: HomeEaseTheme.statusConflict
                               .withValues(alpha: 0.4)),
