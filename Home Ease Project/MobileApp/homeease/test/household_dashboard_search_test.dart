@@ -111,12 +111,8 @@ void main() {
       expect(toggledServices, ['Cook']);
       expect(openWorkersCalls, 0);
 
-      // Tapping a Popular Service card opens top matching worker directly (does NOT open All Workers)
-      await tester.tap(find.text('Deep Home Cleaning'));
-      await tester.pumpAndSettle();
-      expect(openedWorkers.length, 1);
-      expect(openedWorkers.first.role, 'Cleaner');
-      expect(openWorkersCalls, 0);
+      // Home is trimmed to essentials: the Popular Services carousel is gone.
+      expect(find.text('Deep Home Cleaning'), findsNothing);
 
       // Dedicated 'All Workers' button is the single entry point to WorkerListScreen
       await tester.tap(find.text('All Workers'));

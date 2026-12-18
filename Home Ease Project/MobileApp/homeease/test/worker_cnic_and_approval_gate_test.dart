@@ -312,8 +312,30 @@ void main() {
 
       await tester.pumpAndSettle();
 
+      // Worker sign-up is two steps: account first, then work details (CNIC).
+      expect(find.text('NADRA CNIC Number'), findsNothing);
+      expect(find.text('Step 1 of 2'), findsOneWidget);
+
+      // Next with empty fields keeps the worker on step 1.
+      await tester.ensureVisible(find.text('Next: Work details'));
+      await tester.tap(find.text('Next: Work details'));
+      await tester.pumpAndSettle();
+      expect(find.text('Please fill in all basic account details.'), findsOneWidget);
+      expect(find.text('NADRA CNIC Number'), findsNothing);
+
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.at(0), 'Nadia Bibi');
+      await tester.enterText(fields.at(1), 'nadia@example.com');
+      await tester.enterText(fields.at(2), '+92 300 1234567');
+      await tester.enterText(fields.at(3), 'secret123');
+      await tester.ensureVisible(find.text('Next: Work details'));
+      await tester.tap(find.text('Next: Work details'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Step 2 of 2'), findsOneWidget);
       expect(find.text('NADRA CNIC Number'), findsOneWidget);
       expect(find.text('CNIC / ID Document Verification'), findsOneWidget);
+      expect(find.text('Register as Worker'), findsOneWidget);
     });
   });
 }

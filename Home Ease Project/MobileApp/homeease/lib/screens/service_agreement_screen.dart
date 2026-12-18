@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../theme/home_ease_motion.dart';
 import '../models/worker_profile.dart';
 import '../services/audit_log_service.dart';
 import '../services/booking_repository.dart';
@@ -57,6 +58,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
   String? _receiptAttachmentPath;
   Uint8List? _receiptPreviewBytes;
   bool _isUploadingReceipt = false;
+  bool _receiptExpanded = false;
   late String _currentStatus;
   late String _currentPaymentStatus;
   Booking? _updatedBooking;
@@ -71,6 +73,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
     _currentStatus = widget.booking.status;
     _currentPaymentStatus = widget.booking.paymentStatus;
     _receiptAttachmentPath = widget.booking.receiptUrl;
+    _receiptExpanded = _receiptAttachmentPath != null;
     if (widget.booking.transactionId != null && widget.booking.transactionId!.isNotEmpty) {
       _txController.text = widget.booking.transactionId!;
     }
@@ -970,7 +973,49 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SectionLabel(isUrdu ? 'ادائیگی کی رسید جمع کرائیں' : 'Submit Payment Receipt'),
+                      // Collapsed by default: the gateway above is the simple path;
+                      // a manual transfer receipt is the fallback.
+                      InkWell(
+                        key: const Key('receipt_section_toggle'),
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => setState(() => _receiptExpanded = !_receiptExpanded),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    SectionLabel(isUrdu ? 'ادائیگی کی رسید جمع کرائیں' : 'Submit Payment Receipt'),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      isUrdu
+                                          ? 'کسی اور طریقے سے ادائیگی کی؟ رسید یہاں لگائیں۔'
+                                          : 'Paid another way? Attach your transfer receipt.',
+                                      style: const TextStyle(fontSize: 12.5, color: HomeEaseTheme.onDarkMuted),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              AnimatedRotation(
+                                turns: _receiptExpanded ? 0.5 : 0,
+                                duration: HomeEaseMotion.duration(context, HomeEaseTheme.animNormal),
+                                child: const Icon(Icons.expand_more_rounded, color: HomeEaseTheme.onDark),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      AnimatedSize(
+                        duration: HomeEaseMotion.duration(context, HomeEaseTheme.animNormal),
+                        curve: HomeEaseTheme.curveEmphasized,
+                        alignment: Alignment.topCenter,
+                        child: !_receiptExpanded
+                            ? const SizedBox(width: double.infinity)
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
                       const SizedBox(height: 8),
                       Text(
                         'Please transfer PKR ${booking.agreedAmount.toStringAsFixed(0)} manually to the worker via EasyPaisa or JazzCash:\n\n'
@@ -1069,6 +1114,9 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                             }
                           }
                         },
+                      ),
+                                ],
+                              ),
                       ),
                     ],
                   ),

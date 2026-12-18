@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/flow_widgets.dart';
 import '../models/worker_profile.dart';
 import '../services/booking_repository.dart';
 import '../services/localization_service.dart';
@@ -213,6 +214,19 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
       default:
         return status;
     }
+  }
+
+  /// Position on the Requested → Accepted → Done → Paid timeline, or -1 for
+  /// bookings that left the happy path (cancelled, rejected, disputed).
+  int _timelineStep(Booking b) {
+    final status = b.status.toLowerCase();
+    final paid = const {'paid', 'released', 'confirmed'}.contains(b.paymentStatus.toLowerCase());
+    return switch (status) {
+      'pending' => 0,
+      'accepted' || 'in_progress' || 'in progress' => 1,
+      'completed' => paid ? 3 : 2,
+      _ => -1,
+    };
   }
 
   @override
@@ -459,6 +473,15 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                           ),
                         ],
                       ),
+                      if (_timelineStep(booking) >= 0) ...[
+                        const SizedBox(height: 16),
+                        StatusTimeline(
+                          steps: isUrdu
+                              ? const ['درخواست', 'منظور', 'مکمل', 'ادا شدہ']
+                              : const ['Requested', 'Accepted', 'Done', 'Paid'],
+                          current: _timelineStep(booking),
+                        ),
+                      ],
                       if ((statusLower == 'accepted' || statusLower == 'in_progress') &&
                           widget.roleBadge?.toLowerCase() != 'worker') ...[
                         const SizedBox(height: 10),
@@ -586,70 +609,8 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                           ],
                         ),
                       ] else if (statusLower == 'accepted' || statusLower == 'in_progress') ...[
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
-                                label: Text(
-                                  isUrdu ? 'چیٹ' : 'Chat',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                                ),
-                                onPressed: () {
-                                  final isWorkerView =
-                                      (widget.roleBadge?.toLowerCase() == 'worker') ||
-                                          (SupabaseAuthService().currentUser?.role.toLowerCase() == 'worker');
-                                  InAppChatSheet.show(
-                                    context,
-                                    recipientId: isWorkerView ? booking.householdId : worker.id,
-                                    bookingId: booking.id,
-                                    recipientName: isWorkerView ? 'Household Employer' : worker.name,
-                                    recipientRole: isWorkerView ? 'Household' : worker.role,
-                                    recipientPhone: isWorkerView ? null : worker.phone,
-                                    serviceContext: '${worker.role} Booking',
-                                  );
-                                },
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: HomeEaseTheme.brand,
-                                  side: BorderSide(color: HomeEaseTheme.brand.withValues(alpha: 0.3)),
-                                  backgroundColor: HomeEaseTheme.mintSoft,
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
-                                  minimumSize: const Size(0, 48),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                icon: const Icon(Icons.description_outlined, size: 16),
-                                label: Text(
-                                  isUrdu ? 'معاہدہ دیکھیں' : 'View Agreement',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                                ),
-                                onPressed: () => widget.onSelectBooking(booking),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: HomeEaseTheme.brand,
-                                  side: BorderSide(color: HomeEaseTheme.brand.withValues(alpha: 0.3)),
-                                  backgroundColor: HomeEaseTheme.card,
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
-                                  minimumSize: const Size(0, 48),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                        // One clear next step first, the rest as a compact secondary row.
                         if (widget.roleBadge?.toLowerCase() != 'worker') ...[
-                          const SizedBox(height: 8),
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton.icon(
@@ -673,29 +634,98 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                               ),
                             ),
                           ),
+                          const SizedBox(height: 8),
                         ],
-                        const SizedBox(height: 8),
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
+                                label: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                  isUrdu ? 'چیٹ' : 'Chat',
+                                  maxLines: 1,
+                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+                                ),
+                                ),
+                                onPressed: () {
+                                  final isWorkerView =
+                                      (widget.roleBadge?.toLowerCase() == 'worker') ||
+                                          (SupabaseAuthService().currentUser?.role.toLowerCase() == 'worker');
+                                  InAppChatSheet.show(
+                                    context,
+                                    recipientId: isWorkerView ? booking.householdId : worker.id,
+                                    bookingId: booking.id,
+                                    recipientName: isWorkerView ? 'Household Employer' : worker.name,
+                                    recipientRole: isWorkerView ? 'Household' : worker.role,
+                                    recipientPhone: isWorkerView ? null : worker.phone,
+                                    serviceContext: '${worker.role} Booking',
+                                  );
+                                },
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: HomeEaseTheme.brand,
+                                  side: BorderSide(color: HomeEaseTheme.brand.withValues(alpha: 0.3)),
+                                  backgroundColor: HomeEaseTheme.mintSoft,
+                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                                  minimumSize: const Size(0, 48),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                icon: const Icon(Icons.description_outlined, size: 16),
+                                label: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                  isUrdu ? 'معاہدہ' : 'Agreement',
+                                  maxLines: 1,
+                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+                                ),
+                                ),
+                                onPressed: () => widget.onSelectBooking(booking),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: HomeEaseTheme.brand,
+                                  side: BorderSide(color: HomeEaseTheme.brand.withValues(alpha: 0.3)),
+                                  backgroundColor: HomeEaseTheme.card,
+                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                                  minimumSize: const Size(0, 48),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: OutlinedButton.icon(
                             onPressed: () => widget.onRaiseDispute(booking),
                             icon: const Icon(Icons.report_problem_outlined, size: 16),
-                            label: Text(
+                            label: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
                               isUrdu ? 'تنازعہ درج کریں' : 'Dispute',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+                            ),
                             ),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: HomeEaseTheme.statusConflict,
                               side: BorderSide(color: HomeEaseTheme.statusConflict.withValues(alpha: 0.4)),
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
                               minimumSize: const Size(0, 48),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
                           ),
+                            ),
+                          ],
                         ),
                       ] else if (statusLower == 'completed') ...[
                         Row(
