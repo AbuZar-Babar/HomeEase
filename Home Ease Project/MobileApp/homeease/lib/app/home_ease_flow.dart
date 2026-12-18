@@ -13,7 +13,6 @@ import '../screens/bookings_history_screen.dart';
 import '../screens/dispute_report_screen.dart';
 import '../screens/home_search_screen.dart';
 import '../screens/messages_inbox_screen.dart';
-import '../screens/notifications_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/post_job_screen.dart';
 import '../screens/rating_review_screen.dart';
@@ -61,7 +60,8 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
   final List<Booking> _bookings = [];
   final List<NotificationModel> _notifications = [];
   final List<Dispute> _disputes = [];
-  final List<JobPost> _jobPosts = [];
+  final List<JobPost> _jobPosts = []; // open jobs from all households (worker feed)
+  final List<JobPost> _myJobPosts = []; // jobs posted by the signed-in household, any status
   final List<JobApplication> _jobApplications = [];
   late Booking _selectedBooking;
 
@@ -138,6 +138,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
     if (!mounted) return;
     setState(() {
       _bookings.clear();
+      _myJobPosts.clear();
       _currentUserRole = 'Household';
       _workerVerificationStatus = 'PendingVerification';
       _submittedWorkerCnic = null;
@@ -206,6 +207,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
         _goTo(AppStage.homeSearch);
         break;
       case 1:
+        _loadLiveJobs();
         _goTo(AppStage.postJob);
         break;
       case 2:
@@ -323,10 +325,19 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
     try {
       final jobs = await JobRepository().fetchOpenJobs();
       final apps = await JobRepository().fetchAllApplications();
+      final user = SupabaseAuthService().currentUser;
+      final isHousehold = user != null &&
+          user.role.toLowerCase() != 'worker' &&
+          user.role.toLowerCase() != 'admin';
+      final myJobs = isHousehold
+          ? await JobRepository().fetchJobsForEmployer(user.id)
+          : <JobPost>[];
       if (mounted) {
         setState(() {
           _jobPosts.clear();
           _jobPosts.addAll(jobs);
+          _myJobPosts.clear();
+          _myJobPosts.addAll(myJobs);
           _jobApplications.clear();
           _jobApplications.addAll(apps);
         });
@@ -355,6 +366,37 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
     } catch (e) {
       debugPrint('Error loading live bookings: $e');
     }
+  }
+
+  /// Asks the household for the start and end time of a booking created from
+  /// an accepted bid. Returns null if cancelled.
+  Future<({TimeOfDay start, TimeOfDay end})?> _pickBookingWindow(BuildContext context) async {
+    final isUrdu = LocalizationService.isUrdu;
+    final start = await showTimePicker(
+      context: context,
+      initialTime: const TimeOfDay(hour: 9, minute: 0),
+      helpText: isUrdu ? 'کام شروع ہونے کا وقت' : 'Start time',
+    );
+    if (start == null || !context.mounted) return null;
+    final defaultEnd = TimeOfDay(hour: (start.hour + 3).clamp(0, 23), minute: start.minute);
+    final end = await showTimePicker(
+      context: context,
+      initialTime: defaultEnd,
+      helpText: isUrdu ? 'کام ختم ہونے کا وقت' : 'End time',
+    );
+    if (end == null || !context.mounted) return null;
+    if (end.hour * 60 + end.minute <= start.hour * 60 + start.minute) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: HomeEaseTheme.statusConflict,
+          content: Text(isUrdu
+              ? 'اختتامی وقت شروع کے وقت کے بعد ہونا چاہیے۔'
+              : 'End time must be after the start time.'),
+        ),
+      );
+      return null;
+    }
+    return (start: start, end: end);
   }
 
   Future<void> _restoreSession() async {
@@ -460,6 +502,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
             });
             await _loadLiveBookings();
             await _loadLiveWorkers();
+            await _loadLiveJobs();
             await NotificationService().fetchNotifications(userId: user?.id);
             if (user != null) {
               await ChatRepository.instance.startRealtimeSync(user.id);
@@ -730,35 +773,22 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
             }
           },
           onPaymentCompleted: (result) async {
-            try {
-              final updated = await BookingRepository().completeBookingPayment(
-                bookingId: _selectedBooking.id,
-                paymentMethod: result.mode.dbValue,
-                txId: result.txId,
-              );
-              if (!mounted) return;
+            // ServiceAgreementScreen has already saved the payment (and only
+            // calls this on success); just mirror it in the local list.
+            if (mounted) {
               setState(() {
                 final index = _bookings.indexWhere((b) => IdMapping.matchesBooking(b.id, _selectedBooking.id));
+                final updated = _selectedBooking.copyWith(
+                  status: 'Completed',
+                  paymentStatus: 'confirmed',
+                  paymentMethod: result.mode.dbValue,
+                  transactionId: result.txId,
+                );
                 if (index != -1) {
                   _bookings[index] = updated;
                 }
                 _selectedBooking = updated;
               });
-            } catch (_) {
-              if (mounted) {
-                setState(() {
-                  final index = _bookings.indexWhere((b) => IdMapping.matchesBooking(b.id, _selectedBooking.id));
-                  final updated = _selectedBooking.copyWith(
-                    status: 'Completed',
-                    paymentStatus: 'confirmed',
-                    paymentMethod: result.mode.dbValue,
-                  );
-                  if (index != -1) {
-                    _bookings[index] = updated;
-                  }
-                  _selectedBooking = updated;
-                });
-              }
             }
             if (mounted) {
               setState(() {
@@ -777,6 +807,8 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
             }
           },
           onVerifyArrival: () async {
+            // With a backend, verify_arrival_otp has already moved the booking
+            // to in_progress server-side; this call is an idempotent sync.
             try {
               final updated = await BookingRepository().updateBookingStatus(_selectedBooking.id, 'In Progress');
               if (!mounted) return;
@@ -847,32 +879,16 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
             }
           },
           onConfirmPayment: () async {
-            try {
-              final updated = await BookingRepository().confirmPaymentReceived(
-                bookingId: _selectedBooking.id,
-                txId: _selectedBooking.transactionId,
-                paymentMethod: _selectedBooking.paymentMethod,
-              );
-              if (!mounted) return;
-              setState(() {
-                final index = _bookings.indexWhere((b) => IdMapping.matchesBooking(b.id, _selectedBooking.id));
-                if (index != -1) {
-                  _bookings[index] = updated;
-                }
-                _selectedBooking = updated;
-              });
-            } catch (_) {
-              if (mounted) {
-                setState(() {
-                  final index = _bookings.indexWhere((b) => IdMapping.matchesBooking(b.id, _selectedBooking.id));
-                  final updated = _selectedBooking.copyWith(status: 'Completed', paymentStatus: 'confirmed');
-                  if (index != -1) {
-                    _bookings[index] = updated;
-                  }
-                  _selectedBooking = updated;
-                });
+            // ServiceAgreementScreen has already saved the confirmation and
+            // only calls this on success; just mirror it in the local list.
+            setState(() {
+              final index = _bookings.indexWhere((b) => IdMapping.matchesBooking(b.id, _selectedBooking.id));
+              final updated = _selectedBooking.copyWith(status: 'Completed', paymentStatus: 'confirmed');
+              if (index != -1) {
+                _bookings[index] = updated;
               }
-            }
+              _selectedBooking = updated;
+            });
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Payment confirmed! Job completed.')),
@@ -1170,58 +1186,18 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
           },
         );
         
-      case AppStage.notifications:
-        final liveNotifs = NotificationService().notifications.isNotEmpty
-            ? NotificationService().notifications
-            : _notifications;
-        return NotificationsScreen(
-          notifications: liveNotifs,
-          onBack: _goBack,
-          onRefresh: () => NotificationService().fetchNotifications(
-            userId: SupabaseAuthService().currentUser?.id,
-          ),
-          onClearAll: () async {
-            await NotificationService().clearAll(
-              userId: SupabaseAuthService().currentUser?.id,
-            );
-            if (mounted) {
-              setState(() {
-                _notifications.clear();
-              });
-            }
-          },
-          onMarkAsRead: (notif) {
-            NotificationService().markAsRead(notif.id);
-            setState(() {
-              final index = _notifications.indexWhere((n) => n.id == notif.id);
-              if (index != -1) {
-                _notifications[index] = NotificationModel(
-                  id: notif.id,
-                  userId: notif.userId,
-                  title: notif.title,
-                  titleUrdu: notif.titleUrdu,
-                  message: notif.message,
-                  messageUrdu: notif.messageUrdu,
-                  type: notif.type,
-                  isRead: true,
-                  createdAt: notif.createdAt,
-                );
-              }
-            });
-          },
-        );
-
       case AppStage.postJob:
         return PostJobScreen(
-          existingJobs: _jobPosts,
+          existingJobs: _myJobPosts,
           applications: _jobApplications,
           onAcceptApplication: (app) async {
+            // Jobs only carry a date, so ask the household for the time window
+            // instead of silently booking a fixed 9:00–12:00 slot.
+            final window = await _pickBookingWindow(context);
+            if (window == null) return;
             try {
-              // 1. Mark application accepted and job assigned via JobRepository().acceptApplication
-              await JobRepository().acceptApplication(app.id, jobId: app.jobPostId);
-
               // Locate target job
-              final targetJob = _jobPosts.firstWhere(
+              final targetJob = [..._myJobPosts, ..._jobPosts].firstWhere(
                 (j) => IdMapping.matchesJob(j.id, app.jobPostId),
                 orElse: () => JobPost(
                   id: app.jobPostId,
@@ -1241,11 +1217,17 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
                 ),
               );
 
-              // 2. Synthesize confirmed booking via BookingRepository with agreed rate
+              // Create the confirmed booking at the agreed rate
               final confirmedBooking = await BookingRepository().synthesizeConfirmedBooking(
                 job: targetJob,
                 application: app,
+                startTime: window.start,
+                endTime: window.end,
               );
+
+              // Only once the booking exists (no time clash), mark the bid
+              // accepted and the job assigned.
+              await JobRepository().acceptApplication(app.id, jobId: app.jobPostId);
 
               // 3. Mutate _jobApplications, _jobPosts, _bookings, set _selectedBooking = confirmedBooking
               if (!mounted) return;
@@ -1260,9 +1242,11 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
                   }
                 }
 
-                final jobIdx = _jobPosts.indexWhere((j) => IdMapping.matchesJob(j.id, app.jobPostId));
-                if (jobIdx != -1) {
-                  _jobPosts[jobIdx] = _jobPosts[jobIdx].copyWith(status: 'assigned');
+                // Assigned jobs leave the open feed but stay in "Your Posted Gigs".
+                _jobPosts.removeWhere((j) => IdMapping.matchesJob(j.id, app.jobPostId));
+                final myIdx = _myJobPosts.indexWhere((j) => IdMapping.matchesJob(j.id, app.jobPostId));
+                if (myIdx != -1) {
+                  _myJobPosts[myIdx] = _myJobPosts[myIdx].copyWith(status: 'assigned');
                 }
 
                 final bIdx = _bookings.indexWhere((b) => IdMapping.matchesBooking(b.id, confirmedBooking.id));
@@ -1289,6 +1273,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
           onJobPosted: (newJob) {
             setState(() {
               _jobPosts.insert(0, newJob);
+              _myJobPosts.insert(0, newJob);
             });
             _goTo(AppStage.homeSearch);
           },
@@ -1332,7 +1317,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
         final user = SupabaseAuthService().currentUser;
         final currentId = user?.id ?? '00000000-0000-0000-0000-000000000001';
         final userBookings = _bookings.where((b) => IdMapping.matchesHousehold(b.householdId, currentId)).toList();
-        final userGigsCount = _jobPosts.where((j) => IdMapping.matchesHousehold(j.householdId, currentId)).length;
+        final userGigsCount = _myJobPosts.where((j) => IdMapping.matchesHousehold(j.householdId, currentId)).length;
         return ProfileScreen(
           userRole: _currentUserRole,
           totalBookings: userBookings.length,
@@ -1399,7 +1384,6 @@ enum AppStage {
   ratingReview,
   workerDashboard,
   workerAvailability,
-  notifications,
   postJob,
   workerJobFeed,
   messagesInbox,

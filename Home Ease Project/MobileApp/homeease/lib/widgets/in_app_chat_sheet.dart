@@ -318,10 +318,6 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
       HardwareInteroperability.dialPhone(phone);
       return;
     }
-    if (_chatRepo.client == null) {
-      HardwareInteroperability.dialPhone('+923129845120');
-      return;
-    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(LocalizationService.isUrdu

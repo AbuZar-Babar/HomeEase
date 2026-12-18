@@ -501,7 +501,7 @@ void main() {
     });
 
     test(
-        'markPaymentSent and confirmPaymentReceived fall back cleanly on Supabase error',
+        'markPaymentSent and confirmPaymentReceived report Supabase errors instead of faking success',
         () async {
       const bookingUuid = '00000000-0000-0000-0000-000000000202';
       final overrides = _RecordingHttpOverrides((req) {
@@ -518,25 +518,45 @@ void main() {
         );
         final repo = BookingRepository(client: client);
 
-        final sent = await repo.markPaymentSent(
-          bookingId: bookingUuid,
-          paymentMethod: 'JazzCash',
-          receiptPath: 'https://example.com/receipt.jpg',
-          transactionId: 'JC-555111',
+        await expectLater(
+          repo.markPaymentSent(
+            bookingId: bookingUuid,
+            paymentMethod: 'JazzCash',
+            receiptPath: 'https://example.com/receipt.jpg',
+            transactionId: 'JC-555111',
+          ),
+          throwsA(isA<BookingSyncException>()),
         );
-        expect(sent.paymentStatus, equals('payment_sent'));
-        expect(sent.paymentMethod, equals('jazzcash'));
-        expect(sent.receiptUrl, equals('https://example.com/receipt.jpg'));
-        expect(sent.transactionId, equals('JC-555111'));
 
-        final confirmed = await repo.confirmPaymentReceived(
-          bookingId: bookingUuid,
-          txId: 'JC-555111',
-          paymentMethod: 'JazzCash',
+        await expectLater(
+          repo.confirmPaymentReceived(
+            bookingId: bookingUuid,
+            txId: 'JC-555111',
+            paymentMethod: 'JazzCash',
+          ),
+          throwsA(isA<BookingSyncException>()),
         );
-        expect(confirmed.status, equals('Completed'));
-        expect(confirmed.paymentStatus, equals('confirmed'));
-        expect(confirmed.transactionId, equals('JC-555111'));
+      }, createHttpClient: overrides.createHttpClient);
+    });
+  });
+
+  group('BookingRepository.updateBookingStatus error handling', () {
+    test('throws BookingSyncException on Supabase error instead of inventing a booking',
+        () async {
+      final overrides = _RecordingHttpOverrides((req) {
+        return _StubHttpResponseSpec.json(
+          {'message': 'Internal Server Error'},
+          statusCode: 500,
+        );
+      });
+
+      await HttpOverrides.runZoned(() async {
+        final client = SupabaseClient('https://mock.supabase.co', 'mock-anon-key');
+        final repo = BookingRepository(client: client);
+        await expectLater(
+          repo.updateBookingStatus('00000000-0000-0000-0000-000000000202', 'Accepted'),
+          throwsA(isA<BookingSyncException>()),
+        );
       }, createHttpClient: overrides.createHttpClient);
     });
   });

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -13,6 +15,20 @@ class BookingConflictException implements Exception {
   @override
   String toString() => 'BookingConflictException: $message';
 }
+
+/// Thrown when a Supabase backend is connected but a booking write failed or
+/// was not permitted. Callers must surface this to the user instead of
+/// pretending the change was saved.
+class BookingSyncException implements Exception {
+  final String message;
+  const BookingSyncException(this.message);
+
+  @override
+  String toString() => message;
+}
+
+/// Result of submitting an arrival code.
+enum ArrivalOtpResult { verified, mismatch, locked, notReady }
 
 /// Interval overlap and scheduling conflict detection engine.
 ///
@@ -220,6 +236,18 @@ class BookingRepository {
     return uuidRegex.hasMatch(str);
   }
 
+  static final Random _secureRandom = Random.secure();
+
+  /// Generates a random RFC 4122 version-4 UUID.
+  static String generateUuidV4() {
+    final bytes = List<int>.generate(16, (_) => _secureRandom.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40; // version 4
+    bytes[8] = (bytes[8] & 0x3f) | 0x80; // RFC 4122 variant
+    final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-'
+        '${hex.substring(16, 20)}-${hex.substring(20)}';
+  }
+
   /// Formats DateTime as YYYY-MM-DD for PostgreSQL DATE column.
   static String formatDate(DateTime dt) {
     return '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
@@ -372,9 +400,10 @@ class BookingRepository {
     final agreedRate = application.proposedRate > 0 ? application.proposedRate : job.budget;
 
     final seq = (_bookingCounter++ % 10000).toString().padLeft(4, '0');
-    final ts = (DateTime.now().millisecondsSinceEpoch % 100000000).toString().padLeft(8, '0');
+    // Live (UUID) jobs get a random v4 UUID; the old timestamp-based
+    // '00000000-...' ids were predictable and could collide with seed rows.
     final id = isUuid(job.id)
-        ? '00000000-0000-0000-0000-$ts$seq'
+        ? generateUuidV4()
         : 'bkg_${DateTime.now().millisecondsSinceEpoch}_$seq';
 
     final booking = Booking(
@@ -393,6 +422,12 @@ class BookingRepository {
       paymentStatus: 'unpaid',
       createdAt: DateTime.now(),
     );
+
+    // When the caller chose the time window, a clash must be reported rather
+    // than silently moved to another slot.
+    if (startTime != null && endTime != null) {
+      return createBooking(booking);
+    }
 
     try {
       return await createBooking(booking);
@@ -521,6 +556,7 @@ class BookingRepository {
         return updated;
       } catch (e) {
         debugPrint('BookingRepository.updateBookingStatus error: $e');
+        throw BookingSyncException('Could not update booking status: $e');
       }
     }
 
@@ -594,7 +630,10 @@ class BookingRepository {
         }
       } catch (e) {
         debugPrint('BookingRepository.completeBookingPayment error: $e');
+        throw BookingSyncException('Could not save payment: $e');
       }
+      throw const BookingSyncException(
+          'Could not save payment: booking not found or not permitted.');
     }
 
     // Local fallback update
@@ -680,8 +719,11 @@ class BookingRepository {
           return updated;
         }
       } catch (e) {
-        debugPrint('BookingRepository.markPaymentSent error: $e. Falling back to local cache.');
+        debugPrint('BookingRepository.markPaymentSent error: $e');
+        throw BookingSyncException('Could not submit payment receipt: $e');
       }
+      throw const BookingSyncException(
+          'Could not submit payment receipt: booking not found or not permitted.');
     }
 
     final idx = _fallbackBookings.indexWhere((b) => IdMapping.matchesBooking(b.id, bookingId));
@@ -778,7 +820,8 @@ class BookingRepository {
         }
         return updated;
       } catch (e) {
-        debugPrint('BookingRepository.updateBookingDisputeResolution error: $e. Falling back to local cache.');
+        debugPrint('BookingRepository.updateBookingDisputeResolution error: $e');
+        throw BookingSyncException('Could not update booking after dispute ruling: $e');
       }
     }
 
@@ -838,6 +881,61 @@ class BookingRepository {
       endTime: endTime,
       existingBookings: _fallbackBookings,
     );
+  }
+
+  /// Returns the 4-digit arrival code for the household to share with the worker.
+  ///
+  /// With a backend, the code is created and stored server-side and only the
+  /// booking's household may read it (`get_arrival_otp`). Without a backend
+  /// (offline demo/tests) the local [Booking.arrivalOtp] is used.
+  /// Returns null when the code cannot be loaded.
+  Future<String?> fetchArrivalOtp(Booking booking) async {
+    final sb = client;
+    final targetUuid = IdMapping.toBookingUuid(booking.id);
+    if (sb == null || !isUuid(targetUuid)) {
+      return booking.arrivalOtp;
+    }
+    try {
+      final res = await sb.rpc('get_arrival_otp', params: {'p_booking_id': targetUuid});
+      final code = res?.toString();
+      return (code != null && code.isNotEmpty) ? code : null;
+    } catch (e) {
+      debugPrint('BookingRepository.fetchArrivalOtp error: $e');
+      return null;
+    }
+  }
+
+  /// Checks the arrival code entered by the worker.
+  ///
+  /// With a backend, the check runs server-side (`verify_arrival_otp`), which
+  /// also moves the booking to In Progress and locks after 5 wrong attempts.
+  /// Throws [BookingSyncException] if the server cannot be reached.
+  Future<ArrivalOtpResult> verifyArrivalOtp(Booking booking, String code) async {
+    final entered = code.trim();
+    final sb = client;
+    final targetUuid = IdMapping.toBookingUuid(booking.id);
+    if (sb == null || !isUuid(targetUuid)) {
+      return entered == booking.arrivalOtp ? ArrivalOtpResult.verified : ArrivalOtpResult.mismatch;
+    }
+    try {
+      final res = await sb.rpc('verify_arrival_otp', params: {
+        'p_booking_id': targetUuid,
+        'p_code': entered,
+      });
+      switch (res?.toString()) {
+        case 'verified':
+          return ArrivalOtpResult.verified;
+        case 'locked':
+          return ArrivalOtpResult.locked;
+        case 'not_ready':
+          return ArrivalOtpResult.notReady;
+        default:
+          return ArrivalOtpResult.mismatch;
+      }
+    } catch (e) {
+      debugPrint('BookingRepository.verifyArrivalOtp error: $e');
+      throw BookingSyncException('Could not verify arrival code: $e');
+    }
   }
 
   /// Fetches all bookings across the platform for platform analytics.
