@@ -15,6 +15,7 @@ class ChatThreadSummary {
   final String counterpartyName;
   final String counterpartyRole;
   final String? counterpartyPhone;
+  final String? counterpartyAvatarUrl;
   final String lastMessage;
   final DateTime lastTimestamp;
   final int unreadCount;
@@ -27,6 +28,7 @@ class ChatThreadSummary {
     required this.counterpartyName,
     required this.counterpartyRole,
     this.counterpartyPhone,
+    this.counterpartyAvatarUrl,
     required this.lastMessage,
     required this.lastTimestamp,
     this.unreadCount = 0,
@@ -40,6 +42,7 @@ class ChatThreadSummary {
     String? counterpartyName,
     String? counterpartyRole,
     String? counterpartyPhone,
+    String? counterpartyAvatarUrl,
     String? lastMessage,
     DateTime? lastTimestamp,
     int? unreadCount,
@@ -52,6 +55,7 @@ class ChatThreadSummary {
       counterpartyName: counterpartyName ?? this.counterpartyName,
       counterpartyRole: counterpartyRole ?? this.counterpartyRole,
       counterpartyPhone: counterpartyPhone ?? this.counterpartyPhone,
+      counterpartyAvatarUrl: counterpartyAvatarUrl ?? this.counterpartyAvatarUrl,
       lastMessage: lastMessage ?? this.lastMessage,
       lastTimestamp: lastTimestamp ?? this.lastTimestamp,
       unreadCount: unreadCount ?? this.unreadCount,
@@ -62,7 +66,7 @@ class ChatThreadSummary {
 }
 
 /// Cached counterparty identity details fetched from `public.profiles`.
-typedef CounterpartyProfile = ({String name, String role, String? phone});
+typedef CounterpartyProfile = ({String name, String role, String? phone, String? avatarUrl});
 
 /// Reactive singleton session store and live Supabase Realtime sync for in-app chat.
 class ChatRepository extends ChangeNotifier {
@@ -185,7 +189,7 @@ class ChatRepository extends ChangeNotifier {
     try {
       final res = await sb
           .from('profiles')
-          .select('id, full_name, role, phone')
+          .select('id, full_name, role, phone, avatar_url')
           .eq('id', normalized)
           .maybeSingle();
       if (res != null) {
@@ -195,6 +199,7 @@ class ChatRepository extends ChangeNotifier {
               : 'HomeEase User',
           role: res['role']?.toString().trim() ?? 'User',
           phone: res['phone']?.toString().trim(),
+          avatarUrl: res['avatar_url']?.toString().trim(),
         );
         _profileCache[normalized] = profile;
         return profile;
@@ -365,7 +370,7 @@ class ChatRepository extends ChangeNotifier {
           try {
             final profRows = await sb
                 .from('profiles')
-                .select('id, full_name, role, phone')
+                .select('id, full_name, role, phone, avatar_url')
                 .inFilter('id', uncached);
             for (final pr in profRows as List<dynamic>) {
               if (pr is Map<String, dynamic>) {
@@ -377,6 +382,7 @@ class ChatRepository extends ChangeNotifier {
                         : 'HomeEase User',
                     role: pr['role']?.toString().trim() ?? 'User',
                     phone: pr['phone']?.toString().trim(),
+                    avatarUrl: pr['avatar_url']?.toString().trim(),
                   );
                 }
               }
@@ -427,6 +433,7 @@ class ChatRepository extends ChangeNotifier {
             counterpartyName: prof?.name ?? fallbackName,
             counterpartyRole: _formatRoleLabel(prof?.role ?? 'User'),
             counterpartyPhone: prof?.phone,
+            counterpartyAvatarUrl: prof?.avatarUrl,
             lastMessage: displayLast,
             lastTimestamp:
                 DateTime.tryParse(latest['created_at']?.toString() ?? '')

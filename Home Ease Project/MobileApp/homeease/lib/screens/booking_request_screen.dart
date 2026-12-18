@@ -317,7 +317,12 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                const WorkerAvatar(circular: true, size: 54),
+                WorkerAvatar(
+                  circular: true,
+                  size: 54,
+                  imageUrl: worker.avatarUrl,
+                  initials: worker.name.isNotEmpty ? worker.name[0] : 'W',
+                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(

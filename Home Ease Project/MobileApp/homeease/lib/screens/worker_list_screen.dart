@@ -55,12 +55,23 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
 
   List<String> get _areas {
     final seen = <String>{'All Areas'};
+    final seenLower = <String>{'all areas'};
+
+    void addArea(String raw) {
+      final cleaned = raw.trim();
+      if (cleaned.isEmpty || cleaned.toLowerCase() == 'not specified') return;
+      final lower = cleaned.toLowerCase();
+      if (seenLower.add(lower)) {
+        seen.add(cleaned);
+      }
+    }
+
     if (widget.initialArea != 'All Areas' && widget.initialArea.trim().isNotEmpty) {
-      seen.add(widget.initialArea.trim());
+      addArea(widget.initialArea);
     }
     for (final w in _displayWorkers) {
-      final loc = (w.location.isNotEmpty ? w.location : w.area).trim();
-      if (loc.isNotEmpty && loc != 'Not specified') seen.add(loc);
+      addArea(w.location.isNotEmpty ? w.location : w.area);
+      addArea(w.area);
     }
     return seen.toList();
   }
@@ -91,14 +102,12 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
 
   Future<void> _fetchLiveWorkers() async {
     try {
-      final live = await WorkerRepository().fetchWorkers(
-        category: _selectedCategory != 'All' ? _selectedCategory : null,
-        locality: _selectedArea != 'All Areas' ? _selectedArea : null,
-        query: _searchController.text.trim().isNotEmpty ? _searchController.text.trim() : null,
-      );
+      final live = await WorkerRepository().fetchWorkers();
       if (mounted) {
         setState(() {
-          _displayWorkers = live;
+          if (live.isNotEmpty || _displayWorkers.isEmpty) {
+            _displayWorkers = live;
+          }
         });
       }
     } catch (_) {}
@@ -108,20 +117,37 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
     var list = List<WorkerProfile>.from(_displayWorkers);
 
     if (_selectedCategory != 'All') {
-      list = list.where((w) => w.role.toLowerCase().contains(_selectedCategory.toLowerCase())).toList();
+      final catLower = _selectedCategory.toLowerCase();
+      list = list.where((w) {
+        return w.role.toLowerCase().contains(catLower) ||
+            w.skillTags.any((t) => t.toLowerCase().contains(catLower));
+      }).toList();
     }
 
     if (_selectedArea != 'All Areas') {
-      list = list.where((w) => w.location.toLowerCase().contains(_selectedArea.toLowerCase())).toList();
+      final areaLower = _selectedArea.toLowerCase();
+      list = list.where((w) {
+        return w.location.toLowerCase().contains(areaLower) ||
+            w.area.toLowerCase().contains(areaLower);
+      }).toList();
     }
 
-    if (_searchController.text.isNotEmpty) {
-      final q = _searchController.text.toLowerCase();
-      list = list.where((w) =>
-          w.name.toLowerCase().contains(q) ||
-          w.role.toLowerCase().contains(q) ||
-          w.bio.toLowerCase().contains(q) ||
-          w.skillTags.any((t) => t.toLowerCase().contains(q))).toList();
+    final rawQuery = _searchController.text.trim().toLowerCase();
+    if (rawQuery.isNotEmpty) {
+      final terms = rawQuery.split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList();
+      list = list.where((w) {
+        final searchable = <String>[
+          w.name,
+          w.role,
+          w.area,
+          w.location,
+          w.city,
+          w.bio,
+          w.description,
+          ...w.skillTags,
+        ].join(' ').toLowerCase();
+        return terms.every(searchable.contains);
+      }).toList();
     }
 
     if (_sortBy == 'Highest Rated') {
@@ -241,7 +267,6 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                       onTap: () {
                         HapticFeedback.lightImpact();
                         setState(() => _selectedCategory = cat);
-                        _fetchLiveWorkers();
                       },
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
@@ -285,7 +310,6 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                     onTap: () {
                       HapticFeedback.lightImpact();
                       setState(() => _selectedArea = area);
-                      _fetchLiveWorkers();
                     },
                     borderRadius: BorderRadius.circular(16),
                     child: Container(
@@ -327,21 +351,30 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
             // Results count and active filter summary
             Row(
               children: [
-                Text(
-                  '${workers.length} ${isUrdu ? 'ورکرز دستیاب' : 'workers available'}',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: HomeEaseTheme.textSecondary,
+                Expanded(
+                  child: Text(
+                    '${workers.length} ${isUrdu ? 'ورکرز دستیاب' : 'workers available'}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: HomeEaseTheme.textSecondary,
+                    ),
                   ),
                 ),
-                const Spacer(),
-                Text(
-                  'Sorted by: $_sortBy',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: HomeEaseTheme.brand,
-                    fontWeight: FontWeight.w700,
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Sorted by: $_sortBy',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: HomeEaseTheme.brand,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -455,12 +488,16 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                                     const SizedBox(height: 3),
                                     Row(
                                       children: [
-                                        Text(
-                                          worker.role,
-                                          style: const TextStyle(
-                                            fontSize: 12.5,
-                                            color: HomeEaseTheme.brand,
-                                            fontWeight: FontWeight.w700,
+                                        Flexible(
+                                          child: Text(
+                                            worker.role,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 12.5,
+                                              color: HomeEaseTheme.brand,
+                                              fontWeight: FontWeight.w700,
+                                            ),
                                           ),
                                         ),
                                         const SizedBox(width: 8),
@@ -486,9 +523,13 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                                           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: HomeEaseTheme.textPrimary),
                                         ),
                                         const SizedBox(width: 8),
-                                        Text(
-                                          '• ${worker.location} • ${rec.distanceKm.toStringAsFixed(1)} km',
-                                          style: const TextStyle(fontSize: 11.5, color: HomeEaseTheme.muted),
+                                        Expanded(
+                                          child: Text(
+                                            '• ${worker.location} • ${rec.distanceKm.toStringAsFixed(1)} km',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(fontSize: 11.5, color: HomeEaseTheme.muted),
+                                          ),
                                         ),
                                       ],
                                     ),

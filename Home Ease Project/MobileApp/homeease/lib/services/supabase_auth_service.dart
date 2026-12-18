@@ -110,6 +110,14 @@ class SupabaseAuthService {
     final cleanRole = role.trim();
 
     String generatedId = 'u_${DateTime.now().millisecondsSinceEpoch}';
+    final rawAvatarInput = tradeData?['avatarUrl']?.toString() ?? tradeData?['avatarPath']?.toString();
+    final Uint8List? rawAvatarBytes = tradeData?['avatarBytes'] is Uint8List
+        ? tradeData!['avatarBytes'] as Uint8List
+        : null;
+    String? resolvedAvatarUrl =
+        (rawAvatarInput != null && (rawAvatarInput.startsWith('http://') || rawAvatarInput.startsWith('https://')))
+            ? rawAvatarInput
+            : null;
     final sb = client;
 
     if (sb != null) {
@@ -142,6 +150,8 @@ class SupabaseAuthService {
             'full_name': cleanName,
             'role': cleanRole.toLowerCase(),
             'phone': cleanPhone,
+            if (resolvedAvatarUrl != null && resolvedAvatarUrl.isNotEmpty)
+              'avatar_url': resolvedAvatarUrl,
             if (isWorkerSignup) ...{
               'category': cat,
               'skills': skills,
@@ -170,6 +180,25 @@ class SupabaseAuthService {
         generatedId = authRes.user!.id;
 
         if (authRes.session != null) {
+          if (resolvedAvatarUrl == null &&
+              ((rawAvatarInput != null && rawAvatarInput.trim().isNotEmpty) ||
+                  (rawAvatarBytes != null && rawAvatarBytes.isNotEmpty))) {
+            try {
+              final uploadedAvatar = await HardwareInteroperability.uploadPhotoToStorage(
+                filePath: rawAvatarInput ?? 'profile_avatar.jpg',
+                bucket: 'profile-photos',
+                bytes: rawAvatarBytes,
+                strictRemote: true,
+                customClient: sb,
+              );
+              if (uploadedAvatar.isNotEmpty) {
+                resolvedAvatarUrl = uploadedAvatar;
+              }
+            } catch (ae) {
+              debugPrint('Supabase avatar upload note: $ae');
+            }
+          }
+
           try {
             await sb.from('profiles').upsert({
               'id': generatedId,
@@ -177,10 +206,25 @@ class SupabaseAuthService {
               'phone': cleanPhone,
               'full_name': cleanName,
               'role': cleanRole.toLowerCase(),
+              if (resolvedAvatarUrl != null && resolvedAvatarUrl.isNotEmpty)
+                'avatar_url': resolvedAvatarUrl,
               'created_at': DateTime.now().toIso8601String(),
             });
           } catch (pe) {
             debugPrint('Supabase profiles upsert note: $pe');
+          }
+
+          if (resolvedAvatarUrl != null && resolvedAvatarUrl.isNotEmpty) {
+            try {
+              await sb.from('profile_photos').insert({
+                'user_id': generatedId,
+                'photo_url': resolvedAvatarUrl,
+                'storage_path': _extractStoragePath(resolvedAvatarUrl, 'profile-photos'),
+                'is_active': true,
+              });
+            } catch (ppe) {
+              debugPrint('Supabase profile_photos insert note: $ppe');
+            }
           }
 
           if (isWorkerSignup) {
@@ -231,6 +275,10 @@ class SupabaseAuthService {
       }
     }
 
+    if (sb == null && resolvedAvatarUrl == null && rawAvatarInput != null && rawAvatarInput.trim().isNotEmpty) {
+      resolvedAvatarUrl = rawAvatarInput.trim();
+    }
+
     final newUser = AppUser(
       id: generatedId,
       fullName: cleanName,
@@ -239,6 +287,7 @@ class SupabaseAuthService {
       password: password,
       role: cleanRole,
       accountStatus: 'Active',
+      avatarUrl: resolvedAvatarUrl,
       createdAt: DateTime.now(),
     );
 
@@ -302,6 +351,8 @@ class SupabaseAuthService {
             password: password,
             role: cleanRole,
             accountStatus: 'Active',
+            avatarUrl: profile?['avatar_url']?.toString() ??
+                authUser.userMetadata?['avatar_url']?.toString(),
             createdAt: profile?['created_at'] != null
                 ? DateTime.tryParse(profile!['created_at']) ?? DateTime.now()
                 : DateTime.now(),
@@ -378,6 +429,8 @@ class SupabaseAuthService {
             password: '',
             role: mappedRole,
             accountStatus: 'Active',
+            avatarUrl: profile?['avatar_url']?.toString() ??
+                user.userMetadata?['avatar_url']?.toString(),
             createdAt: profile?['created_at'] != null
                 ? DateTime.tryParse(profile!['created_at']) ?? DateTime.now()
                 : DateTime.now(),
@@ -390,6 +443,94 @@ class SupabaseAuthService {
       }
     }
     return _currentUser;
+  }
+
+  String _extractStoragePath(String url, String bucket) {
+    final marker = '/storage/v1/object/public/$bucket/';
+    final idx = url.indexOf(marker);
+    if (idx != -1) {
+      return url.substring(idx + marker.length);
+    }
+    return Uri.tryParse(url)?.pathSegments.lastOrNull ?? url;
+  }
+
+  /// Uploads and persists a new active profile photo in Supabase Storage (`profile-photos`),
+  /// `public.profile_photos`, and `public.profiles.avatar_url`.
+  Future<String?> updateProfilePhoto({
+    required String filePath,
+    Uint8List? bytes,
+  }) async {
+    final user = _currentUser;
+    final sb = client;
+    final targetUserId = sb?.auth.currentUser?.id ?? user?.id;
+    if (targetUserId == null || targetUserId.isEmpty) {
+      return null;
+    }
+
+    String resolvedUrl = filePath;
+    if (sb != null) {
+      final uploaded = await HardwareInteroperability.uploadPhotoToStorage(
+        filePath: filePath,
+        bucket: 'profile-photos',
+        bytes: bytes,
+        strictRemote: true,
+        customClient: sb,
+      );
+      if (uploaded.isEmpty) {
+        throw Exception('Profile photo upload failed. Please try again.');
+      }
+      resolvedUrl = uploaded;
+
+      await sb.from('profile_photos').insert({
+        'user_id': targetUserId,
+        'photo_url': resolvedUrl,
+        'storage_path': _extractStoragePath(resolvedUrl, 'profile-photos'),
+        'is_active': true,
+      });
+
+      await sb
+          .from('profiles')
+          .update({'avatar_url': resolvedUrl})
+          .eq('id', targetUserId);
+    }
+
+    if (user != null) {
+      final updated = user.copyWith(avatarUrl: resolvedUrl);
+      _currentUser = updated;
+      final localIdx = _localUsers.indexWhere((u) => u.id == user.id || u.email.toLowerCase() == user.email.toLowerCase());
+      if (localIdx != -1) {
+        _localUsers[localIdx] = updated;
+      }
+    }
+
+    return resolvedUrl;
+  }
+
+  /// Clears the user's active profile photo from `public.profile_photos` and `public.profiles`.
+  Future<void> removeProfilePhoto() async {
+    final user = _currentUser;
+    final sb = client;
+    final targetUserId = sb?.auth.currentUser?.id ?? user?.id;
+    if (sb != null && targetUserId != null && targetUserId.isNotEmpty) {
+      await sb
+          .from('profile_photos')
+          .update({'is_active': false})
+          .eq('user_id', targetUserId)
+          .eq('is_active', true);
+      await sb
+          .from('profiles')
+          .update({'avatar_url': null})
+          .eq('id', targetUserId);
+    }
+
+    if (user != null) {
+      final updated = user.copyWith(clearAvatarUrl: true);
+      _currentUser = updated;
+      final localIdx = _localUsers.indexWhere((u) => u.id == user.id || u.email.toLowerCase() == user.email.toLowerCase());
+      if (localIdx != -1) {
+        _localUsers[localIdx] = updated;
+      }
+    }
   }
 
   /// Get demo accounts for quick auto-fill in UI or evaluation.

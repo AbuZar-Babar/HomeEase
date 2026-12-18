@@ -2,11 +2,13 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../models/worker_profile.dart';
 import '../services/audit_log_service.dart';
 import '../services/booking_repository.dart';
 import '../services/dispute_repository.dart';
+import '../services/hardware_interoperability.dart';
 import '../services/localization_service.dart';
 import '../services/notification_service.dart';
 import '../services/supabase_auth_service.dart';
@@ -392,6 +394,116 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                 constraints: const BoxConstraints(maxHeight: 380, maxWidth: double.infinity),
                 child: _buildReceiptThumbnail(path),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  bool _isUploadingAvatar = false;
+
+  Future<void> _pickAndUploadWorkerPhoto(ImageSource source) async {
+    final picked = await HardwareInteroperability.pickImageWithBytes(source: source);
+    if (picked == null || !mounted) return;
+    setState(() => _isUploadingAvatar = true);
+    try {
+      await SupabaseAuthService().updateProfilePhoto(
+        filePath: picked.path,
+        bytes: picked.bytes,
+      );
+      await widget.onRefresh?.call();
+      if (!mounted) return;
+      setState(() => _isUploadingAvatar = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            LocalizationService.isUrdu
+                ? 'پروفائل تصویر اپ ڈیٹ ہو گئی!'
+                : 'Profile photo updated!',
+          ),
+          backgroundColor: HomeEaseTheme.statusVerified,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isUploadingAvatar = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Photo upload failed: $e'),
+          backgroundColor: HomeEaseTheme.statusConflict,
+        ),
+      );
+    }
+  }
+
+  void _showWorkerPhotoSheet(bool hasPhoto) {
+    final isUrdu = LocalizationService.isUrdu;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: HomeEaseTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                isUrdu ? 'پروفائل تصویر تبدیل کریں' : 'Update Profile Photo',
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: HomeEaseTheme.brand,
+                ),
+              ),
+              const SizedBox(height: 10),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: HomeEaseTheme.mintSoft,
+                  child: Icon(Icons.camera_alt_rounded, color: HomeEaseTheme.brand),
+                ),
+                title: Text(isUrdu ? 'کیمرے سے تصویر لیں' : 'Take Photo with Camera'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pickAndUploadWorkerPhoto(ImageSource.camera);
+                },
+              ),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: HomeEaseTheme.mintSoft,
+                  child: Icon(Icons.photo_library_rounded, color: HomeEaseTheme.brand),
+                ),
+                title: Text(isUrdu ? 'گیلری سے منتخب کریں' : 'Choose from Gallery'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pickAndUploadWorkerPhoto(ImageSource.gallery);
+                },
+              ),
+              if (hasPhoto)
+                ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: HomeEaseTheme.statusConflict.withValues(alpha: 0.12),
+                    child: const Icon(Icons.delete_outline_rounded, color: HomeEaseTheme.statusConflict),
+                  ),
+                  title: Text(
+                    isUrdu ? 'موجودہ تصویر ہٹائیں' : 'Remove Current Photo',
+                    style: const TextStyle(color: HomeEaseTheme.statusConflict, fontWeight: FontWeight.w600),
+                  ),
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    setState(() => _isUploadingAvatar = true);
+                    try {
+                      await SupabaseAuthService().removeProfilePhoto();
+                      await widget.onRefresh?.call();
+                    } finally {
+                      if (mounted) setState(() => _isUploadingAvatar = false);
+                    }
+                  },
+                ),
             ],
           ),
         ),
@@ -872,9 +984,63 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.badge_outlined,
-                            color: HomeEaseTheme.brand, size: 20),
-                        const SizedBox(width: 8),
+                        Builder(
+                          builder: (context) {
+                            final avatarUrl = widget.currentWorker!.avatarUrl ??
+                                SupabaseAuthService().currentUser?.avatarUrl;
+                            final hasPhoto =
+                                avatarUrl != null && avatarUrl.trim().isNotEmpty;
+                            return GestureDetector(
+                              onTap: _isUploadingAvatar
+                                  ? null
+                                  : () => _showWorkerPhotoSheet(hasPhoto),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  _isUploadingAvatar
+                                      ? const SizedBox(
+                                          width: 44,
+                                          height: 44,
+                                          child: Center(
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: HomeEaseTheme.brand,
+                                            ),
+                                          ),
+                                        )
+                                      : WorkerAvatar(
+                                          circular: true,
+                                          size: 44,
+                                          imageUrl: avatarUrl,
+                                          initials: widget.currentWorker!.name.isNotEmpty
+                                              ? widget.currentWorker!.name[0]
+                                              : 'W',
+                                        ),
+                                  Positioned(
+                                    bottom: -2,
+                                    right: -2,
+                                    child: Container(
+                                      width: 18,
+                                      height: 18,
+                                      decoration: BoxDecoration(
+                                        color: HomeEaseTheme.brand,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                            color: Colors.white, width: 1.5),
+                                      ),
+                                      child: const Icon(
+                                        Icons.camera_alt_rounded,
+                                        size: 10,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             widget.currentWorker!.name,

@@ -56,14 +56,28 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _areaFilter = 'All Areas';
   String _experienceFilter = 'Any Experience';
+  bool _showAllCategories = false;
+  bool _showAllTopWorkers = false;
 
   List<String> get _areas {
     final seen = <String>{'All Areas'};
-    for (final w in _liveWorkers) {
-      final loc = (w.location.isNotEmpty ? w.location : w.area).trim();
-      if (loc.isNotEmpty && loc != 'Not specified') {
-        seen.add(loc);
+    final seenLower = <String>{'all areas'};
+
+    void addArea(String raw) {
+      final cleaned = raw.trim();
+      if (cleaned.isEmpty || cleaned.toLowerCase() == 'not specified') return;
+      final lower = cleaned.toLowerCase();
+      if (seenLower.add(lower)) {
+        seen.add(cleaned);
       }
+    }
+
+    if (_areaFilter != 'All Areas') {
+      addArea(_areaFilter);
+    }
+    for (final w in _liveWorkers) {
+      addArea(w.location.isNotEmpty ? w.location : w.area);
+      addArea(w.area);
     }
     return seen.toList();
   }
@@ -93,14 +107,12 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
 
   Future<void> _fetchLiveWorkers() async {
     try {
-      final workers = await WorkerRepository().fetchWorkers(
-        category: widget.selectedServices.isNotEmpty ? widget.selectedServices.first : null,
-        locality: _areaFilter != 'All Areas' ? _areaFilter : null,
-        query: _searchController.text.trim().isNotEmpty ? _searchController.text.trim() : null,
-      );
+      final workers = await WorkerRepository().fetchWorkers();
       if (mounted) {
         setState(() {
-          _liveWorkers = workers;
+          if (workers.isNotEmpty || _liveWorkers.isEmpty) {
+            _liveWorkers = workers;
+          }
         });
       }
     } catch (_) {}
@@ -112,26 +124,49 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
     super.dispose();
   }
 
+  bool _matchesQuery(WorkerProfile worker, String rawQuery) {
+    final trimmed = rawQuery.trim().toLowerCase();
+    if (trimmed.isEmpty) return true;
+    final terms = trimmed.split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList();
+    if (terms.isEmpty) return true;
+
+    final searchable = <String>[
+      worker.name,
+      worker.role,
+      worker.bio,
+      worker.description,
+      worker.location,
+      worker.area,
+      worker.city,
+      ...worker.skillTags,
+    ].join(' ').toLowerCase();
+
+    return terms.every(searchable.contains);
+  }
+
   List<WorkerProfile> _getFilteredWorkers() {
     final candidatePool = _liveWorkers;
+    final query = _searchController.text;
+    final areaLower = _areaFilter.trim().toLowerCase();
+
     return candidatePool.where((worker) {
       if (widget.selectedServices.isNotEmpty) {
-        final matchesService = widget.selectedServices.any((s) =>
-            worker.role.toLowerCase().contains(s.toLowerCase()) ||
-            worker.skillTags.any((t) => t.toLowerCase().contains(s.toLowerCase())));
+        final matchesService = widget.selectedServices.any((s) {
+          final sLower = s.toLowerCase();
+          return worker.role.toLowerCase().contains(sLower) ||
+              worker.skillTags.any((t) => t.toLowerCase().contains(sLower));
+        });
         if (!matchesService) return false;
       }
 
-      if (_searchController.text.isNotEmpty) {
-        final query = _searchController.text.toLowerCase();
-        final matchesQuery = worker.name.toLowerCase().contains(query) ||
-            worker.role.toLowerCase().contains(query) ||
-            worker.bio.toLowerCase().contains(query);
-        if (!matchesQuery) return false;
+      if (!_matchesQuery(worker, query)) {
+        return false;
       }
 
       if (_areaFilter != 'All Areas') {
-        if (!worker.location.toLowerCase().contains(_areaFilter.toLowerCase())) {
+        final matchesArea = worker.location.toLowerCase().contains(areaLower) ||
+            worker.area.toLowerCase().contains(areaLower);
+        if (!matchesArea) {
           return false;
         }
       }
@@ -210,7 +245,6 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                     setState(() {
                       _areaFilter = area;
                     });
-                    _fetchLiveWorkers();
                     Navigator.pop(context);
                   },
                 );
@@ -274,7 +308,6 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                         if (val != null) {
                           setModalState(() => _areaFilter = val);
                           setState(() {});
-                          _fetchLiveWorkers();
                         }
                       },
                     ),
@@ -313,21 +346,84 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
   }
 
   void _onCategoryTapped(String category) {
+    setState(() {
+      _showAllTopWorkers = true;
+    });
     widget.onToggleService(category);
-    widget.onOpenWorkers();
+  }
+
+  void _openBestWorkerForCategory(String category) {
+    final catLower = category.toLowerCase();
+    var candidates = _liveWorkers.where((w) {
+      return w.role.toLowerCase().contains(catLower) ||
+          w.skillTags.any((t) => t.toLowerCase().contains(catLower));
+    }).toList();
+
+    if (candidates.isEmpty) {
+      _onCategoryTapped(category);
+      return;
+    }
+
+    if (_areaFilter != 'All Areas') {
+      final areaLower = _areaFilter.toLowerCase();
+      final localCandidates = candidates.where((w) {
+        return w.location.toLowerCase().contains(areaLower) ||
+            w.area.toLowerCase().contains(areaLower);
+      }).toList();
+      if (localCandidates.isNotEmpty) {
+        candidates = localCandidates;
+      }
+    }
+
+    final targetArea = _areaFilter != 'All Areas'
+        ? _areaFilter
+        : (candidates.first.location.isNotEmpty ? candidates.first.location : 'Not specified');
+
+    final recs = AIRecommendationEngine.recommendWorkers(
+      workers: candidates,
+      targetCategory: category,
+      targetArea: targetArea,
+    );
+
+    final selected = recs.isNotEmpty ? recs.first.worker : candidates.first;
+    widget.onOpenWorker(selected);
+  }
+
+  void _resetFilters() {
+    setState(() {
+      _searchController.clear();
+      _areaFilter = 'All Areas';
+      _experienceFilter = 'Any Experience';
+      _showAllTopWorkers = false;
+    });
+    for (final s in widget.selectedServices.toList()) {
+      widget.onToggleService(s);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final isUrdu = LocalizationService.isUrdu;
     final filteredList = _getFilteredWorkers();
+    final hasQuery = _searchController.text.trim().isNotEmpty;
+    final hasFilter = widget.selectedServices.isNotEmpty ||
+        _areaFilter != 'All Areas' ||
+        _experienceFilter != 'Any Experience';
+    final hasActiveSearchOrFilter = hasQuery || hasFilter;
 
-    final targetCategory = widget.selectedServices.isNotEmpty ? widget.selectedServices.first : 'Cook';
+    final targetCategory = widget.selectedServices.isNotEmpty ? widget.selectedServices.first : 'All';
     final targetArea = _areaFilter != 'All Areas'
         ? _areaFilter
         : (_liveWorkers.isNotEmpty ? _liveWorkers.first.location : 'Not specified');
+    final aiPool = _areaFilter != 'All Areas'
+        ? _liveWorkers.where((w) {
+            final areaLower = _areaFilter.toLowerCase();
+            return w.location.toLowerCase().contains(areaLower) ||
+                w.area.toLowerCase().contains(areaLower);
+          }).toList()
+        : _liveWorkers;
     final aiRecs = AIRecommendationEngine.recommendWorkers(
-      workers: _liveWorkers,
+      workers: aiPool.isNotEmpty ? aiPool : _liveWorkers,
       targetCategory: targetCategory,
       targetArea: targetArea,
     );
@@ -356,20 +452,33 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Service Categories Section
-                      _buildSectionHeader(
-                        title: isUrdu ? 'خدمات کی اقسام' : 'Service Categories',
-                        onViewAll: widget.onOpenWorkers,
-                      ),
+                      if (hasActiveSearchOrFilter) ...[
+                        _buildActiveFiltersBar(isUrdu, filteredList.length),
+                        const SizedBox(height: 16),
+                      ],
+
+                      if (hasQuery) ...[
+                        _buildWorkersSection(
+                          title: isUrdu
+                              ? 'تلاش کے نتائج (${filteredList.length})'
+                              : 'Search Results (${filteredList.length})',
+                          workers: filteredList,
+                          isUrdu: isUrdu,
+                          isSearchMode: true,
+                        ),
+                        const SizedBox(height: 24),
+                      ],
+
+                      // Service Categories Section (filters inline on dashboard)
+                      _buildCategoriesHeader(isUrdu),
                       const SizedBox(height: 14),
                       _buildCategoryGrid(isUrdu),
 
                       const SizedBox(height: 26),
 
-                      // Popular Services Section
-                      _buildSectionHeader(
+                      // Popular Services Section (opens top matching worker directly)
+                      _buildTitleOnlyHeader(
                         title: isUrdu ? 'مقبول خدمات' : 'Popular Services',
-                        onViewAll: widget.onOpenWorkers,
                       ),
                       const SizedBox(height: 14),
                       _buildPopularServicesCarousel(isUrdu),
@@ -470,40 +579,19 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                           ),
                         ),
 
-                      const SizedBox(height: 26),
-
-                      // Top Verified Directory Section
-                      _buildSectionHeader(
-                        title: isUrdu ? 'نمایاں ورکرز' : 'Top Verified Workers',
-                        onViewAll: widget.onOpenWorkers,
-                      ),
-                      const SizedBox(height: 12),
-                      if (filteredList.isEmpty)
-                        Center(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 28),
-                            child: Column(
-                              children: [
-                                const Icon(Icons.person_search_outlined, size: 44, color: HomeEaseTheme.muted),
-                                const SizedBox(height: 8),
-                                Text(
-                                  isUrdu ? 'کوئی ورکر نہیں ملا۔' : 'No workers matching active filters.',
-                                  style: const TextStyle(color: HomeEaseTheme.muted),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      else
-                        ...filteredList.take(4).map(
-                              (worker) => Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: _WorkerListTile(
-                                  worker: worker,
-                                  onTap: () => widget.onOpenWorker(worker),
-                                ),
-                              ),
-                            ),
+                      if (!hasQuery) ...[
+                        const SizedBox(height: 26),
+                        _buildWorkersSection(
+                          title: hasFilter
+                              ? (isUrdu
+                                  ? 'مطابقت رکھنے والے ورکرز (${filteredList.length})'
+                                  : 'Matching Workers (${filteredList.length})')
+                              : (isUrdu ? 'نمایاں ورکرز' : 'Top Verified Workers'),
+                          workers: filteredList,
+                          isUrdu: isUrdu,
+                          isSearchMode: false,
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -512,6 +600,206 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildActiveFiltersBar(bool isUrdu, int resultCount) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: HomeEaseTheme.mintSoft.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: HomeEaseTheme.brand.withValues(alpha: 0.25)),
+      ),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            isUrdu ? '$resultCount نتائج' : '$resultCount matches',
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: HomeEaseTheme.brand,
+            ),
+          ),
+          if (_searchController.text.trim().isNotEmpty)
+            _buildFilterChip(
+              label: '"${_searchController.text.trim()}"',
+              onRemove: () {
+                setState(() {
+                  _searchController.clear();
+                });
+              },
+            ),
+          ...widget.selectedServices.map(
+            (service) => _buildFilterChip(
+              label: service,
+              onRemove: () => widget.onToggleService(service),
+            ),
+          ),
+          if (_areaFilter != 'All Areas')
+            _buildFilterChip(
+              label: _areaFilter,
+              onRemove: () {
+                setState(() {
+                  _areaFilter = 'All Areas';
+                });
+              },
+            ),
+          if (_experienceFilter != 'Any Experience')
+            _buildFilterChip(
+              label: _experienceFilter,
+              onRemove: () {
+                setState(() {
+                  _experienceFilter = 'Any Experience';
+                });
+              },
+            ),
+          TextButton(
+            onPressed: _resetFilters,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              minimumSize: const Size(0, 30),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              isUrdu ? 'سب صاف کریں' : 'Reset all',
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: HomeEaseTheme.brand,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterChip({required String label, required VoidCallback onRemove}) {
+    return InputChip(
+      label: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          color: HomeEaseTheme.textPrimary,
+        ),
+      ),
+      deleteIcon: const Icon(Icons.close_rounded, size: 15, color: HomeEaseTheme.brand),
+      onDeleted: onRemove,
+      backgroundColor: Colors.white,
+      side: BorderSide(color: HomeEaseTheme.brand.withValues(alpha: 0.3)),
+      visualDensity: VisualDensity.compact,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+  }
+
+  Widget _buildWorkersSection({
+    required String title,
+    required List<WorkerProfile> workers,
+    required bool isUrdu,
+    required bool isSearchMode,
+  }) {
+    final showAll = isSearchMode || _showAllTopWorkers || workers.length <= 4;
+    final visibleWorkers = showAll ? workers : workers.take(4).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: HomeEaseTheme.textPrimary,
+                  letterSpacing: -0.3,
+                ),
+              ),
+            ),
+            if (isSearchMode)
+              TextButton.icon(
+                onPressed: _resetFilters,
+                icon: const Icon(Icons.close_rounded, size: 16),
+                label: Text(isUrdu ? 'صاف کریں' : 'Clear'),
+                style: TextButton.styleFrom(
+                  foregroundColor: HomeEaseTheme.brand,
+                  textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (workers.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
+            ),
+            child: Column(
+              children: [
+                const Icon(Icons.person_search_outlined, size: 44, color: HomeEaseTheme.muted),
+                const SizedBox(height: 8),
+                Text(
+                  isUrdu ? 'کوئی ورکر نہیں ملا۔' : 'No workers matching your search or filters.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: HomeEaseTheme.muted, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 10),
+                TextButton(
+                  onPressed: _resetFilters,
+                  child: Text(isUrdu ? 'فلٹرز ری سیٹ کریں' : 'Reset Filters'),
+                ),
+              ],
+            ),
+          )
+        else ...[
+          ...visibleWorkers.map(
+            (worker) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _WorkerListTile(
+                worker: worker,
+                onTap: () => widget.onOpenWorker(worker),
+              ),
+            ),
+          ),
+          if (!isSearchMode && workers.length > 4)
+            Center(
+              child: TextButton.icon(
+                onPressed: () {
+                  setState(() {
+                    _showAllTopWorkers = !_showAllTopWorkers;
+                  });
+                },
+                icon: Icon(
+                  _showAllTopWorkers ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                  size: 18,
+                ),
+                label: Text(
+                  _showAllTopWorkers
+                      ? (isUrdu ? 'کم دکھائیں' : 'Show fewer')
+                      : (isUrdu
+                          ? 'مزید ${workers.length - 4} ورکرز دیکھیں'
+                          : 'Show ${workers.length - 4} more on dashboard'),
+                ),
+                style: TextButton.styleFrom(
+                  foregroundColor: HomeEaseTheme.brand,
+                  textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+                ),
+              ),
+            ),
+        ],
+      ],
     );
   }
 
@@ -713,18 +1001,40 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                           color: Colors.white.withValues(alpha: 0.2),
                         ),
                         clipBehavior: Clip.antiAlias,
-                        child: Center(
-                          child: Text(
-                            (currentUser?.fullName.isNotEmpty == true)
-                                ? currentUser!.fullName[0].toUpperCase()
-                                : 'A',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 16,
-                            ),
-                          ),
-                        ),
+                        child: (currentUser?.avatarUrl != null &&
+                                currentUser!.avatarUrl!.trim().isNotEmpty &&
+                                (currentUser.avatarUrl!.startsWith('http://') ||
+                                    currentUser.avatarUrl!.startsWith('https://')))
+                            ? Image.network(
+                                currentUser.avatarUrl!.trim(),
+                                width: 44,
+                                height: 44,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Center(
+                                  child: Text(
+                                    (currentUser.fullName.isNotEmpty)
+                                        ? currentUser.fullName[0].toUpperCase()
+                                        : 'A',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : Center(
+                                child: Text(
+                                  (currentUser?.fullName.isNotEmpty == true)
+                                      ? currentUser!.fullName[0].toUpperCase()
+                                      : 'A',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ),
                       ),
                     ),
                   ),
@@ -748,7 +1058,12 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                 ),
                 child: TextField(
                   controller: _searchController,
+                  textInputAction: TextInputAction.search,
                   onChanged: (text) {
+                    setState(() {});
+                  },
+                  onSubmitted: (_) {
+                    FocusScope.of(context).unfocus();
                     setState(() {});
                   },
                   style: const TextStyle(
@@ -757,25 +1072,52 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                     fontWeight: FontWeight.w600,
                   ),
                   decoration: InputDecoration(
-                    hintText: isUrdu ? 'خدمت یا ورکر تلاش کریں..' : 'Search for a service..',
+                    hintText: isUrdu
+                        ? 'ورکر، ہنر یا علاقہ تلاش کریں..'
+                        : 'Search worker, skill, or area...',
                     hintStyle: TextStyle(
                       color: HomeEaseTheme.muted.withValues(alpha: 0.75),
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
                     prefixIcon: const Icon(Icons.search_rounded, color: HomeEaseTheme.brand, size: 22),
-                    suffixIcon: _searchController.text.isNotEmpty
-                        ? IconButton(
+                    suffixIcon: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_searchController.text.isNotEmpty)
+                          IconButton(
+                            tooltip: isUrdu ? 'تلاش صاف کریں' : 'Clear search',
                             icon: const Icon(Icons.close_rounded, size: 18, color: HomeEaseTheme.muted),
                             onPressed: () {
                               _searchController.clear();
                               setState(() {});
                             },
-                          )
-                        : IconButton(
-                            icon: const Icon(Icons.tune_rounded, size: 20, color: HomeEaseTheme.brand),
-                            onPressed: _showFilterSheet,
                           ),
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            IconButton(
+                              tooltip: isUrdu ? 'فلٹرز' : 'Filters',
+                              icon: const Icon(Icons.tune_rounded, size: 20, color: HomeEaseTheme.brand),
+                              onPressed: _showFilterSheet,
+                            ),
+                            if (_areaFilter != 'All Areas' || _experienceFilter != 'Any Experience')
+                              Positioned(
+                                right: 10,
+                                top: 10,
+                                child: Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: const BoxDecoration(
+                                    color: HomeEaseTheme.statusConflict,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   ),
@@ -915,8 +1257,8 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                 const SizedBox(height: 6),
                 Text(
                   isUrdu
-                      ? 'قابل اعتماد گھریلو خدمات آپ کے قدموں میں'
-                      : 'Seamless, Fast & Reliable\nServices at Your Fingertips',
+                      ? 'اپنی ضرورت کے مطابق کام پوسٹ کریں اور مقامی ورکرز سے بولی حاصل کریں۔'
+                      : 'Need custom help? Post a task & get bids from verified local workers.',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.88),
                     fontSize: 11.5,
@@ -924,14 +1266,18 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                // White "Explore" Pill Button
+                // White "Post a Job" Pill Button (distinct from All Workers)
                 AnimatedScaleTap(
                   onTap: () {
                     HapticFeedback.lightImpact();
-                    widget.onOpenWorkers();
+                    if (widget.onOpenPostJob != null) {
+                      widget.onOpenPostJob!();
+                    } else {
+                      widget.onOpenBookings();
+                    }
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
@@ -943,14 +1289,21 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                         ),
                       ],
                     ),
-                    child: Text(
-                      isUrdu ? 'دریافت کریں' : 'Explore',
-                      style: const TextStyle(
-                        color: HomeEaseTheme.brand,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.2,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.post_add_rounded, color: HomeEaseTheme.brand, size: 16),
+                        const SizedBox(width: 6),
+                        Text(
+                          isUrdu ? 'کام پوسٹ کریں' : 'Post a Job',
+                          style: const TextStyle(
+                            color: HomeEaseTheme.brand,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -1096,16 +1449,24 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
   );
   }
 
-  /// Section Header with "View all >" action
-  Widget _buildSectionHeader({
-    required String title,
-    required VoidCallback onViewAll,
-  }) {
+  Widget _buildTitleOnlyHeader({required String title}) {
+    return Text(
+      title,
+      style: const TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w800,
+        color: HomeEaseTheme.textPrimary,
+        letterSpacing: -0.3,
+      ),
+    );
+  }
+
+  Widget _buildCategoriesHeader(bool isUrdu) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          title,
+          isUrdu ? 'خدمات کی اقسام' : 'Service Categories',
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w800,
@@ -1116,22 +1477,30 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
         AnimatedScaleTap(
           onTap: () {
             HapticFeedback.lightImpact();
-            onViewAll();
+            setState(() {
+              _showAllCategories = !_showAllCategories;
+            });
           },
-          child: const Padding(
-            padding: EdgeInsets.symmetric(vertical: 4),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(
               children: [
                 Text(
-                  'View all',
-                  style: TextStyle(
+                  _showAllCategories
+                      ? (isUrdu ? 'کم دکھائیں' : 'Show less')
+                      : (isUrdu ? 'مزید اقسام' : 'More (9)'),
+                  style: const TextStyle(
                     color: HomeEaseTheme.brand,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                SizedBox(width: 3),
-                Icon(Icons.chevron_right_rounded, color: HomeEaseTheme.brand, size: 18),
+                const SizedBox(width: 2),
+                Icon(
+                  _showAllCategories ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                  color: HomeEaseTheme.brand,
+                  size: 18,
+                ),
               ],
             ),
           ),
@@ -1140,9 +1509,9 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
     );
   }
 
-  /// 2x2 Service Categories Grid (1:1 with Reference layout)
+  /// Service Categories Grid (filters dashboard inline)
   Widget _buildCategoryGrid(bool isUrdu) {
-    final categories = [
+    final allCategories = [
       _CategoryItem(
         title: isUrdu ? 'صفائی' : 'Cleaning',
         icon: Icons.cleaning_services_outlined,
@@ -1162,12 +1531,44 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
         color: const Color(0xFFD97706),
       ),
       _CategoryItem(
-        title: isUrdu ? 'الیکٹریشن / مرمت' : 'Electrician',
+        title: isUrdu ? 'الیکٹریشن' : 'Electrician',
         icon: Icons.electrical_services_outlined,
         filterKey: 'Electrician',
         color: const Color(0xFF7C3AED),
       ),
+      _CategoryItem(
+        title: isUrdu ? 'پلمبر' : 'Plumber',
+        icon: Icons.plumbing_outlined,
+        filterKey: 'Plumber',
+        color: const Color(0xFF0369A1),
+      ),
+      _CategoryItem(
+        title: isUrdu ? 'گھریلو مدد' : 'Maid',
+        icon: Icons.dry_cleaning_outlined,
+        filterKey: 'Maid',
+        color: const Color(0xFF0D9488),
+      ),
+      _CategoryItem(
+        title: isUrdu ? 'بزرگوں کی دیکھ بھال' : 'Caregiver',
+        icon: Icons.elderly_outlined,
+        filterKey: 'Caregiver',
+        color: const Color(0xFFBE185D),
+      ),
+      _CategoryItem(
+        title: isUrdu ? 'پینٹر' : 'Painter',
+        icon: Icons.format_paint_outlined,
+        filterKey: 'Painter',
+        color: const Color(0xFFB45309),
+      ),
+      _CategoryItem(
+        title: isUrdu ? 'بڑھئی' : 'Carpenter',
+        icon: Icons.carpenter_outlined,
+        filterKey: 'Carpenter',
+        color: const Color(0xFF4338CA),
+      ),
     ];
+
+    final categories = _showAllCategories ? allCategories : allCategories.take(4).toList();
 
     return GridView.builder(
       shrinkWrap: true,
@@ -1297,7 +1698,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
           return AnimatedScaleTap(
             onTap: () {
               HapticFeedback.lightImpact();
-              _onCategoryTapped(item.category);
+              _openBestWorkerForCategory(item.category);
             },
             borderRadius: BorderRadius.circular(22),
             child: Container(

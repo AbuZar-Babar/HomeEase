@@ -215,19 +215,13 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                         Stack(
                           clipBehavior: Clip.none,
                           children: [
-                            CircleAvatar(
-                              radius: 24,
-                              backgroundColor: HomeEaseTheme.mintSoft,
-                              child: Text(
-                                thread.counterpartyName.isNotEmpty
-                                    ? thread.counterpartyName[0].toUpperCase()
-                                    : 'U',
-                                style: const TextStyle(
-                                  color: HomeEaseTheme.brand,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 18,
-                                ),
-                              ),
+                            WorkerAvatar(
+                              circular: true,
+                              size: 48,
+                              imageUrl: thread.counterpartyAvatarUrl,
+                              initials: thread.counterpartyName.isNotEmpty
+                                  ? thread.counterpartyName[0].toUpperCase()
+                                  : 'U',
                             ),
                             if (hasUnread)
                               Positioned(

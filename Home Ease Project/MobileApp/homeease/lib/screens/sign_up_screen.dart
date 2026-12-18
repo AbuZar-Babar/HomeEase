@@ -39,6 +39,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passController = TextEditingController();
 
+  // Optional Profile Photo state
+  String? _avatarLocalPath;
+  Uint8List? _avatarPreviewBytes;
+
   // Worker specific fields
   final TextEditingController _rateController = TextEditingController();
   final TextEditingController _experienceController = TextEditingController();
@@ -218,6 +222,89 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
     if (digits.length != 13) return null;
     return '${digits.substring(0, 5)}-${digits.substring(5, 12)}-${digits.substring(12)}';
+  }
+
+  Future<void> _pickProfilePhoto(bool fromCamera) async {
+    HapticFeedback.selectionClick();
+    final picked = await HardwareInteroperability.pickImageWithBytes(
+      source: fromCamera ? ImageSource.camera : ImageSource.gallery,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _avatarLocalPath = picked.path;
+      _avatarPreviewBytes = picked.bytes;
+    });
+  }
+
+  void _showProfilePhotoSheet() {
+    HapticFeedback.lightImpact();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: HomeEaseTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Add Profile Photo',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: HomeEaseTheme.brand,
+                ),
+              ),
+              const SizedBox(height: 10),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: HomeEaseTheme.mintSoft,
+                  child: Icon(Icons.camera_alt_rounded, color: HomeEaseTheme.brand),
+                ),
+                title: const Text('Take Photo with Camera'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pickProfilePhoto(true);
+                },
+              ),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: HomeEaseTheme.mintSoft,
+                  child: Icon(Icons.photo_library_rounded, color: HomeEaseTheme.brand),
+                ),
+                title: const Text('Choose from Gallery'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pickProfilePhoto(false);
+                },
+              ),
+              if (_avatarLocalPath != null || _avatarPreviewBytes != null)
+                ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: HomeEaseTheme.statusConflict.withValues(alpha: 0.12),
+                    child: const Icon(Icons.delete_outline_rounded, color: HomeEaseTheme.statusConflict),
+                  ),
+                  title: const Text(
+                    'Remove Selected Photo',
+                    style: TextStyle(color: HomeEaseTheme.statusConflict, fontWeight: FontWeight.w600),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    setState(() {
+                      _avatarLocalPath = null;
+                      _avatarPreviewBytes = null;
+                    });
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _pickCnicDocument(bool fromCamera) async {
@@ -438,6 +525,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
       'email': email,
       'phone': phone,
       'password': password,
+      if (_avatarLocalPath != null && _avatarLocalPath!.isNotEmpty) 'avatarPath': _avatarLocalPath,
+      if (_avatarPreviewBytes != null && _avatarPreviewBytes!.isNotEmpty) 'avatarBytes': _avatarPreviewBytes,
     };
 
     if (isWorker) {
@@ -749,6 +838,73 @@ class _SignUpScreenState extends State<SignUpScreen> {
             ),
           ),
           const SizedBox(height: 14),
+
+          // Optional Profile Photo Picker
+          Row(
+            children: [
+              GestureDetector(
+                onTap: _showProfilePhotoSheet,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 60,
+                      height: 60,
+                      decoration: BoxDecoration(
+                        color: HomeEaseTheme.mintSoft,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: HomeEaseTheme.brand.withValues(alpha: 0.35), width: 1.5),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: (_avatarPreviewBytes != null && _avatarPreviewBytes!.isNotEmpty)
+                          ? Image.memory(_avatarPreviewBytes!, fit: BoxFit.cover)
+                          : (!kIsWeb && _avatarLocalPath != null && _avatarLocalPath!.isNotEmpty && File(_avatarLocalPath!).existsSync())
+                              ? Image.file(File(_avatarLocalPath!), fit: BoxFit.cover)
+                              : const Icon(Icons.person_rounded, color: HomeEaseTheme.brand, size: 30),
+                    ),
+                    Positioned(
+                      bottom: -2,
+                      right: -2,
+                      child: Container(
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          color: HomeEaseTheme.brand,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 1.5),
+                        ),
+                        child: const Icon(Icons.camera_alt_rounded, size: 12, color: Colors.white),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Profile Photo (Optional)',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: HomeEaseTheme.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _avatarLocalPath != null
+                          ? 'Photo selected — tap to change or remove'
+                          : 'Add a clear photo so households & workers recognize you',
+                      style: const TextStyle(fontSize: 11.5, color: HomeEaseTheme.muted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
 
           // Full Name
           _buildTextField(

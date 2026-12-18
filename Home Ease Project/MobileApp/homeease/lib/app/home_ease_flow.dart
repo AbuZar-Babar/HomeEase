@@ -45,7 +45,7 @@ class HomeEaseFlow extends StatefulWidget {
 class _HomeEaseFlowState extends State<HomeEaseFlow> {
   AppStage _stage = AppStage.splash;
   WorkerProfile _selectedWorker = WorkerProfile.empty;
-  final Set<String> _selectedServices = {'Cleaner'};
+  final Set<String> _selectedServices = {};
   
   // Role & Session State
   String _currentUserRole = 'Household';
@@ -1342,6 +1342,11 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
           onLanguageChanged: () => setState(() {}),
           bottomNavigationBar: _buildBottomNav(),
           onBack: _goBack,
+          onProfileUpdated: () {
+            _loadLiveWorkers();
+            _syncWorkerVerificationStatus();
+            setState(() {});
+          },
           onLogout: _handleLogout,
         );
 
