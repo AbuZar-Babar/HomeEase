@@ -475,7 +475,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                                           decoration: BoxDecoration(
                                             color: HomeEaseTheme.mintSoft,
                                             borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
-                                            border: Border.all(color: const Color(0xFF99F6E4), width: 1),
+                                            border: Border.all(color: HomeEaseTheme.hairline, width: 1),
                                           ),
                                           child: Text(
                                             '$matchPercent% Match',

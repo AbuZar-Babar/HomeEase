@@ -595,7 +595,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(errMsg),
-                      backgroundColor: Colors.red.shade700,
+                      backgroundColor: HomeEaseTheme.statusConflict,
                     ),
                   );
                 }
@@ -630,7 +630,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text('Error creating account: $e'),
-                    backgroundColor: Colors.red.shade700,
+                    backgroundColor: HomeEaseTheme.statusConflict,
                   ),
                 );
               }

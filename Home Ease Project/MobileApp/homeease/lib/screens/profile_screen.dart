@@ -342,7 +342,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             // User Header Card
             HomeEaseCard(
-              color: HomeEaseTheme.white,
               padding: const EdgeInsets.all(18),
               child: Row(
                 children: [
@@ -480,7 +479,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             // Personal & Contact Info Card
             HomeEaseCard(
-              color: HomeEaseTheme.white,
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -512,7 +510,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             // Preferences Card
             HomeEaseCard(
-              color: HomeEaseTheme.white,
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

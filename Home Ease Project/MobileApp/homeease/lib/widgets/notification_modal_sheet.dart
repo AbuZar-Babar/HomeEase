@@ -106,7 +106,7 @@ class _NotificationModalSheetState extends State<NotificationModalSheet> {
   Color _getColorForType(String type) {
     switch (type.toLowerCase()) {
       case 'booking':
-        return const Color(0xFF0284C7); // Sky blue
+        return HomeEaseTheme.statusInfo;
       case 'payment':
         return HomeEaseTheme.statusVerified; // Emerald
       case 'dispute':

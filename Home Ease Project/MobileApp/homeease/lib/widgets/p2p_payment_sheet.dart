@@ -780,7 +780,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                 decoration: BoxDecoration(
                   color: HomeEaseTheme.surfaceHigh, // Amber 100
                   borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
-                  border: Border.all(color: const Color(0xFFF59E0B)),
+                  border: Border.all(color: HomeEaseTheme.statusPending),
                 ),
                 child: Row(
                   children: [

@@ -11,6 +11,7 @@ import '../widgets/home_ease_widgets.dart';
 import '../widgets/in_app_chat_sheet.dart';
 import '../widgets/shimmer_loading.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../widgets/ui_kit.dart';
 import '../theme/home_ease_icons.dart';
 
 class BookingsHistoryScreen extends StatefulWidget {
@@ -174,25 +175,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
     );
   }
 
-  Color _getStatusColor(String status) {
-    switch (status.toLowerCase().replaceAll(' ', '_')) {
-      case 'pending':
-        return HomeEaseTheme.statusPending;
-      case 'accepted':
-      case 'in_progress':
-        return HomeEaseTheme.statusVerified;
-      case 'completed':
-        return HomeEaseTheme.statusVerified;
-      case 'disputed':
-      case 'conflict':
-        return HomeEaseTheme.statusConflict;
-      case 'cancelled':
-      case 'rejected':
-        return HomeEaseTheme.muted;
-      default:
-        return HomeEaseTheme.brand;
-    }
-  }
+  Color _getStatusColor(String status) => StatusPill.colorFor(status);
 
   String _formatStatus(String status) {
     if (!LocalizationService.isUrdu) return status;
@@ -365,7 +348,6 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 14),
                 child: HomeEaseCard(
-                  color: HomeEaseTheme.white,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -394,45 +376,16 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                               ],
                             ),
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: _getStatusColor(booking.status).withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
-                              border: Border.all(
-                                color: _getStatusColor(booking.status).withValues(alpha: 0.28),
-                                width: 1,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 6,
-                                  height: 6,
-                                  decoration: BoxDecoration(
-                                    color: _getStatusColor(booking.status),
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  _formatStatus(booking.status),
-                                  style: TextStyle(
-                                    color: _getStatusColor(booking.status),
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: StatusPill(
+                              label: _formatStatus(booking.status),
+                              color: _getStatusColor(booking.status),
                             ),
                           ),
                         ],
                       ),
-                      const Divider(height: 22, color: HomeEaseTheme.outline),
+                      const Divider(height: 22, color: HomeEaseTheme.hairline),
                       Wrap(
                         spacing: 18,
                         runSpacing: 6,

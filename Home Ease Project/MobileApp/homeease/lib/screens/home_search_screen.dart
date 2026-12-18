@@ -853,62 +853,13 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
           ),
         ),
         const SizedBox(width: 8),
-        Semantics(
-          label: unread > 0
+        RoundIconButton(
+          icon: HomeEaseIcons.notifications,
+          badgeCount: unread,
+          semanticLabel: unread > 0
               ? (isUrdu ? 'اطلاعات، $unread نئی' : 'Notifications, $unread unread')
               : (isUrdu ? 'اطلاعات' : 'Notifications'),
-          button: true,
-          excludeSemantics: true,
-          child: PressScale(
-            child: Material(
-              color: HomeEaseTheme.surface,
-              shape: const CircleBorder(),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  widget.onOpenNotifications();
-                },
-                child: Container(
-                  width: 48,
-                  height: 48,
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    clipBehavior: Clip.none,
-                    children: [
-                      const Icon(HomeEaseIcons.notifications, color: HomeEaseTheme.onDark, size: 21),
-                      if (unread > 0)
-                        Positioned(
-                          right: 6,
-                          top: 6,
-                          child: Container(
-                            constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: HomeEaseTheme.coral,
-                              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
-                              border: Border.all(color: HomeEaseTheme.surface, width: 1.5),
-                            ),
-                            child: Center(
-                              child: Text(
-                                unread > 9 ? '9+' : '$unread',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.0,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+          onTap: widget.onOpenNotifications,
         ),
       ],
     );

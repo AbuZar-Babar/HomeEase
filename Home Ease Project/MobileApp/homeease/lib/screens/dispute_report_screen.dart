@@ -55,7 +55,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
       'title': 'Unprofessional Behavior / Late',
       'subtitle': 'Significant unannounced delay or misconduct',
       'icon': HomeEaseIcons.personOff,
-      'color': Colors.deepOrange,
+      'color': HomeEaseTheme.coral,
     },
     {
       'title': 'Property Damage / Urgent Safety',
@@ -555,7 +555,6 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
 
           // 3. Detailed Incident Description
           HomeEaseCard(
-            color: HomeEaseTheme.white,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

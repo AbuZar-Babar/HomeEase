@@ -781,7 +781,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                   Icon(
                     msg.isRead ? HomeEaseIcons.doneAll : HomeEaseIcons.done,
                     color: msg.isRead
-                        ? const Color(0xFF99F6E4)
+                        ? HomeEaseTheme.hairline
                         : Colors.white.withValues(alpha: 0.7),
                     size: 14,
                   ),
@@ -807,13 +807,6 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
             ),
             border:
                 Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF0F172A).withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

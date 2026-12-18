@@ -189,7 +189,6 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
           children: [
             // Worker Profile Card
             HomeEaseCard(
-              color: HomeEaseTheme.white,
               child: Row(
                 children: [
                   WorkerAvatar(
@@ -226,7 +225,6 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
 
             // Star Criteria Card
             HomeEaseCard(
-              color: HomeEaseTheme.white,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

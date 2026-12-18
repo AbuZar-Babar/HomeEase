@@ -932,7 +932,6 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
             // Today first: the jobs already agreed, then new requests.
             // Active Jobs & Agreements Card
             HomeEaseCard(
-              color: HomeEaseTheme.white,
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1027,7 +1026,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                   decoration: BoxDecoration(
                                     color: HomeEaseTheme.surfaceHigh,
                                     borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
-                                    border: Border.all(color: const Color(0xFFF59E0B)),
+                                    border: Border.all(color: HomeEaseTheme.statusPending),
                                   ),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1058,7 +1057,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                           decoration: BoxDecoration(
                                             color: HomeEaseTheme.surface,
                                             borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
-                                            border: Border.all(color: Colors.amber.shade300),
+                                            border: Border.all(color: HomeEaseTheme.statusPending.withValues(alpha: 0.5)),
                                           ),
                                           child: Row(
                                             children: [
@@ -1293,7 +1292,6 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
 
             // Incoming Requests Card (High Affordance, 48x48+ dp touch targets)
             HomeEaseCard(
-              color: HomeEaseTheme.white,
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1479,7 +1477,6 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
             const SizedBox(height: 10),
             // Milestone Performance Summary Card
             HomeEaseCard(
-              color: HomeEaseTheme.white,
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1588,7 +1585,6 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
 
             if (widget.currentWorker != null) ...[
               HomeEaseCard(
-                color: HomeEaseTheme.white,
                 padding: const EdgeInsets.all(14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

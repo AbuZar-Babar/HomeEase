@@ -715,7 +715,6 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
           children: [
             // Agreement Terms Card
             HomeEaseCard(
-              color: HomeEaseTheme.white,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -893,7 +892,6 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
 
                 // Primary: Instant Payment Gateway (Recommended)
                 HomeEaseCard(
-                  color: HomeEaseTheme.white,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -970,7 +968,6 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
 
                 // Secondary / Manual: Submit Payment Receipt Card (Enabled for Accepted & In Progress)
                 HomeEaseCard(
-                  color: HomeEaseTheme.white,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1233,7 +1230,6 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                 ),
               ] else ...[
                 HomeEaseCard(
-                  color: HomeEaseTheme.white,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1263,7 +1259,6 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
               if (isAccepted) ...[
                 // Arrival OTP Verification Card for Worker (When Accepted)
                 HomeEaseCard(
-                  color: HomeEaseTheme.white,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1334,7 +1329,6 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
               if (isAccepted || isInProgress) ...[
                 // Payment Receipt Review & Confirmation Card (Binance P2P Escrow)
                 HomeEaseCard(
-                  color: HomeEaseTheme.white,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1343,7 +1337,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF0B90B).withValues(alpha: 0.15),
+                              color: HomeEaseTheme.statusPending.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                             ),
                             child: const Icon(HomeEaseIcons.verifiedUser, color: HomeEaseTheme.statusPending, size: 20),
@@ -1378,7 +1372,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                           decoration: BoxDecoration(
                             color: HomeEaseTheme.surfaceHigh,
                             borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
-                            border: Border.all(color: const Color(0xFFF59E0B)),
+                            border: Border.all(color: HomeEaseTheme.statusPending),
                           ),
                           child: Row(
                             children: [
@@ -1669,7 +1663,6 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                 ),
               ] else ...[
                 HomeEaseCard(
-                  color: HomeEaseTheme.white,
                   child: Text(
                     'Booking Status for Worker: $_currentStatus',
                     style: const TextStyle(fontWeight: FontWeight.bold),

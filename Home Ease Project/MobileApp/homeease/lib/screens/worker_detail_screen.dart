@@ -257,7 +257,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.mintSoft,
                       borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
-                      border: Border.all(color: const Color(0xFF99F6E4)),
+                      border: Border.all(color: HomeEaseTheme.hairline),
                     ),
                     child: const Icon(HomeEaseIcons.chatBubble, color: HomeEaseTheme.brand, size: 22),
                   ),
@@ -356,7 +356,6 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
         children: [
           // 1. Worker Hero Header Card
           HomeEaseCard(
-            color: HomeEaseTheme.white,
             child: Column(
               children: [
                 Row(
@@ -413,7 +412,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                                   decoration: BoxDecoration(
                                     color: HomeEaseTheme.surfaceHigh,
                                     borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
-                                    border: Border.all(color: const Color(0xFF99F6E4), width: 1),
+                                    border: Border.all(color: HomeEaseTheme.hairline, width: 1),
                                   ),
                                   child: const Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -590,7 +589,6 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
 
           // 3. About & Bio Card
           HomeEaseCard(
-            color: HomeEaseTheme.white,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -648,7 +646,6 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
 
           // 4. Transparent Rates Breakdown & Availability Card
           HomeEaseCard(
-            color: HomeEaseTheme.white,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -709,7 +706,6 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
 
           // 5. Authentic Client Reviews Section
           HomeEaseCard(
-            color: HomeEaseTheme.white,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
