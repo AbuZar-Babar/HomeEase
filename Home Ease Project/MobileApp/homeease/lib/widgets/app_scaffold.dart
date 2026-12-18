@@ -268,38 +268,6 @@ class _TopAppBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          if (onToggleLanguage != null)
-            Semantics(
-              label: LocalizationService.isUrdu ? 'انگریزی زبان میں تبدیل کریں' : 'Switch to Urdu language',
-              button: true,
-              excludeSemantics: true,
-              child: PressScale(
-                child: Material(
-                  color: HomeEaseTheme.surface,
-                  shape: const StadiumBorder(),
-                  child: InkWell(
-                    customBorder: const StadiumBorder(),
-                    onTap: () {
-                      HapticFeedback.lightImpact();
-                      onToggleLanguage!();
-                    },
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Text(
-                        LocalizationService.isUrdu ? 'EN' : 'اردو',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                          color: HomeEaseTheme.onDark,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
           if (onOpenNotifications != null) ...[
             const SizedBox(width: 8),
             _RoundIconButton(
@@ -310,19 +278,81 @@ class _TopAppBar extends StatelessWidget {
             ),
           ],
           if (trailing != null) trailing!,
-          if (onLogout != null) ...[
+          if (onToggleLanguage != null || onLogout != null) ...[
             const SizedBox(width: 8),
             Tooltip(
-              message: 'Logout',
+              message: LocalizationService.isUrdu ? 'مزید' : 'Menu',
               child: _RoundIconButton(
-                icon: Icons.logout_rounded,
-                semanticLabel: 'Logout',
-                iconColor: HomeEaseTheme.onDarkMuted,
-                onTap: onLogout!,
+                icon: Icons.more_horiz_rounded,
+                semanticLabel: LocalizationService.isUrdu ? 'مینو' : 'Menu',
+                onTap: () => _openMenu(context),
               ),
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  /// Language and logout live in one calm sheet, so the bar only shows
+  /// the brand, notifications and a menu button.
+  void _openMenu(BuildContext context) {
+    final isUrdu = LocalizationService.isUrdu;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: HomeEaseTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 10),
+                decoration: BoxDecoration(
+                  color: HomeEaseTheme.hairline,
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+              if (onToggleLanguage != null)
+                ListTile(
+                  leading: const Icon(Icons.translate_rounded, color: HomeEaseTheme.onDark),
+                  title: Text(
+                    isUrdu ? 'Switch to English' : 'اردو میں دیکھیں',
+                    style: const TextStyle(color: HomeEaseTheme.onDark, fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    isUrdu ? 'زبان' : 'Language',
+                    style: const TextStyle(color: HomeEaseTheme.onDarkMuted),
+                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  onTap: () {
+                    Navigator.of(sheet).pop();
+                    HapticFeedback.lightImpact();
+                    onToggleLanguage!();
+                  },
+                ),
+              if (onLogout != null)
+                ListTile(
+                  leading: const Icon(Icons.logout_rounded, color: HomeEaseTheme.coral),
+                  title: Text(
+                    isUrdu ? 'لاگ آؤٹ' : 'Logout',
+                    style: const TextStyle(color: HomeEaseTheme.coral, fontWeight: FontWeight.w600),
+                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  onTap: () {
+                    Navigator.of(sheet).pop();
+                    onLogout!();
+                  },
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -11,7 +11,7 @@ import '../theme/home_ease_theme.dart';
 import '../widgets/animated_scale_button.dart';
 import '../widgets/home_ease_widgets.dart';
 import '../widgets/home_mascot.dart';
-import '../widgets/progress_ring_tile.dart';
+import '../widgets/flow_widgets.dart';
 import '../widgets/rich_serif_title.dart';
 
 class HomeSearchScreen extends StatefulWidget {
@@ -37,6 +37,7 @@ class HomeSearchScreen extends StatefulWidget {
     this.activeBookingsCount,
     this.completedBookingsCount,
     this.postedJobsCount,
+    this.nextBooking,
   });
 
   final List<String> services;
@@ -64,6 +65,10 @@ class HomeSearchScreen extends StatefulWidget {
   final int? activeBookingsCount;
   final int? completedBookingsCount;
   final int? postedJobsCount;
+
+  /// The household's soonest active booking. Shown as a "Your next booking"
+  /// card; when null the "Post a Job" card takes its place.
+  final Booking? nextBooking;
 
   @override
   State<HomeSearchScreen> createState() => _HomeSearchScreenState();
@@ -368,43 +373,6 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
     widget.onToggleService(category);
   }
 
-  void _openBestWorkerForCategory(String category) {
-    final catLower = category.toLowerCase();
-    var candidates = _liveWorkers.where((w) {
-      return w.role.toLowerCase().contains(catLower) ||
-          w.skillTags.any((t) => t.toLowerCase().contains(catLower));
-    }).toList();
-
-    if (candidates.isEmpty) {
-      _onCategoryTapped(category);
-      return;
-    }
-
-    if (_areaFilter != 'All Areas') {
-      final areaLower = _areaFilter.toLowerCase();
-      final localCandidates = candidates.where((w) {
-        return w.location.toLowerCase().contains(areaLower) ||
-            w.area.toLowerCase().contains(areaLower);
-      }).toList();
-      if (localCandidates.isNotEmpty) {
-        candidates = localCandidates;
-      }
-    }
-
-    final targetArea = _areaFilter != 'All Areas'
-        ? _areaFilter
-        : (candidates.first.location.isNotEmpty ? candidates.first.location : 'Not specified');
-
-    final recs = AIRecommendationEngine.recommendWorkers(
-      workers: candidates,
-      targetCategory: category,
-      targetArea: targetArea,
-    );
-
-    final selected = recs.isNotEmpty ? recs.first.worker : candidates.first;
-    widget.onOpenWorker(selected);
-  }
-
   void _resetFilters() {
     setState(() {
       _searchController.clear();
@@ -488,32 +456,19 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                       ],
 
                       _staggered(_buildHeroCard(isUrdu), 2),
-                      if (_buildActivityRow(isUrdu) case final activity?) ...[
-                        const SizedBox(height: 26),
-                        _staggered(
-                          SectionLabel(isUrdu ? 'آپ کی سرگرمی' : 'Your activity'),
-                          3,
-                        ),
-                        const SizedBox(height: 12),
-                        _staggered(activity, 4),
-                      ],
                       const SizedBox(height: 16),
-                      _staggered(_buildPostJobCard(isUrdu), 5),
+                      _staggered(
+                        widget.nextBooking != null
+                            ? _buildNextBookingCard(widget.nextBooking!, isUrdu)
+                            : _buildPostJobCard(isUrdu),
+                        3,
+                      ),
                       const SizedBox(height: 26),
 
                       // Service Categories Section (filters inline on dashboard)
-                      _staggered(_buildCategoriesHeader(isUrdu), 6),
+                      _staggered(_buildCategoriesHeader(isUrdu), 4),
                       const SizedBox(height: 12),
-                      _staggered(_buildCategoryGrid(isUrdu), 7),
-
-                      const SizedBox(height: 26),
-
-                      // Popular Services Section (opens top matching worker directly)
-                      _buildTitleOnlyHeader(
-                        title: isUrdu ? 'مقبول خدمات' : 'Popular Services',
-                      ),
-                      const SizedBox(height: 14),
-                      _buildPopularServicesCarousel(isUrdu),
+                      _staggered(_buildCategoryGrid(isUrdu), 5),
 
                       const SizedBox(height: 26),
 
@@ -1196,6 +1151,72 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
   }
 
   /// Compact card that keeps the old promo's job: post a task, get bids.
+  Widget _buildNextBookingCard(Booking b, bool isUrdu) {
+    final status = b.status.toLowerCase();
+    final step = switch (status) {
+      'pending' => 0,
+      'accepted' => 1,
+      'in progress' => 2,
+      _ => 3,
+    };
+    final steps = isUrdu
+        ? const ['درخواست', 'منظور', 'جاری', 'مکمل']
+        : const ['Requested', 'Accepted', 'In progress', 'Done'];
+    final loc = MaterialLocalizations.of(context);
+    final when = '${loc.formatMediumDate(b.bookingDate)} · ${loc.formatTimeOfDay(b.startTime)}';
+    final hint = switch (status) {
+      'pending' => isUrdu ? 'ورکر کے جواب کا انتظار ہے' : 'Waiting for the worker to accept',
+      'accepted' => isUrdu ? 'معاہدہ دیکھیں اور آمد کا کوڈ تیار رکھیں' : 'Review the agreement and keep your arrival code ready',
+      _ => isUrdu ? 'کام جاری ہے' : 'Work is under way',
+    };
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: HomeEaseTheme.surface,
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  isUrdu ? 'آپ کی اگلی بکنگ' : 'Your next booking',
+                  style: HomeEaseTheme.serif(size: 20, weight: FontWeight.w600),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
+                  border: Border.all(color: HomeEaseTheme.hairline),
+                ),
+                child: Text(
+                  b.serviceCategoryId,
+                  style: const TextStyle(color: HomeEaseTheme.onDark, fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(when, style: const TextStyle(color: HomeEaseTheme.onDarkMuted, fontSize: 13)),
+          const SizedBox(height: 16),
+          StatusTimeline(steps: steps, current: step),
+          const SizedBox(height: 14),
+          Text(hint, style: const TextStyle(color: HomeEaseTheme.onDark, fontSize: 13.5, height: 1.35)),
+          const SizedBox(height: 14),
+          HomeEaseButton(
+            label: isUrdu ? 'بکنگ دیکھیں' : 'View booking',
+            icon: Icons.arrow_forward_rounded,
+            onPressed: widget.onOpenBookings,
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildPostJobCard(bool isUrdu) {
     return Container(
       width: double.infinity,
@@ -1261,53 +1282,6 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
   }
 
   /// Three ring tiles summarising the household's activity.
-  Widget? _buildActivityRow(bool isUrdu) {
-    final active = widget.activeBookingsCount;
-    final done = widget.completedBookingsCount;
-    final posted = widget.postedJobsCount;
-    if (active == null && done == null && posted == null) return null;
-    final a = active ?? 0;
-    final d = done ?? 0;
-    final p = posted ?? 0;
-    final total = a + d;
-    double share(int n, int of) => of <= 0 ? 0 : n / of;
-    return Row(
-      children: [
-        Expanded(
-          child: ProgressRingTile(
-            icon: Icons.event_available_outlined,
-            value: '$a',
-            unit: isUrdu ? 'فعال' : 'active',
-            progress: share(a, total),
-            onTap: widget.onOpenBookings,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: ProgressRingTile(
-            icon: Icons.task_alt_rounded,
-            value: '$d',
-            unit: isUrdu ? 'مکمل' : 'done',
-            progress: share(d, total),
-            onTap: widget.onOpenBookings,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: ProgressRingTile(
-            icon: Icons.post_add_outlined,
-            value: '$p',
-            unit: isUrdu ? 'پوسٹ' : 'posted',
-            progress: p == 0 ? 0 : (p / (p + 2)).clamp(0.2, 1.0),
-            onTap: widget.onOpenPostJob,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTitleOnlyHeader({required String title}) => SectionLabel(title);
-
   Widget _buildCategoriesHeader(bool isUrdu) => SectionLabel(isUrdu ? 'خدمات کی اقسام' : 'Service Categories');
 
   /// Service Categories Grid (filters dashboard inline)
@@ -1439,202 +1413,6 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
   }
 
   /// Popular Services Photo Carousel
-  Widget _buildPopularServicesCarousel(bool isUrdu) {
-    final popularList = [
-      _PopularServiceItem(
-        title: isUrdu ? 'گھر کی گہری صفائی' : 'Deep Home Cleaning',
-        category: 'Cleaner',
-        priceTag: 'PKR 2,500',
-        rating: '4.9',
-        imageUrl: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=500&q=80',
-        accentColor: HomeEaseTheme.teal,
-      ),
-      _PopularServiceItem(
-        title: isUrdu ? 'دیسی کھانا اور باورچی' : 'Traditional Desi Chef',
-        category: 'Cook',
-        priceTag: 'PKR 3,000',
-        rating: '4.8',
-        imageUrl: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=500&q=80',
-        accentColor: HomeEaseTheme.pine,
-      ),
-      _PopularServiceItem(
-        title: isUrdu ? 'بچوں کی تربیت اور آیا' : 'Childcare & Babysitting',
-        category: 'Nanny',
-        priceTag: 'PKR 2,800',
-        rating: '4.9',
-        imageUrl: 'https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&w=500&q=80',
-        accentColor: HomeEaseTheme.blue,
-      ),
-      _PopularServiceItem(
-        title: isUrdu ? 'گھریلو مرمت اور پینٹنگ' : 'Home Repairs & Paint',
-        category: 'Painter',
-        priceTag: 'PKR 1,800',
-        rating: '4.7',
-        imageUrl: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=500&q=80',
-        accentColor: HomeEaseTheme.plum,
-      ),
-    ];
-
-    return SizedBox(
-      height: 188,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        itemCount: popularList.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 14),
-        itemBuilder: (context, index) {
-          final item = popularList[index];
-
-          return AnimatedScaleTap(
-            onTap: () {
-              HapticFeedback.lightImpact();
-              _openBestWorkerForCategory(item.category);
-            },
-            borderRadius: BorderRadius.circular(22),
-            child: Container(
-              width: 220,
-              decoration: BoxDecoration(
-                color: HomeEaseTheme.surface,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.0),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Stack(
-                children: [
-                  // Image Preview with Fallback
-                  Positioned.fill(
-                    child: Image.network(
-                      item.imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [item.accentColor, item.accentColor.withValues(alpha: 0.6)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                          ),
-                          child: Center(
-                            child: Icon(Icons.home_repair_service_rounded, color: Colors.white.withValues(alpha: 0.7), size: 40),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-
-                  // Dark Gradient Overlay for Readability
-                  Positioned.fill(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Colors.transparent,
-                            Colors.black.withValues(alpha: 0.2),
-                            Colors.black.withValues(alpha: 0.8),
-                          ],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Rating Badge Top-Right
-                  Positioned(
-                    top: 10,
-                    right: 10,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.45),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.star_rounded, color: HomeEaseTheme.sun, size: 14),
-                          const SizedBox(width: 3),
-                          Text(
-                            item.rating,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // Title and Price Tag Bottom
-                  Positioned(
-                    left: 14,
-                    right: 14,
-                    bottom: 12,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              item.priceTag,
-                              style: const TextStyle(
-                                color: HomeEaseTheme.brandSoft,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: HomeEaseTheme.surface,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: const Text(
-                                'Book',
-                                style: TextStyle(
-                                  color: HomeEaseTheme.brand,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
 }
 
 class _CategoryItem {
@@ -1649,24 +1427,6 @@ class _CategoryItem {
   final IconData icon;
   final String filterKey;
   final Color color;
-}
-
-class _PopularServiceItem {
-  const _PopularServiceItem({
-    required this.title,
-    required this.category,
-    required this.priceTag,
-    required this.rating,
-    required this.imageUrl,
-    required this.accentColor,
-  });
-
-  final String title;
-  final String category;
-  final String priceTag;
-  final String rating;
-  final String imageUrl;
-  final Color accentColor;
 }
 
 class _AIWorkerCard extends StatelessWidget {

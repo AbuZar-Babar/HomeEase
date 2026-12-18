@@ -195,6 +195,14 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
     });
   }
 
+  /// The soonest booking that still needs attention, for Home's
+  /// "Your next booking" card.
+  Booking? _nextActiveBooking() {
+    final active = _bookings.where((b) => _isActiveBookingStatus(b.status)).toList()
+      ..sort((a, b) => a.bookingDate.compareTo(b.bookingDate));
+    return active.isEmpty ? null : active.first;
+  }
+
   static bool _isActiveBookingStatus(String status) {
     final s = status.toLowerCase();
     return s == 'pending' || s == 'accepted' || s == 'in progress';
@@ -655,6 +663,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
           activeBookingsCount: _bookings.where((b) => _isActiveBookingStatus(b.status)).length,
           completedBookingsCount: _bookings.where((b) => b.status.toLowerCase() == 'completed').length,
           postedJobsCount: _myJobPosts.length,
+          nextBooking: _nextActiveBooking(),
           onLogout: _handleLogout,
           onOpenBookings: () => _goTo(AppStage.bookingsHistory),
           onOpenNotifications: () => NotificationModalSheet.show(context),
