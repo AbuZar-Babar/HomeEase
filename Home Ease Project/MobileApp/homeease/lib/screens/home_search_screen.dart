@@ -1165,9 +1165,13 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                isUrdu ? 'میرا میچ تلاش کریں' : 'Find my match',
-                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: HomeEaseTheme.ink),
+                              Flexible(
+                                child: Text(
+                                  isUrdu ? 'میرا میچ تلاش کریں' : 'Find my match',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: HomeEaseTheme.ink),
+                                ),
                               ),
                               const SizedBox(width: 8),
                               Icon(
@@ -1928,12 +1932,16 @@ class _WorkerListTile extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Text(
-                        rateLabel,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: HomeEaseTheme.brand,
+                      Flexible(
+                        child: Text(
+                          rateLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: HomeEaseTheme.brand,
+                          ),
                         ),
                       ),
                       if (rec.matchReasons.isNotEmpty) ...[

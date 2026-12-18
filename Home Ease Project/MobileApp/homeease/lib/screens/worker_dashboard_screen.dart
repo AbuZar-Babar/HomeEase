@@ -1268,15 +1268,19 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                     size: 22,
                                   ),
                                   const SizedBox(width: 8),
-                                  Text(
-                                    isUrdu ? LocalizationService.tr(booking.serviceCategoryId.toLowerCase()) : booking.serviceCategoryId,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                      color: HomeEaseTheme.textPrimary,
+                                  Expanded(
+                                    child: Text(
+                                      isUrdu ? LocalizationService.tr(booking.serviceCategoryId.toLowerCase()) : booking.serviceCategoryId,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15,
+                                        color: HomeEaseTheme.textPrimary,
+                                      ),
                                     ),
                                   ),
-                                  const Spacer(),
+                                  const SizedBox(width: 8),
                                   Text(
                                     '${booking.bookingDate.day}/${booking.bookingDate.month}/${booking.bookingDate.year}',
                                     style: const TextStyle(fontWeight: FontWeight.bold, color: HomeEaseTheme.textPrimary, fontSize: 12),
@@ -1335,9 +1339,13 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                           children: [
                                             const Icon(Icons.check_rounded, color: Colors.white, size: 20),
                                             const SizedBox(width: 8),
-                                            Text(
-                                              isUrdu ? 'قبول کریں' : 'Accept',
-                                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                                            Flexible(
+                                              child: Text(
+                                                isUrdu ? 'قبول کریں' : 'Accept',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -1361,9 +1369,13 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                           children: [
                                             const Icon(Icons.close_rounded, color: HomeEaseTheme.statusConflict, size: 20),
                                             const SizedBox(width: 8),
-                                            Text(
-                                              isUrdu ? 'مسترد کریں' : 'Decline',
-                                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: HomeEaseTheme.statusConflict),
+                                            Flexible(
+                                              child: Text(
+                                                isUrdu ? 'مسترد کریں' : 'Decline',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: HomeEaseTheme.statusConflict),
+                                              ),
                                             ),
                                           ],
                                         ),

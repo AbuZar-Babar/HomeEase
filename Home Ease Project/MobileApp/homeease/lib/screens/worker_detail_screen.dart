@@ -367,12 +367,16 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                                 children: [
                                   const Icon(Icons.star_rounded, size: 16, color: HomeEaseTheme.starRating),
                                   const SizedBox(width: 2),
-                                  Text(
-                                    '${worker.rating} (${worker.reviewsCount} reviews)',
-                                    style: const TextStyle(
-                                      color: HomeEaseTheme.textPrimary,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 12,
+                                  Flexible(
+                                    child: Text(
+                                      '${worker.rating} (${worker.reviewsCount} reviews)',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: HomeEaseTheme.textPrimary,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -605,7 +609,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const SectionLabel('Client Reviews'),
+                    const Expanded(child: SectionLabel('Client Reviews')),
                     Row(
                       children: [
                         const Icon(Icons.star_rounded, size: 16, color: HomeEaseTheme.starRating),

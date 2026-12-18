@@ -584,15 +584,20 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Column(
+                              Expanded(
+                                child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     isUrdu ? 'شرح اجرت' : 'Starting Rate',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(fontSize: 10, color: HomeEaseTheme.muted),
                                   ),
                                   Text(
                                     rateLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w900,
@@ -602,6 +607,8 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                                   ),
                                 ],
                               ),
+                              ),
+                              const SizedBox(width: 8),
                               Row(
                                 children: [
                                   Container(

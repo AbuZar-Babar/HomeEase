@@ -418,23 +418,26 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                         ],
                       ),
                       const Divider(height: 22, color: HomeEaseTheme.outline),
-                      Row(
+                      Wrap(
+                        spacing: 18,
+                        runSpacing: 6,
                         children: [
-                          const Icon(
-                            Icons.calendar_today_rounded,
-                            size: 16,
-                            color: HomeEaseTheme.muted,
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.calendar_today_rounded, size: 16, color: HomeEaseTheme.muted),
+                              const SizedBox(width: 8),
+                              Text(dateStr, style: Theme.of(context).textTheme.bodySmall),
+                            ],
                           ),
-                          const SizedBox(width: 8),
-                          Text(dateStr, style: Theme.of(context).textTheme.bodySmall),
-                          const SizedBox(width: 18),
-                          const Icon(
-                            Icons.access_time_rounded,
-                            size: 16,
-                            color: HomeEaseTheme.muted,
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.access_time_rounded, size: 16, color: HomeEaseTheme.muted),
+                              const SizedBox(width: 8),
+                              Text(timeStr, style: Theme.of(context).textTheme.bodySmall),
+                            ],
                           ),
-                          const SizedBox(width: 8),
-                          Text(timeStr, style: Theme.of(context).textTheme.bodySmall),
                         ],
                       ),
                       const SizedBox(height: 8),
@@ -470,9 +473,13 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                             children: [
                               const Icon(Icons.security_rounded, size: 16, color: HomeEaseTheme.brand),
                               const SizedBox(width: 8),
-                              Text(
-                                isUrdu ? 'سروس شروع OTP: ' : 'Start OTP: ',
-                                style: const TextStyle(fontSize: 11, color: HomeEaseTheme.textSecondary, fontWeight: FontWeight.w600),
+                              Flexible(
+                                child: Text(
+                                  isUrdu ? 'سروس شروع OTP: ' : 'Start OTP: ',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 11, color: HomeEaseTheme.textSecondary, fontWeight: FontWeight.w600),
+                                ),
                               ),
                               _ArrivalOtpText(
                                 booking: booking,
@@ -483,10 +490,15 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                                   color: HomeEaseTheme.brand,
                                 ),
                               ),
-                              const Spacer(),
-                              Text(
-                                isUrdu ? 'آمد پر شیئر کریں' : 'Share on arrival',
-                                style: const TextStyle(fontSize: 10, color: HomeEaseTheme.statusVerified, fontWeight: FontWeight.w600),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  isUrdu ? 'آمد پر شیئر کریں' : 'Share on arrival',
+                                  textAlign: TextAlign.end,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 10, color: HomeEaseTheme.statusVerified, fontWeight: FontWeight.w600),
+                                ),
                               ),
                             ],
                           ),
@@ -497,14 +509,19 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            isUrdu ? 'طے شدہ رقم' : 'Agreed Amount',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: HomeEaseTheme.textSecondary,
+                          Flexible(
+                            child: Text(
+                              isUrdu ? 'طے شدہ رقم' : 'Agreed Amount',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: HomeEaseTheme.textSecondary,
+                              ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Text(
                             'PKR ${booking.agreedAmount.toStringAsFixed(0)}',
                             style: const TextStyle(

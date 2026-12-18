@@ -286,9 +286,9 @@ class _TopAppBar extends StatelessWidget {
                     child: Container(
                       constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                       alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Text(
-                        LocalizationService.isUrdu ? 'English' : 'اردو',
+                        LocalizationService.isUrdu ? 'EN' : 'اردو',
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,

@@ -360,12 +360,16 @@ class _SignInScreenState extends State<SignInScreen> {
               children: [
                 const Icon(Icons.shield_rounded, size: 18, color: HomeEaseTheme.brand),
                 const SizedBox(width: 8),
-                const Text(
-                  'Demo Admin Login',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: HomeEaseTheme.brand,
+                const Flexible(
+                  child: Text(
+                    'Demo Admin Login',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: HomeEaseTheme.brand,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 6),
