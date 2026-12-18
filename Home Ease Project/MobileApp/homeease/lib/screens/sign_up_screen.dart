@@ -644,28 +644,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget _buildHeaderHero(bool isWorker, bool isSmall) {
     return Column(
       children: [
-        Container(
-          width: isSmall ? 56 : 64,
-          height: isSmall ? 56 : 64,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                HomeEaseTheme.brand,
-                Color(0xFF0D9488),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: HomeEaseTheme.brandGlow,
-          ),
-          child: Center(
-            child: Icon(
-              isWorker ? Icons.badge_rounded : Icons.person_add_alt_1_rounded,
-              color: Colors.white,
-              size: 30,
-            ),
-          ),
+        Image.asset(
+          'assets/images/homeease_logo.png',
+          height: isSmall ? 44 : 52,
+          fit: BoxFit.contain,
         )
             .animate()
             .scale(duration: 450.ms, curve: Curves.easeOutBack)

@@ -162,27 +162,26 @@ class _TopAppBar extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 36,
-                  height: 36,
+                  width: 38,
+                  height: 38,
+                  padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: HomeEaseTheme.brand,
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: HomeEaseTheme.outline.withValues(alpha: 0.7),
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: HomeEaseTheme.brand.withValues(alpha: 0.25),
+                        color: HomeEaseTheme.brand.withValues(alpha: 0.14),
                         blurRadius: 6,
                         offset: const Offset(0, 2),
                       ),
                     ],
                   ),
-                  alignment: Alignment.center,
-                  child: const Text(
-                    'H',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 19,
-                      fontWeight: FontWeight.w900,
-                    ),
+                  child: Image.asset(
+                    'assets/images/homeease_icon.png',
+                    fit: BoxFit.contain,
                   ),
                 ),
                 const SizedBox(width: 8),
