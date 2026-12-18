@@ -212,7 +212,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                     label: Text(LocalizationService.tr(cat.toLowerCase())),
                     selected: isSelected,
                     selectedColor: HomeEaseTheme.brand,
-                    backgroundColor: HomeEaseTheme.white,
+                    backgroundColor: HomeEaseTheme.surface,
                     side: BorderSide(
                       color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.outline,
                     ),
@@ -248,7 +248,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 decoration: BoxDecoration(
-                  color: HomeEaseTheme.white,
+                  color: HomeEaseTheme.surface,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.8)),
                   boxShadow: HomeEaseTheme.cardShadow,
@@ -281,7 +281,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
                   decoration: BoxDecoration(
-                    color: HomeEaseTheme.white,
+                    color: HomeEaseTheme.surface,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.8)),
                     boxShadow: HomeEaseTheme.cardShadow,
@@ -335,10 +335,10 @@ class _PostJobScreenState extends State<PostJobScreen> {
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
-                        color: isSelected ? const Color(0xFFE6FFFA) : HomeEaseTheme.card,
+                        color: isSelected ? HomeEaseTheme.mintSoft : HomeEaseTheme.card,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: isSelected ? const Color(0xFF99F6E4) : HomeEaseTheme.outline,
+                          color: isSelected ? HomeEaseTheme.coral : HomeEaseTheme.outline,
                           width: isSelected ? 1.4 : 1,
                         ),
                       ),

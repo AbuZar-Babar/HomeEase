@@ -271,7 +271,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                             child: Container(
                               padding: const EdgeInsets.all(2),
                               decoration: const BoxDecoration(
-                                color: Colors.white,
+                                color: HomeEaseTheme.surface,
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
@@ -304,7 +304,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFE6FFFA),
+                                    color: HomeEaseTheme.surfaceHigh,
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(color: const Color(0xFF99F6E4), width: 1),
                                   ),

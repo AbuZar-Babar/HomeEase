@@ -508,7 +508,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                           Text(
                             'PKR ${booking.agreedAmount.toStringAsFixed(0)}',
                             style: const TextStyle(
-                              color: HomeEaseTheme.brand,
+                              color: HomeEaseTheme.textPrimary,
                               fontWeight: FontWeight.w800,
                               fontSize: 17,
                             ),

@@ -213,7 +213,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                 style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: HomeEaseTheme.brand,
+                  color: HomeEaseTheme.textPrimary,
                 ),
               ),
               const SizedBox(height: 14),
@@ -436,7 +436,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
       child: Container(
         height: screenHeight * 0.85,
         decoration: const BoxDecoration(
-          color: Color(0xFFF8FAFC),
+          color: HomeEaseTheme.background,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: Column(
@@ -448,7 +448,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                 width: 44,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFCBD5E1),
+                  color: HomeEaseTheme.hairline,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -458,7 +458,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
             Container(
               padding: const EdgeInsets.fromLTRB(18, 6, 16, 14),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: HomeEaseTheme.surface,
                 border: Border(
                   bottom: BorderSide(
                       color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
@@ -476,7 +476,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                               ? displayName[0].toUpperCase()
                               : 'W',
                           style: const TextStyle(
-                            color: HomeEaseTheme.brand,
+                            color: HomeEaseTheme.textPrimary,
                             fontWeight: FontWeight.w800,
                             fontSize: 18,
                           ),
@@ -646,7 +646,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
             Container(
               padding: EdgeInsets.fromLTRB(14, 8, 14, 12 + bottomInset),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: HomeEaseTheme.surface,
                 border: Border(
                   top: BorderSide(
                       color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
@@ -676,7 +676,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: HomeEaseTheme.surfaceHigh,
                           borderRadius: BorderRadius.circular(24),
                         ),
                         child: TextField(
@@ -797,7 +797,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
           margin: const EdgeInsets.only(bottom: 12, right: 50),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: HomeEaseTheme.surface,
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(18),
               topRight: Radius.circular(18),

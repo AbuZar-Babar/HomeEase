@@ -3,7 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../services/localization_service.dart';
 import '../theme/home_ease_theme.dart';
-import '../widgets/animated_scale_button.dart';
+import '../widgets/home_ease_widgets.dart';
+import '../widgets/home_mascot.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.onFinished});
@@ -45,15 +46,43 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     ),
   ];
 
+  static const List<Color> _slideColors = [HomeEaseTheme.pine, HomeEaseTheme.blue, HomeEaseTheme.plum];
+  static const List<double> _mascotPoses = [1, 2, 3];
+  double _page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController.addListener(() {
+      final p = _pageController.page;
+      if (p != null) setState(() => _page = p);
+    });
+  }
+
   @override
   void dispose() {
     _pageController.dispose();
     super.dispose();
   }
 
+  double _lerpAt(List<double> values) {
+    final p = _page.clamp(0.0, values.length - 1.0);
+    final i = p.floor();
+    final j = (i + 1).clamp(0, values.length - 1);
+    return values[i] + (values[j] - values[i]) * (p - i);
+  }
+
+  Color get _cardColor {
+    final p = _page.clamp(0.0, _slideColors.length - 1.0);
+    final i = p.floor();
+    final j = (i + 1).clamp(0, _slideColors.length - 1);
+    return Color.lerp(_slideColors[i], _slideColors[j], p - i)!;
+  }
+
   @override
   Widget build(BuildContext context) {
     final isUrdu = LocalizationService.isUrdu;
+    final isLast = _currentPage == _slides.length - 1;
 
     return Directionality(
       textDirection: LocalizationService.direction,
@@ -62,41 +91,34 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         body: SafeArea(
           child: Column(
             children: [
-              // Top Bar with Language toggle and Skip button
+              // Top bar: language pill and Skip.
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // Language Switcher
-                    GestureDetector(
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        setState(() {
-                          LocalizationService.toggleLanguage();
-                        });
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: HomeEaseTheme.white,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: HomeEaseTheme.outline),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.language_rounded, size: 14, color: HomeEaseTheme.brand),
-                            const SizedBox(width: 6),
-                            Text(
+                    Semantics(
+                      button: true,
+                      label: isUrdu ? 'Switch to English' : 'اردو میں تبدیل کریں',
+                      excludeSemantics: true,
+                      child: Material(
+                        color: HomeEaseTheme.surface,
+                        shape: const StadiumBorder(),
+                        child: InkWell(
+                          customBorder: const StadiumBorder(),
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            setState(LocalizationService.toggleLanguage);
+                          },
+                          child: Container(
+                            constraints: const BoxConstraints(minHeight: 44, minWidth: 48),
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            alignment: Alignment.center,
+                            child: Text(
                               isUrdu ? 'English' : 'اردو',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: HomeEaseTheme.brand,
-                              ),
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: HomeEaseTheme.onDark),
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
@@ -105,8 +127,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       child: Text(
                         isUrdu ? 'چھوڑیں' : 'Skip',
                         style: const TextStyle(
-                          color: HomeEaseTheme.brand,
-                          fontWeight: FontWeight.w700,
+                          color: HomeEaseTheme.onDarkMuted,
+                          fontWeight: FontWeight.w600,
                           fontSize: 14,
                         ),
                       ),
@@ -115,86 +137,107 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
 
-              // Page Slider
+              // Colour-morphing card with the mascot; the text pages swipe over it.
               Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  onPageChanged: (index) {
-                    setState(() {
-                      _currentPage = index;
-                    });
-                  },
-                  itemCount: _slides.length,
-                  itemBuilder: (context, index) {
-                    final slide = _slides[index];
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(28, 10, 28, 10),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: HomeEaseTheme.brand.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              slide.tag,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: HomeEaseTheme.brand,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: _cardColor,
+                      borderRadius: BorderRadius.circular(32),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: LayoutBuilder(
+                      builder: (context, c) {
+                        const textArea = 210.0;
+                        final mascotArea = (c.maxHeight - textArea - 56).clamp(0.0, double.infinity);
+                        return Stack(
+                          children: [
+                            Positioned(
+                              top: 56,
+                              left: 0,
+                              right: 0,
+                              height: mascotArea,
+                              child: IgnorePointer(
+                                child: Center(
+                                  child: HomeMascot(
+                                    position: _lerpAt(_mascotPoses),
+                                    size: (mascotArea * 0.95).clamp(0.0, 260.0),
+                                    idle: false,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 28),
-                          Container(
-                            width: 130,
-                            height: 130,
-                            decoration: BoxDecoration(
-                              color: HomeEaseTheme.brand.withValues(alpha: 0.08),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: HomeEaseTheme.brand.withValues(alpha: 0.2),
-                                width: 2,
+                            Positioned.fill(
+                              child: PageView.builder(
+                                controller: _pageController,
+                                onPageChanged: (index) {
+                                  HapticFeedback.selectionClick();
+                                  setState(() => _currentPage = index);
+                                },
+                                itemCount: _slides.length,
+                                itemBuilder: (context, index) {
+                                  final slide = _slides[index];
+                                  return Padding(
+                                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                          decoration: BoxDecoration(
+                                            color: Colors.black.withValues(alpha: 0.18),
+                                            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(slide.icon, size: 14, color: HomeEaseTheme.onDark),
+                                              const SizedBox(width: 6),
+                                              Text(
+                                                slide.tag,
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: HomeEaseTheme.onDark,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const Spacer(),
+                                        Text(
+                                          isUrdu ? slide.titleUrdu : slide.title,
+                                          style: HomeEaseTheme.serif(size: 28, weight: FontWeight.w600, height: 1.15),
+                                        ),
+                                        const SizedBox(height: 10),
+                                        Text(
+                                          isUrdu ? slide.descriptionUrdu : slide.description,
+                                          maxLines: 4,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: HomeEaseTheme.onDark.withValues(alpha: 0.85),
+                                            height: 1.45,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
                               ),
                             ),
-                            child: Icon(
-                              slide.icon,
-                              size: 60,
-                              color: HomeEaseTheme.brand,
-                            ),
-                          ),
-                          const SizedBox(height: 36),
-                          Text(
-                            isUrdu ? slide.titleUrdu : slide.title,
-                            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                  color: HomeEaseTheme.textPrimary,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 22,
-                                ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 14),
-                          Text(
-                            isUrdu ? slide.descriptionUrdu : slide.description,
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: HomeEaseTheme.textSecondary,
-                                  height: 1.5,
-                                  fontSize: 14,
-                                ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                          ],
+                        );
+                      },
+                    ),
+                  ),
                 ),
               ),
 
-              // Bottom Indicator and Actions
+              // Dots and CTA.
               Padding(
-                padding: const EdgeInsets.fromLTRB(28, 12, 28, 32),
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
                 child: Column(
                   children: [
                     Row(
@@ -202,54 +245,34 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       children: List.generate(
                         _slides.length,
                         (index) => AnimatedContainer(
-                          duration: const Duration(milliseconds: 250),
+                          duration: HomeEaseTheme.animNormal,
+                          curve: HomeEaseTheme.curveEmphasized,
                           margin: const EdgeInsets.symmetric(horizontal: 4),
                           height: 6,
                           width: _currentPage == index ? 24 : 6,
                           decoration: BoxDecoration(
-                            color: _currentPage == index ? HomeEaseTheme.brand : HomeEaseTheme.outline,
+                            color: _currentPage == index ? HomeEaseTheme.coral : HomeEaseTheme.hairline,
                             borderRadius: BorderRadius.circular(3),
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 28),
-                    AnimatedScaleTap(
-                      onTap: () {
-                        if (_currentPage < _slides.length - 1) {
-                          _pageController.nextPage(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeInOut,
-                          );
-                        } else {
-                          widget.onFinished();
-                        }
-                      },
-                      child: Container(
-                        height: 52,
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: HomeEaseTheme.brand,
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: HomeEaseTheme.brand.withValues(alpha: 0.3),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          _currentPage == _slides.length - 1
-                              ? (isUrdu ? 'شروع کریں' : 'Get Started')
-                              : (isUrdu ? 'اگلا' : 'Continue'),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                          ),
-                        ),
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      width: double.infinity,
+                      child: HomeEaseButton(
+                        label: isLast ? (isUrdu ? 'شروع کریں' : 'Get Started') : (isUrdu ? 'اگلا' : 'Continue'),
+                        icon: isUrdu ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded,
+                        onPressed: () {
+                          if (!isLast) {
+                            _pageController.nextPage(
+                              duration: HomeEaseTheme.animPicker,
+                              curve: HomeEaseTheme.curveEmphasized,
+                            );
+                          } else {
+                            widget.onFinished();
+                          }
+                        },
                       ),
                     ),
                   ],

@@ -150,7 +150,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: HomeEaseTheme.brand,
+                  color: HomeEaseTheme.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -720,7 +720,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: HomeEaseTheme.brand,
+                      color: HomeEaseTheme.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -817,7 +817,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: HomeEaseTheme.surface,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: HomeEaseTheme.brand, width: 1.5),
                             ),
@@ -827,7 +827,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                 fontSize: 20,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 4,
-                                color: HomeEaseTheme.brand,
+                                color: HomeEaseTheme.textPrimary,
                               ),
                             ),
                           ),
@@ -854,10 +854,10 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                 // Escrow Hold Banner for Household (When payment has been marked sent)
                 if (_currentPaymentStatus == 'payment_sent') ...[
                   HomeEaseCard(
-                    color: const Color(0xFFFEF3C7), // Amber 100
+                    color: HomeEaseTheme.surfaceHigh, // Amber 100
                     child: Row(
                       children: [
-                        const Icon(Icons.lock_clock_rounded, color: Color(0xFFB45309), size: 32),
+                        const Icon(Icons.lock_clock_rounded, color: HomeEaseTheme.statusPending, size: 32),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -867,7 +867,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                 isUrdu ? 'ایسکرو ہولڈ فعال ہے (ادائیگی بھیج دی گئی)' : 'Escrow Hold Active (Payment Sent)',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF92400E),
+                                  color: HomeEaseTheme.statusPending,
                                   fontSize: 14,
                                 ),
                               ),
@@ -876,7 +876,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                 isUrdu
                                     ? 'آپ کی رسید جمع ہو چکی ہے۔ ورکر کے اپنے اکاؤنٹ میں رقم کی تصدیق کا انتظار ہے۔'
                                     : 'Payment receipt uploaded. Funds are held in escrow until worker confirms receipt.',
-                                style: const TextStyle(fontSize: 11.5, color: Color(0xFFB45309)),
+                                style: const TextStyle(fontSize: 11.5, color: HomeEaseTheme.statusPending),
                               ),
                             ],
                           ),
@@ -1297,7 +1297,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                               color: const Color(0xFFF0B90B).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.verified_user_rounded, color: Color(0xFFB48500), size: 20),
+                            child: const Icon(Icons.verified_user_rounded, color: HomeEaseTheme.statusPending, size: 20),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -1327,13 +1327,13 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFEF3C7),
+                            color: HomeEaseTheme.surfaceHigh,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: const Color(0xFFF59E0B)),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.shield_rounded, color: Color(0xFFB45309), size: 22),
+                              const Icon(Icons.shield_rounded, color: HomeEaseTheme.statusPending, size: 22),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Column(
@@ -1344,7 +1344,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                       style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.bold,
-                                        color: Color(0xFF92400E),
+                                        color: HomeEaseTheme.statusPending,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
@@ -1352,7 +1352,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                       isUrdu
                                           ? 'براہ کرم اپنے اکاؤنٹ میں رقم کی تصدیق کریں۔ تسلی ہونے پر "ادائیگی موصول ہو گئی" دبائیں۔'
                                           : 'Check your account before releasing escrow. If funds are not received, tap "Payment Not Received".',
-                                      style: const TextStyle(fontSize: 11, color: Color(0xFFB45309)),
+                                      style: const TextStyle(fontSize: 11, color: HomeEaseTheme.statusPending),
                                     ),
                                   ],
                                 ),
@@ -1405,7 +1405,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                 child: Container(
                                   padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(
-                                    color: HomeEaseTheme.white,
+                                    color: HomeEaseTheme.surface,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(color: HomeEaseTheme.brand.withValues(alpha: 0.3)),
                                   ),
@@ -1454,7 +1454,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                               Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: Colors.grey.shade100,
+                                  color: HomeEaseTheme.surfaceHigh,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Row(

@@ -203,14 +203,7 @@ class _SignInScreenState extends State<SignInScreen> {
           width: isSmall ? 60 : 70,
           height: isSmall ? 60 : 70,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                HomeEaseTheme.brand,
-                Color(0xFF0D9488),
-              ],
-            ),
+            color: HomeEaseTheme.pine,
             borderRadius: BorderRadius.circular(22),
             boxShadow: HomeEaseTheme.brandGlow,
           ),
@@ -231,12 +224,7 @@ class _SignInScreenState extends State<SignInScreen> {
         Text(
           'Welcome back',
           textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: isSmall ? 24 : 28,
-            fontWeight: FontWeight.w800,
-            color: HomeEaseTheme.text,
-            letterSpacing: -0.5,
-          ),
+          style: HomeEaseTheme.serif(size: isSmall ? 28 : 32, weight: FontWeight.w600),
         )
             .animate()
             .fadeIn(duration: 400.ms, delay: 80.ms)
@@ -581,12 +569,7 @@ class _SignInScreenState extends State<SignInScreen> {
               height: 54,
               width: double.infinity,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [
-                    HomeEaseTheme.brand,
-                    Color(0xFF0D9488),
-                  ],
-                ),
+                color: HomeEaseTheme.coral,
                 borderRadius: BorderRadius.circular(18),
                 boxShadow: HomeEaseTheme.brandGlow,
               ),

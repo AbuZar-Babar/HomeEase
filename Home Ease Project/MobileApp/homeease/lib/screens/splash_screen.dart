@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import '../theme/home_ease_theme.dart';
@@ -76,77 +78,82 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: HomeEaseTheme.cardDark,
+      backgroundColor: HomeEaseTheme.background,
       body: SafeArea(
         child: SizedBox(
           width: double.infinity,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(22, 18, 22, 24),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-              const Spacer(),
-              FadeTransition(
-                opacity: _logoOpacity,
-                child: ScaleTransition(
-                  scale: _logoScale,
-                  child: Container(
-                    width: 118,
-                    height: 118,
-                    decoration: BoxDecoration(
-                      color: HomeEaseTheme.brand.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: const Text(
-                      'H',
-                      style: TextStyle(
-                        color: HomeEaseTheme.brand,
-                        fontSize: 54,
-                        fontWeight: FontWeight.w800,
+                const Spacer(),
+                FadeTransition(
+                  opacity: _logoOpacity,
+                  child: ScaleTransition(
+                    scale: _logoScale,
+                    child: Container(
+                      width: 96,
+                      height: 96,
+                      decoration: const BoxDecoration(
+                        color: HomeEaseTheme.pine,
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        'H',
+                        style: HomeEaseTheme.serif(size: 46, weight: FontWeight.w600),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 28),
-              FadeTransition(
-                opacity: _textOpacity,
-                child: SlideTransition(
-                  position: _textSlide,
-                  child: Column(
-                    children: [
-                      Text(
-                        'HomeEase',
-                        style: Theme.of(
-                          context,
-                        ).textTheme.headlineLarge?.copyWith(
-                              color: HomeEaseTheme.brand,
+                const SizedBox(height: 28),
+                // Wordmark blurs, fades and slides into focus, like a title card.
+                AnimatedBuilder(
+                  animation: _textOpacity,
+                  builder: (context, child) {
+                    final sigma = 12 * (1 - _textOpacity.value);
+                    return ImageFiltered(
+                      imageFilter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+                      child: child,
+                    );
+                  },
+                  child: FadeTransition(
+                    opacity: _textOpacity,
+                    child: SlideTransition(
+                      position: _textSlide,
+                      child: Column(
+                        children: [
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(text: 'Home', style: HomeEaseTheme.serif(size: 48, weight: FontWeight.w600)),
+                                TextSpan(
+                                  text: 'Ease',
+                                  style: HomeEaseTheme.serif(size: 48, weight: FontWeight.w600, italic: true),
+                                ),
+                              ],
                             ),
+                          ),
+                          const SizedBox(height: 12),
+                          const SizedBox(
+                            width: 260,
+                            child: Text(
+                              'Trusted home services, right around your area.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 15, height: 1.4, color: HomeEaseTheme.onDarkMuted),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: 250,
-                        child: Text(
-                          'Trusted home services, right around your area.',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodyLarge?.copyWith(
-                                color: HomeEaseTheme.brand,
-                              ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              const Spacer(),
-            ],
+                const Spacer(),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
   }
 }

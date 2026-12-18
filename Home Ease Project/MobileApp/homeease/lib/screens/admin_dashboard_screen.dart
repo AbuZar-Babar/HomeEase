@@ -393,9 +393,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [HomeEaseTheme.brand, Color(0xFF0D9488)],
-                  ),
+                  color: HomeEaseTheme.pine,
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: HomeEaseTheme.brandGlow,
                 ),
@@ -413,7 +411,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w900,
-                        color: HomeEaseTheme.brand,
+                        color: HomeEaseTheme.textPrimary,
                         letterSpacing: -0.3,
                       ),
                     ),

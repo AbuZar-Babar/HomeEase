@@ -1319,7 +1319,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
         title: isUrdu ? 'کھانا پکانا' : 'Cooking',
         icon: Icons.restaurant_outlined,
         filterKey: 'Cook',
-        color: const Color(0xFF0F594E),
+        color: HomeEaseTheme.pine,
       ),
       _CategoryItem(
         title: isUrdu ? 'آیا / دیکھ بھال' : 'Childcare',
@@ -1355,7 +1355,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
         title: isUrdu ? 'پینٹر' : 'Painter',
         icon: Icons.format_paint_outlined,
         filterKey: 'Painter',
-        color: const Color(0xFFB45309),
+        color: HomeEaseTheme.statusPending,
       ),
       _CategoryItem(
         title: isUrdu ? 'بڑھئی' : 'Carpenter',

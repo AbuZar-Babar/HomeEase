@@ -664,7 +664,7 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFEF2F2), // Red 50
+                        color: HomeEaseTheme.surfaceHigh, // Red 50
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: HomeEaseTheme.statusConflict.withValues(alpha: 0.3)),
                       ),
@@ -693,7 +693,7 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFECFDF5), // Emerald 50
+                      color: HomeEaseTheme.surfaceHigh, // Emerald 50
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: HomeEaseTheme.statusVerified.withValues(alpha: 0.3)),
                     ),
@@ -764,7 +764,7 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
                       ),
                       Text(
                         'PKR ${dynamicAmount.toInt()}',
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: HomeEaseTheme.brand),
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: HomeEaseTheme.textPrimary),
                       ),
                     ],
                   ),

@@ -21,14 +21,14 @@ class ShimmerBox extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: const Color(0xFFE2E8F0),
+        color: HomeEaseTheme.surfaceHigh,
         borderRadius: BorderRadius.circular(borderRadius),
       ),
     )
         .animate(onPlay: (c) => c.repeat())
         .shimmer(
           duration: 1200.ms,
-          color: const Color(0xFFF8FAFC).withValues(alpha: 0.8),
+          color: HomeEaseTheme.surfaceHigh.withValues(alpha: 0.8),
         );
   }
 }

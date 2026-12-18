@@ -161,6 +161,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               urlTemplate:
                                   'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                               userAgentPackageName: 'com.homeease.app',
+                              tileBuilder: darkModeTileBuilder,
                             ),
                             MarkerLayer(
                               markers: [
@@ -256,7 +257,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
-                  color: HomeEaseTheme.brand,
+                  color: HomeEaseTheme.textPrimary,
                 ),
               ),
               const SizedBox(height: 10),
@@ -389,7 +390,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: HomeEaseTheme.brand,
+                  color: HomeEaseTheme.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -648,14 +649,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           width: isSmall ? 56 : 64,
           height: isSmall ? 56 : 64,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                HomeEaseTheme.brand,
-                Color(0xFF0D9488),
-              ],
-            ),
+            color: HomeEaseTheme.pine,
             borderRadius: BorderRadius.circular(20),
             boxShadow: HomeEaseTheme.brandGlow,
           ),
@@ -959,12 +953,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               height: 54,
               width: double.infinity,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [
-                    HomeEaseTheme.brand,
-                    Color(0xFF0D9488),
-                  ],
-                ),
+                color: HomeEaseTheme.coral,
                 borderRadius: BorderRadius.circular(18),
                 boxShadow: HomeEaseTheme.brandGlow,
               ),

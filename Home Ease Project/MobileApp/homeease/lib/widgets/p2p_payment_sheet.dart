@@ -200,7 +200,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                 style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: HomeEaseTheme.brand,
+                  color: HomeEaseTheme.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -503,7 +503,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
           top: 16,
         ),
         decoration: const BoxDecoration(
-          color: HomeEaseTheme.white,
+          color: HomeEaseTheme.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           boxShadow: [
             BoxShadow(
@@ -540,7 +540,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                       color: const Color(0xFFF0B90B).withValues(alpha: 0.15), // Binance Yellow tone
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.currency_exchange_rounded, color: Color(0xFFB48500), size: 24),
+                    child: const Icon(Icons.currency_exchange_rounded, color: HomeEaseTheme.statusPending, size: 24),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -554,7 +554,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                               style: const TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w800,
-                                color: HomeEaseTheme.brand,
+                                color: HomeEaseTheme.textPrimary,
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -618,7 +618,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                           style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w900,
-                            color: HomeEaseTheme.brand,
+                            color: HomeEaseTheme.textPrimary,
                           ),
                         ),
                       ],
@@ -662,7 +662,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                     P2PPaymentMethod.bankTransfer,
                     'Bank Transfer',
                     Icons.account_balance_rounded,
-                    const Color(0xFF1E3A8A),
+                    HomeEaseTheme.blue,
                   ),
                 ],
               ),
@@ -777,20 +777,20 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFEF3C7), // Amber 100
+                  color: HomeEaseTheme.surfaceHigh, // Amber 100
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: const Color(0xFFF59E0B)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.shield_rounded, color: Color(0xFFB45309), size: 20),
+                    const Icon(Icons.shield_rounded, color: HomeEaseTheme.statusPending, size: 20),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         isUrdu
                             ? 'ایسکرو نوٹس: "Payment Sent" ٹیپ کرنے کے بعد رقم ایسکرو ہولڈ میں رہے گی۔ ورکر اپنے اکاؤنٹ میں رقم کی تصدیق کر کے معاہدہ مکمل کرے گا۔'
                             : 'Escrow Notice: Funds remain in escrow hold upon tapping "Payment Sent". Worker will verify receipt before final release.',
-                        style: const TextStyle(fontSize: 11, height: 1.35, color: Color(0xFF92400E)),
+                        style: const TextStyle(fontSize: 11, height: 1.35, color: HomeEaseTheme.statusPending),
                       ),
                     ),
                   ],

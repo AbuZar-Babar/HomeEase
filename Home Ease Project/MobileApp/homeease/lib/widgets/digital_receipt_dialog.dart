@@ -154,7 +154,7 @@ class DigitalReceiptDialog extends StatelessWidget {
       textDirection: LocalizationService.direction,
       child: Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        backgroundColor: HomeEaseTheme.white,
+        backgroundColor: HomeEaseTheme.surface,
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 440),
@@ -175,7 +175,7 @@ class DigitalReceiptDialog extends StatelessWidget {
                             fontSize: 26,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 4,
-                            color: HomeEaseTheme.brand,
+                            color: HomeEaseTheme.textPrimary,
                           ),
                         ),
                       ),
@@ -215,7 +215,7 @@ class DigitalReceiptDialog extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
-                            color: HomeEaseTheme.brand,
+                            color: HomeEaseTheme.textPrimary,
                           ),
                         ),
                       ),
@@ -356,7 +356,7 @@ class DigitalReceiptDialog extends StatelessWidget {
                                     style: const TextStyle(
                                       fontSize: 22,
                                       fontWeight: FontWeight.w900,
-                                      color: HomeEaseTheme.brand,
+                                      color: HomeEaseTheme.textPrimary,
                                     ),
                                   ),
                                 ],
