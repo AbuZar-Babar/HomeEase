@@ -15,6 +15,7 @@ import '../theme/home_ease_theme.dart';
 import '../widgets/app_scaffold.dart';
 import '../widgets/digital_receipt_dialog.dart';
 import '../widgets/home_ease_widgets.dart';
+import '../widgets/in_app_chat_sheet.dart';
 import '../widgets/animated_scale_button.dart';
 import '../widgets/payment_gateway_sheet.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -1417,15 +1418,54 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                                Center(
-                                  child: TextButton.icon(
-                                    onPressed: () => widget.onSelectBooking(booking),
-                                    icon: const Icon(Icons.description_outlined, size: 16),
-                                    label: Text(
-                                      isUrdu ? 'معاہدہ دیکھیں' : 'View Agreement Details',
-                                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: SizedBox(
+                                        height: 48,
+                                        child: OutlinedButton.icon(
+                                          key: const Key('worker_dashboard_chat_button'),
+                                          onPressed: () {
+                                            InAppChatSheet.show(
+                                              context,
+                                              recipientId: booking.householdId,
+                                              bookingId: booking.id,
+                                              recipientName: 'Household Employer',
+                                              recipientRole: 'Household',
+                                              serviceContext: '${booking.serviceCategoryId} Booking',
+                                            );
+                                          },
+                                          icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
+                                          label: Text(
+                                            isUrdu ? 'چیٹ' : 'Chat',
+                                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                                          ),
+                                          style: OutlinedButton.styleFrom(
+                                            foregroundColor: HomeEaseTheme.brand,
+                                            backgroundColor: HomeEaseTheme.mintSoft,
+                                            side: BorderSide(color: HomeEaseTheme.brand.withValues(alpha: 0.3)),
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                          ),
+                                        ),
+                                      ),
                                     ),
-                                  ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: SizedBox(
+                                        height: 48,
+                                        child: TextButton.icon(
+                                          onPressed: () => widget.onSelectBooking(booking),
+                                          icon: const Icon(Icons.description_outlined, size: 16),
+                                          label: Text(
+                                            isUrdu ? 'معاہدہ دیکھیں' : 'View Agreement Details',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ] else ...[
                                 const SizedBox(height: 12),
@@ -1478,6 +1518,35 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                       ),
                                     ),
                                   ],
+                                ),
+                                const SizedBox(height: 8),
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: 48,
+                                  child: OutlinedButton.icon(
+                                    key: const Key('worker_dashboard_chat_button'),
+                                    onPressed: () {
+                                      InAppChatSheet.show(
+                                        context,
+                                        recipientId: booking.householdId,
+                                        bookingId: booking.id,
+                                        recipientName: 'Household Employer',
+                                        recipientRole: 'Household',
+                                        serviceContext: '${booking.serviceCategoryId} Booking',
+                                      );
+                                    },
+                                    icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
+                                    label: Text(
+                                      isUrdu ? 'گھریلو صارف سے چیٹ کریں' : 'Chat with Household',
+                                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                                    ),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: HomeEaseTheme.brand,
+                                      backgroundColor: HomeEaseTheme.mintSoft,
+                                      side: BorderSide(color: HomeEaseTheme.brand.withValues(alpha: 0.35)),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    ),
+                                  ),
                                 ),
                               ],
                             ],

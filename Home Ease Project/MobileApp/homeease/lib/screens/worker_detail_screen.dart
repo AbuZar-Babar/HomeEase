@@ -162,6 +162,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                       recipientId: widget.worker.id,
                       recipientName: widget.worker.name,
                       recipientRole: widget.worker.role,
+                      recipientPhone: widget.worker.phone,
                       serviceContext: widget.worker.role,
                       onCallPressed: (widget.worker.phone ?? '').trim().isNotEmpty
                           ? () => HardwareInteroperability.dialPhone(widget.worker.phone!.trim())
@@ -725,6 +726,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                       recipientId: widget.worker.id,
                       recipientName: widget.worker.name,
                       recipientRole: widget.worker.role,
+                      recipientPhone: widget.worker.phone,
                       serviceContext: widget.worker.role,
                       onCallPressed: (widget.worker.phone ?? '').trim().isNotEmpty
                           ? () => HardwareInteroperability.dialPhone(widget.worker.phone!.trim())

@@ -1,15 +1,22 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../models/chat_message.dart';
 import '../services/chat_repository.dart';
 import '../services/hardware_interoperability.dart';
 import '../services/localization_service.dart';
+import '../services/supabase_auth_service.dart';
 import '../theme/home_ease_theme.dart';
 import 'animated_scale_button.dart';
 
 /// Interactive Serene Hearth In-App Messaging Sheet
-/// Matches Stitch Mockup 7 (Messages & In-App Chat)
+/// Supports canonical 1-on-1 Supabase Realtime threads, photo attachments,
+/// read receipts, and counterparty phone dialing.
 class InAppChatSheet extends StatefulWidget {
   const InAppChatSheet({
     super.key,
@@ -18,6 +25,7 @@ class InAppChatSheet extends StatefulWidget {
     this.bookingId,
     required this.recipientName,
     required this.recipientRole,
+    this.recipientPhone,
     this.serviceContext,
     this.onCallPressed,
   });
@@ -27,6 +35,7 @@ class InAppChatSheet extends StatefulWidget {
   final String? bookingId;
   final String recipientName;
   final String recipientRole;
+  final String? recipientPhone;
   final String? serviceContext;
   final VoidCallback? onCallPressed;
 
@@ -37,6 +46,7 @@ class InAppChatSheet extends StatefulWidget {
     String? bookingId,
     required String recipientName,
     required String recipientRole,
+    String? recipientPhone,
     String? serviceContext,
     VoidCallback? onCallPressed,
   }) {
@@ -50,6 +60,7 @@ class InAppChatSheet extends StatefulWidget {
         bookingId: bookingId,
         recipientName: recipientName,
         recipientRole: recipientRole,
+        recipientPhone: recipientPhone,
         serviceContext: serviceContext,
         onCallPressed: onCallPressed,
       ),
@@ -67,23 +78,72 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
 
   late String _convId;
   List<ChatMessage> _messages = [];
+  String? _resolvedName;
+  String? _resolvedRole;
+  String? _resolvedPhone;
+  bool _isUploadingPhoto = false;
+
+  String? get _currentUserId {
+    if (_chatRepo.client == null) return null;
+    return SupabaseAuthService().currentUser?.id ??
+        _chatRepo.client?.auth.currentUser?.id;
+  }
 
   @override
   void initState() {
     super.initState();
+    _resolvedName = widget.recipientName;
+    _resolvedRole = widget.recipientRole;
+    _resolvedPhone = widget.recipientPhone;
+
+    final currentUid = _currentUserId;
     _convId = ChatRepository.buildConversationId(
       conversationId: widget.conversationId,
+      currentUserId: currentUid,
       recipientId: widget.recipientId,
       recipientName: widget.recipientName,
     );
+    _chatRepo.setActiveConversation(_convId);
+    if (_chatRepo.client != null &&
+        currentUid != null &&
+        currentUid.isNotEmpty) {
+      unawaited(_chatRepo.startRealtimeSync(currentUid));
+    }
     _chatRepo.initConversation(
       conversationId: _convId,
       recipientName: widget.recipientName,
+      recipientRole: widget.recipientRole,
       serviceContext: widget.serviceContext,
       isUrdu: LocalizationService.isUrdu,
     );
     _messages = _chatRepo.getMessages(_convId);
     _chatRepo.addListener(_onChatRepoChanged);
+    _loadCounterpartyDetailsIfNeeded();
+  }
+
+  Future<void> _loadCounterpartyDetailsIfNeeded() async {
+    final targetId = widget.recipientId;
+    if (_chatRepo.client == null ||
+        targetId == null ||
+        targetId.trim().isEmpty) {
+      return;
+    }
+    final profile = await _chatRepo.fetchCounterpartyProfile(targetId);
+    if (!mounted || profile == null) return;
+    setState(() {
+      if (_resolvedName == null ||
+          _resolvedName!.trim().isEmpty ||
+          _resolvedName == 'Household Employer' ||
+          _resolvedName == 'HomeEase User') {
+        _resolvedName = profile.name;
+      }
+      if (_resolvedPhone == null || _resolvedPhone!.trim().isEmpty) {
+        _resolvedPhone = profile.phone;
+      }
+      if ((_resolvedRole ?? '').trim().isEmpty || _resolvedRole == 'User') {
+        _resolvedRole = profile.role;
+      }
+    });
   }
 
   void _onChatRepoChanged() {
@@ -97,31 +157,256 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
 
   @override
   void dispose() {
+    _chatRepo.setActiveConversation(null);
     _chatRepo.removeListener(_onChatRepoChanged);
     _messageController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
 
-  void _sendMessage([String? quickText]) {
+  void _sendMessage([String? quickText, String? attachmentUrl]) {
     final text = quickText ?? _messageController.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty && (attachmentUrl == null || attachmentUrl.isEmpty)) return;
 
     HapticFeedback.lightImpact();
     if (quickText == null) {
       _messageController.clear();
     }
 
+    final currentUser =
+        _chatRepo.client != null ? SupabaseAuthService().currentUser : null;
+
     _chatRepo.sendMessage(
       conversationId: _convId,
       text: text,
       isMe: true,
+      senderId: _currentUserId,
+      senderName: currentUser?.fullName,
+      senderRole: currentUser?.role,
       recipientId: widget.recipientId,
       bookingId: widget.bookingId,
-      autoReply: true,
+      attachmentUrl: attachmentUrl,
+      autoReply: _chatRepo.client == null,
       isUrdu: LocalizationService.isUrdu,
     );
     _scrollToBottom();
+  }
+
+  void _showPhotoPicker() {
+    HapticFeedback.lightImpact();
+    final isUrdu = LocalizationService.isUrdu;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: HomeEaseTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                isUrdu ? 'تصویر بھیجیں' : 'Share Photo in Chat',
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: HomeEaseTheme.brand,
+                ),
+              ),
+              const SizedBox(height: 14),
+              ListTile(
+                leading: Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: HomeEaseTheme.brand.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.camera_alt_rounded,
+                      color: HomeEaseTheme.brand),
+                ),
+                title: Text(
+                  isUrdu ? 'کیمرے سے تصویر لیں' : 'Take Photo (Camera)',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pickAndSendPhoto(ImageSource.camera);
+                },
+              ),
+              const Divider(height: 10),
+              ListTile(
+                leading: Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: HomeEaseTheme.mintSoft,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.photo_library_rounded,
+                      color: HomeEaseTheme.brand),
+                ),
+                title: Text(
+                  isUrdu ? 'گیلری سے منتخب کریں' : 'Choose from Gallery',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pickAndSendPhoto(ImageSource.gallery);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickAndSendPhoto(ImageSource source) async {
+    final picked =
+        await HardwareInteroperability.pickImageWithBytes(source: source);
+    if (picked == null || !mounted) return;
+
+    setState(() => _isUploadingPhoto = true);
+    try {
+      final uploaded = await HardwareInteroperability.uploadPhotoToStorage(
+        filePath: picked.path,
+        bucket: 'chat-attachments',
+        bytes: picked.bytes,
+        strictRemote: true,
+        customClient: _chatRepo.client,
+      );
+      if (!mounted) return;
+      if (uploaded.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(LocalizationService.isUrdu
+                ? 'تصویر اپ لوڈ نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔'
+                : 'Photo upload failed. Please check your connection and try again.'),
+            backgroundColor: HomeEaseTheme.statusConflict,
+          ),
+        );
+        return;
+      }
+      final caption = _messageController.text.trim();
+      _messageController.clear();
+      _sendMessage(caption, uploaded);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Photo upload error: $e'),
+            backgroundColor: HomeEaseTheme.statusConflict,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isUploadingPhoto = false);
+    }
+  }
+
+  void _handleCallTap() {
+    if (widget.onCallPressed != null) {
+      widget.onCallPressed!();
+      return;
+    }
+    final phone = (_resolvedPhone ?? '').trim();
+    if (phone.isNotEmpty) {
+      HardwareInteroperability.dialPhone(phone);
+      return;
+    }
+    if (_chatRepo.client == null) {
+      HardwareInteroperability.dialPhone('+923129845120');
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(LocalizationService.isUrdu
+            ? 'اس صارف کا فون نمبر دستیاب نہیں ہے۔'
+            : 'Phone number is not available for this user.'),
+      ),
+    );
+  }
+
+  void _showFullPhotoDialog(String url) {
+    showDialog(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.black,
+        insetPadding: const EdgeInsets.all(16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        child: Stack(
+          children: [
+            InteractiveViewer(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: _buildAttachmentImage(url, fit: BoxFit.contain),
+              ),
+            ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IconButton(
+                style: IconButton.styleFrom(backgroundColor: Colors.black54),
+                icon: const Icon(Icons.close_rounded, color: Colors.white),
+                onPressed: () => Navigator.pop(ctx),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAttachmentImage(String path, {BoxFit fit = BoxFit.cover}) {
+    if (kIsWeb || path.startsWith('http://') || path.startsWith('https://')) {
+      return Image.network(
+        path,
+        fit: fit,
+        loadingBuilder: (context, child, progress) {
+          if (progress == null) return child;
+          return const SizedBox(
+            height: 150,
+            child: Center(
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: HomeEaseTheme.brand,
+              ),
+            ),
+          );
+        },
+        errorBuilder: (_, __, ___) => const SizedBox(
+          height: 120,
+          child: Center(
+            child: Icon(Icons.broken_image_outlined,
+                color: HomeEaseTheme.muted, size: 32),
+          ),
+        ),
+      );
+    }
+    final file = File(path);
+    if (file.existsSync()) {
+      return Image.file(
+        file,
+        fit: fit,
+        errorBuilder: (_, __, ___) => const SizedBox(
+          height: 120,
+          child: Center(
+            child: Icon(Icons.broken_image_outlined,
+                color: HomeEaseTheme.muted, size: 32),
+          ),
+        ),
+      );
+    }
+    return const SizedBox(
+      height: 120,
+      child: Center(
+        child: Icon(Icons.image_outlined, color: HomeEaseTheme.muted, size: 32),
+      ),
+    );
   }
 
   void _scrollToBottom() {
@@ -141,6 +426,8 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
     final isUrdu = LocalizationService.isUrdu;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final screenHeight = MediaQuery.of(context).size.height;
+    final displayName = _resolvedName ?? widget.recipientName;
+    final displayRole = _resolvedRole ?? widget.recipientRole;
 
     final quickReplies = [
       isUrdu ? 'میں گھر پر موجود ہوں' : 'I am at home',
@@ -177,7 +464,8 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 border: Border(
-                  bottom: BorderSide(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
+                  bottom: BorderSide(
+                      color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
                 ),
               ),
               child: Row(
@@ -188,7 +476,9 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                         radius: 22,
                         backgroundColor: HomeEaseTheme.mintSoft,
                         child: Text(
-                          widget.recipientName.isNotEmpty ? widget.recipientName[0].toUpperCase() : 'W',
+                          displayName.isNotEmpty
+                              ? displayName[0].toUpperCase()
+                              : 'W',
                           style: const TextStyle(
                             color: HomeEaseTheme.brand,
                             fontWeight: FontWeight.w800,
@@ -220,7 +510,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                           children: [
                             Flexible(
                               child: Text(
-                                widget.recipientName,
+                                displayName,
                                 style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w800,
@@ -231,32 +521,32 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                               ),
                             ),
                             const SizedBox(width: 4),
-                            const Icon(Icons.verified_rounded, color: HomeEaseTheme.statusVerified, size: 15),
+                            const Icon(Icons.verified_rounded,
+                                color: HomeEaseTheme.statusVerified, size: 15),
                           ],
                         ),
                         const SizedBox(height: 1),
                         Text(
-                          '${widget.recipientRole} • Abbottabad',
-                          style: const TextStyle(fontSize: 12, color: HomeEaseTheme.muted),
+                          '$displayRole • Abbottabad',
+                          style: const TextStyle(
+                              fontSize: 12, color: HomeEaseTheme.muted),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
-                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                    icon: const Icon(Icons.phone_rounded, color: HomeEaseTheme.brand),
-                    onPressed: () {
-                      if (widget.onCallPressed != null) {
-                        widget.onCallPressed!();
-                      } else {
-                        HardwareInteroperability.dialPhone('+923129845120');
-                      }
-                    },
+                    constraints:
+                        const BoxConstraints(minWidth: 48, minHeight: 48),
+                    icon: const Icon(Icons.phone_rounded,
+                        color: HomeEaseTheme.brand),
+                    onPressed: _handleCallTap,
                     tooltip: LocalizationService.tr('callWorker'),
                   ),
                   IconButton(
-                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                    icon: const Icon(Icons.close_rounded, color: HomeEaseTheme.muted),
+                    constraints:
+                        const BoxConstraints(minWidth: 48, minHeight: 48),
+                    icon: const Icon(Icons.close_rounded,
+                        color: HomeEaseTheme.muted),
                     onPressed: () => Navigator.pop(context),
                     tooltip: LocalizationService.tr('close'),
                   ),
@@ -264,17 +554,65 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
               ),
             ),
 
+            if (_isUploadingPhoto)
+              Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                color: HomeEaseTheme.mintSoft,
+                child: Row(
+                  children: [
+                    const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: HomeEaseTheme.brand,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      isUrdu
+                          ? 'تصویر اپ لوڈ ہو رہی ہے...'
+                          : 'Uploading photo...',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: HomeEaseTheme.brand,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
             // Messages View
             Expanded(
-              child: ListView.builder(
-                controller: _scrollController,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                itemCount: _messages.length,
-                itemBuilder: (context, index) {
-                  final msg = _messages[index];
-                  return _buildMessageBubble(msg);
-                },
-              ),
+              child: _messages.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          isUrdu
+                              ? 'گفتگو شروع کرنے کے لیے نیچے پیغام لکھیں'
+                              : 'Send a message below to start the conversation.',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: HomeEaseTheme.muted,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    )
+                  : ListView.builder(
+                      controller: _scrollController,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 16),
+                      itemCount: _messages.length,
+                      itemBuilder: (context, index) {
+                        final msg = _messages[index];
+                        return _buildMessageBubble(msg);
+                      },
+                    ),
             ),
 
             // Quick Action Chips
@@ -288,7 +626,8 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                 itemBuilder: (context, index) {
                   final reply = quickReplies[index];
                   return ActionChip(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     label: Text(
                       reply,
                       style: const TextStyle(
@@ -299,7 +638,8 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                     ),
                     backgroundColor: HomeEaseTheme.mintSoft,
                     side: BorderSide.none,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16)),
                     onPressed: () => _sendMessage(reply),
                   );
                 },
@@ -312,7 +652,8 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 border: Border(
-                  top: BorderSide(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
+                  top: BorderSide(
+                      color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
                 ),
               ),
               child: SafeArea(
@@ -325,14 +666,13 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                         shape: BoxShape.circle,
                       ),
                       child: IconButton(
-                        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                        icon: const Icon(Icons.mic_none_rounded, color: HomeEaseTheme.muted, size: 22),
-                        tooltip: LocalizationService.tr('voiceNote'),
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(LocalizationService.tr('audioMessagingNote'))),
-                          );
-                        },
+                        key: const Key('chat_attach_photo_button'),
+                        constraints:
+                            const BoxConstraints(minWidth: 48, minHeight: 48),
+                        icon: const Icon(Icons.add_photo_alternate_rounded,
+                            color: HomeEaseTheme.brand, size: 22),
+                        tooltip: isUrdu ? 'تصویر بھیجیں' : 'Attach Photo',
+                        onPressed: _isUploadingPhoto ? null : _showPhotoPicker,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -348,10 +688,12 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                           onSubmitted: (_) => _sendMessage(),
                           decoration: InputDecoration(
                             hintText: LocalizationService.tr('typeMessage'),
-                            hintStyle: const TextStyle(fontSize: 13.5, color: HomeEaseTheme.muted),
+                            hintStyle: const TextStyle(
+                                fontSize: 13.5, color: HomeEaseTheme.muted),
                             border: InputBorder.none,
                             isDense: true,
-                            contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                            contentPadding:
+                                const EdgeInsets.symmetric(vertical: 12),
                           ),
                         ),
                       ),
@@ -366,7 +708,8 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                           color: HomeEaseTheme.brand,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
+                        child: const Icon(Icons.send_rounded,
+                            color: Colors.white, size: 20),
                       ),
                     ),
                   ],
@@ -380,6 +723,8 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
   }
 
   Widget _buildMessageBubble(ChatMessage msg) {
+    final hasAttachment = (msg.attachmentUrl ?? '').trim().isNotEmpty;
+
     if (msg.isMe) {
       return Align(
         alignment: Alignment.centerRight,
@@ -405,20 +750,44 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                msg.text,
-                style: const TextStyle(color: Colors.white, fontSize: 13.5, height: 1.3),
-              ),
+              if (hasAttachment) ...[
+                GestureDetector(
+                  onTap: () => _showFullPhotoDialog(msg.attachmentUrl!),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: ConstrainedBox(
+                      constraints:
+                          const BoxConstraints(maxWidth: 220, maxHeight: 190),
+                      child: _buildAttachmentImage(msg.attachmentUrl!),
+                    ),
+                  ),
+                ),
+                if (msg.text.isNotEmpty) const SizedBox(height: 8),
+              ],
+              if (msg.text.isNotEmpty)
+                Text(
+                  msg.text,
+                  style: const TextStyle(
+                      color: Colors.white, fontSize: 13.5, height: 1.3),
+                ),
               const SizedBox(height: 3),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     msg.time,
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 10),
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.7),
+                        fontSize: 10),
                   ),
                   const SizedBox(width: 4),
-                  const Icon(Icons.done_all_rounded, color: Color(0xFF99F6E4), size: 14),
+                  Icon(
+                    msg.isRead ? Icons.done_all_rounded : Icons.done_rounded,
+                    color: msg.isRead
+                        ? const Color(0xFF99F6E4)
+                        : Colors.white.withValues(alpha: 0.7),
+                    size: 14,
+                  ),
                 ],
               ),
             ],
@@ -439,7 +808,8 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
               bottomRight: Radius.circular(18),
               bottomLeft: Radius.circular(4),
             ),
-            border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
+            border:
+                Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
             boxShadow: [
               BoxShadow(
                 color: const Color(0xFF0F172A).withValues(alpha: 0.04),
@@ -451,14 +821,33 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                msg.text,
-                style: const TextStyle(color: HomeEaseTheme.textPrimary, fontSize: 13.5, height: 1.3),
-              ),
+              if (hasAttachment) ...[
+                GestureDetector(
+                  onTap: () => _showFullPhotoDialog(msg.attachmentUrl!),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: ConstrainedBox(
+                      constraints:
+                          const BoxConstraints(maxWidth: 220, maxHeight: 190),
+                      child: _buildAttachmentImage(msg.attachmentUrl!),
+                    ),
+                  ),
+                ),
+                if (msg.text.isNotEmpty) const SizedBox(height: 8),
+              ],
+              if (msg.text.isNotEmpty)
+                Text(
+                  msg.text,
+                  style: const TextStyle(
+                      color: HomeEaseTheme.textPrimary,
+                      fontSize: 13.5,
+                      height: 1.3),
+                ),
               const SizedBox(height: 3),
               Text(
                 msg.time,
-                style: const TextStyle(color: HomeEaseTheme.muted, fontSize: 10),
+                style:
+                    const TextStyle(color: HomeEaseTheme.muted, fontSize: 10),
               ),
             ],
           ),

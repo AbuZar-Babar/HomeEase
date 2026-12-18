@@ -586,12 +586,16 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                                 ),
                                 onPressed: () {
+                                  final isWorkerView =
+                                      (widget.roleBadge?.toLowerCase() == 'worker') ||
+                                          (SupabaseAuthService().currentUser?.role.toLowerCase() == 'worker');
                                   InAppChatSheet.show(
                                     context,
-                                    recipientId: worker.id,
+                                    recipientId: isWorkerView ? booking.householdId : worker.id,
                                     bookingId: booking.id,
-                                    recipientName: worker.name,
-                                    recipientRole: worker.role,
+                                    recipientName: isWorkerView ? 'Household Employer' : worker.name,
+                                    recipientRole: isWorkerView ? 'Household' : worker.role,
+                                    recipientPhone: isWorkerView ? null : worker.phone,
                                     serviceContext: '${worker.role} Booking',
                                   );
                                 },

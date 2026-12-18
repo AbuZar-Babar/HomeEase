@@ -429,12 +429,14 @@ class HomeEaseBottomNav extends StatelessWidget {
     required this.onTap,
     required this.isWorker,
     this.unreadCount = 0,
+    this.unreadChatCount = 0,
   });
 
   final int currentIndex;
   final ValueChanged<int> onTap;
   final bool isWorker;
   final int unreadCount;
+  final int unreadChatCount;
 
   @override
   Widget build(BuildContext context) {
@@ -456,6 +458,11 @@ class HomeEaseBottomNav extends StatelessWidget {
         activeIcon: Icons.calendar_month_rounded,
         label: isUrdu ? 'بکنگز' : 'Bookings',
       ),
+      _NavItemData(
+        icon: Icons.chat_bubble_outline_rounded,
+        activeIcon: Icons.chat_bubble_rounded,
+        label: isUrdu ? 'پیغامات' : 'Messages',
+      ),
     ];
 
     final workerItems = [
@@ -475,6 +482,11 @@ class HomeEaseBottomNav extends StatelessWidget {
         label: isUrdu ? 'میرے کام' : 'My Jobs',
       ),
       _NavItemData(
+        icon: Icons.chat_bubble_outline_rounded,
+        activeIcon: Icons.chat_bubble_rounded,
+        label: isUrdu ? 'پیغامات' : 'Messages',
+      ),
+      _NavItemData(
         icon: Icons.event_available_outlined,
         activeIcon: Icons.event_available_rounded,
         label: isUrdu ? 'دستیابی' : 'Availability',
@@ -482,6 +494,7 @@ class HomeEaseBottomNav extends StatelessWidget {
     ];
 
     final items = isWorker ? workerItems : householdItems;
+    final bool compact = items.length >= 5;
 
     final disableAnimations = MediaQuery.of(context).disableAnimations;
 
@@ -511,6 +524,12 @@ class HomeEaseBottomNav extends StatelessWidget {
             children: List.generate(items.length, (index) {
               final item = items[index];
               final isSelected = index == currentIndex;
+              final showNotifBadge = !isSelected &&
+                  unreadCount > 0 &&
+                  ((!isWorker && index == 2) || (isWorker && index == 0));
+              final showChatBadge = !isSelected &&
+                  unreadChatCount > 0 &&
+                  index == 3;
 
               return Semantics(
                 label: item.label,
@@ -523,7 +542,9 @@ class HomeEaseBottomNav extends StatelessWidget {
                     duration: const Duration(milliseconds: 240),
                     curve: Curves.easeOutCubic,
                     padding: EdgeInsets.symmetric(
-                      horizontal: isSelected ? 18 : 12,
+                      horizontal: isSelected
+                          ? (compact ? 12 : 16)
+                          : (compact ? 8 : 12),
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
@@ -544,15 +565,15 @@ class HomeEaseBottomNav extends StatelessWidget {
                               color: isSelected
                                   ? Colors.white
                                   : HomeEaseTheme.muted,
-                              size: 22,
+                              size: 21,
                             ),
                             if (isSelected) ...[
-                              const SizedBox(width: 6),
+                              const SizedBox(width: 5),
                               Text(
                                 item.label,
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 12.5,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: -0.2,
                                 ),
@@ -560,7 +581,28 @@ class HomeEaseBottomNav extends StatelessWidget {
                             ],
                           ],
                         ),
-                        if (!isSelected && unreadCount > 0 && ((!isWorker && index == 2) || (isWorker && index == 0)))
+                        if (showChatBadge)
+                          Positioned(
+                            top: -5,
+                            right: -7,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 5, vertical: 1),
+                              decoration: BoxDecoration(
+                                color: HomeEaseTheme.statusConflict,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                unreadChatCount > 9 ? '9+' : '$unreadChatCount',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          )
+                        else if (showNotifBadge)
                           Positioned(
                             top: -2,
                             right: -3,

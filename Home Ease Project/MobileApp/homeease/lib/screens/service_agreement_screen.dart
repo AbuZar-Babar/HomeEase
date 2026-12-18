@@ -15,6 +15,7 @@ import '../theme/home_ease_theme.dart';
 import '../widgets/app_scaffold.dart';
 import '../widgets/digital_receipt_dialog.dart';
 import '../widgets/home_ease_widgets.dart';
+import '../widgets/in_app_chat_sheet.dart';
 import '../widgets/p2p_payment_sheet.dart';
 import '../widgets/payment_gateway_sheet.dart';
 
@@ -648,6 +649,40 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                       color: HomeEaseTheme.text,
                     ),
                   ),
+                  if (isAccepted || isInProgress || isCompleted || isDisputed) ...[
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        key: const Key('agreement_chat_button'),
+                        onPressed: () {
+                          InAppChatSheet.show(
+                            context,
+                            recipientId: isWorker ? booking.householdId : worker.id,
+                            bookingId: booking.id,
+                            recipientName: isWorker ? 'Household Employer' : worker.name,
+                            recipientRole: isWorker ? 'Household' : worker.role,
+                            recipientPhone: isWorker ? null : worker.phone,
+                            serviceContext: '${worker.role} Booking',
+                          );
+                        },
+                        icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+                        label: Text(
+                          isUrdu
+                              ? (isWorker ? 'گھریلو صارف سے چیٹ کریں' : 'ورکر سے چیٹ کریں')
+                              : (isWorker ? 'Chat with Household' : 'Chat with Worker'),
+                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: HomeEaseTheme.brand,
+                          backgroundColor: HomeEaseTheme.mintSoft,
+                          side: BorderSide(color: HomeEaseTheme.brand.withValues(alpha: 0.35)),
+                          minimumSize: const Size(double.infinity, 48),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

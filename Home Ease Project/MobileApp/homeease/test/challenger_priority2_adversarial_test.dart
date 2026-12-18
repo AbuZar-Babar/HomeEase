@@ -956,10 +956,10 @@ void main() {
       expect(callBtn.constraints?.minWidth ?? 0, greaterThanOrEqualTo(48.0));
       expect(callBtn.constraints?.minHeight ?? 0, greaterThanOrEqualTo(48.0));
 
-      // 3. Mic button
-      final micBtn = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.mic_none_rounded));
-      expect(micBtn.constraints?.minWidth ?? 0, greaterThanOrEqualTo(48.0));
-      expect(micBtn.constraints?.minHeight ?? 0, greaterThanOrEqualTo(48.0));
+      // 3. Attach photo button (replaced stub mic button)
+      final photoBtn = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.add_photo_alternate_rounded));
+      expect(photoBtn.constraints?.minWidth ?? 0, greaterThanOrEqualTo(48.0));
+      expect(photoBtn.constraints?.minHeight ?? 0, greaterThanOrEqualTo(48.0));
 
       // 4. Send button
       final sendSize = tester.getSize(find.ancestor(of: find.byIcon(Icons.send_rounded), matching: find.byType(Container)).first);

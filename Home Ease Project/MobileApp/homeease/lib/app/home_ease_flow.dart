@@ -4,6 +4,7 @@ import '../services/supabase_auth_service.dart';
 import '../services/worker_repository.dart';
 import '../services/job_repository.dart';
 import '../services/booking_repository.dart';
+import '../services/chat_repository.dart';
 import '../services/dispute_repository.dart';
 import '../services/localization_service.dart';
 import '../models/worker_profile.dart';
@@ -11,6 +12,7 @@ import '../screens/booking_request_screen.dart';
 import '../screens/bookings_history_screen.dart';
 import '../screens/dispute_report_screen.dart';
 import '../screens/home_search_screen.dart';
+import '../screens/messages_inbox_screen.dart';
 import '../screens/notifications_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/post_job_screen.dart';
@@ -131,6 +133,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
   }
 
   Future<void> _handleLogout() async {
+    ChatRepository.instance.clearSession();
     await SupabaseAuthService().signOut();
     if (!mounted) return;
     setState(() {
@@ -190,6 +193,8 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
         return 1;
       case AppStage.bookingsHistory:
         return 2;
+      case AppStage.messagesInbox:
+        return 3;
       default:
         return 0;
     }
@@ -206,6 +211,9 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
       case 2:
         _goTo(AppStage.bookingsHistory);
         break;
+      case 3:
+        _goTo(AppStage.messagesInbox);
+        break;
     }
   }
 
@@ -217,8 +225,10 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
         return 1;
       case AppStage.bookingsHistory:
         return 2;
-      case AppStage.workerAvailability:
+      case AppStage.messagesInbox:
         return 3;
+      case AppStage.workerAvailability:
+        return 4;
       default:
         return 0;
     }
@@ -236,6 +246,9 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
         _goTo(AppStage.bookingsHistory);
         break;
       case 3:
+        _goTo(AppStage.messagesInbox);
+        break;
+      case 4:
         _goTo(AppStage.workerAvailability);
         break;
     }
@@ -250,24 +263,34 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
       final isRootWorkerStage = _stage == AppStage.workerDashboard ||
           _stage == AppStage.workerJobFeed ||
           _stage == AppStage.bookingsHistory ||
+          _stage == AppStage.messagesInbox ||
           _stage == AppStage.workerAvailability;
       if (!isRootWorkerStage) return null;
-      return HomeEaseBottomNav(
-        currentIndex: _getWorkerTabIndex(_stage),
-        onTap: _onWorkerTabTapped,
-        isWorker: true,
-        unreadCount: _getUnreadNotificationsCount(),
+      return ListenableBuilder(
+        listenable: ChatRepository.instance,
+        builder: (context, _) => HomeEaseBottomNav(
+          currentIndex: _getWorkerTabIndex(_stage),
+          onTap: _onWorkerTabTapped,
+          isWorker: true,
+          unreadCount: _getUnreadNotificationsCount(),
+          unreadChatCount: ChatRepository.instance.unreadTotal,
+        ),
       );
     } else {
       final isRootHouseholdStage = _stage == AppStage.homeSearch ||
           _stage == AppStage.postJob ||
-          _stage == AppStage.bookingsHistory;
+          _stage == AppStage.bookingsHistory ||
+          _stage == AppStage.messagesInbox;
       if (!isRootHouseholdStage) return null;
-      return HomeEaseBottomNav(
-        currentIndex: _getHouseholdTabIndex(_stage),
-        onTap: _onHouseholdTabTapped,
-        isWorker: false,
-        unreadCount: _getUnreadNotificationsCount(),
+      return ListenableBuilder(
+        listenable: ChatRepository.instance,
+        builder: (context, _) => HomeEaseBottomNav(
+          currentIndex: _getHouseholdTabIndex(_stage),
+          onTap: _onHouseholdTabTapped,
+          isWorker: false,
+          unreadCount: _getUnreadNotificationsCount(),
+          unreadChatCount: ChatRepository.instance.unreadTotal,
+        ),
       );
     }
   }
@@ -345,6 +368,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
           await _syncWorkerVerificationStatus();
         }
         await NotificationService().fetchNotifications(userId: user.id);
+        await ChatRepository.instance.startRealtimeSync(user.id);
         await _loadLiveBookings();
       }
     } catch (e) {
@@ -404,6 +428,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
               await _syncWorkerVerificationStatus();
               await _loadLiveBookings();
               await NotificationService().fetchNotifications(userId: user.id);
+              await ChatRepository.instance.startRealtimeSync(user.id);
               if (!mounted) return;
               _goTo(AppStage.workerDashboard, clearHistory: true);
             } else {
@@ -412,6 +437,9 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
               });
               await _loadLiveBookings();
               await NotificationService().fetchNotifications(userId: user?.id);
+              if (user != null) {
+                await ChatRepository.instance.startRealtimeSync(user.id);
+              }
               if (!mounted) return;
               _goTo(AppStage.homeSearch, clearHistory: true);
             }
@@ -433,6 +461,9 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
             await _loadLiveBookings();
             await _loadLiveWorkers();
             await NotificationService().fetchNotifications(userId: user?.id);
+            if (user != null) {
+              await ChatRepository.instance.startRealtimeSync(user.id);
+            }
             if (!mounted) return;
             _goTo(AppStage.homeSearch, clearHistory: true);
           },
@@ -445,6 +476,9 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
             await _loadLiveBookings();
             await _loadLiveJobs();
             await NotificationService().fetchNotifications(userId: user?.id);
+            if (user != null) {
+              await ChatRepository.instance.startRealtimeSync(user.id);
+            }
             if (!mounted) return;
             _goTo(AppStage.workerDashboard, clearHistory: true);
           },
@@ -503,6 +537,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
               });
               await _loadLiveBookings();
               await NotificationService().fetchNotifications(userId: createdUser.id);
+              await ChatRepository.instance.startRealtimeSync(createdUser.id);
               if (!mounted) return;
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -1310,6 +1345,20 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
           onLogout: _handleLogout,
         );
 
+      case AppStage.messagesInbox:
+        final user = SupabaseAuthService().currentUser;
+        final isWorker = (_currentUserRole.toLowerCase() == 'worker') ||
+            (user?.role.toLowerCase() == 'worker');
+        return MessagesInboxScreen(
+          currentUserId: user?.id,
+          roleBadge: isWorker ? 'Worker' : 'Household',
+          onToggleLanguage: () => setState(() {}),
+          onOpenNotifications: () => NotificationModalSheet.show(context),
+          unreadNotificationsCount: _getUnreadNotificationsCount(),
+          onLogout: _handleLogout,
+          bottomNavigationBar: _buildBottomNav(),
+        );
+
       case AppStage.adminDashboard:
         return AdminDashboardScreen(
           onLogout: () async {
@@ -1348,6 +1397,7 @@ enum AppStage {
   notifications,
   postJob,
   workerJobFeed,
+  messagesInbox,
   profile,
   adminDashboard,
 }
