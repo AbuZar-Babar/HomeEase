@@ -41,8 +41,10 @@ class BrandMark extends StatelessWidget {
           width: size,
           height: size,
           padding: EdgeInsets.all(size * 0.14),
-          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-          child: Image.asset('assets/images/homeease_icon.png', fit: BoxFit.contain),
+          decoration:
+              const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+          child: Image.asset('assets/images/homeease_icon.png',
+              fit: BoxFit.contain),
         ),
       );
     }
@@ -51,12 +53,14 @@ class BrandMark extends StatelessWidget {
       image: true,
       child: Container(
         height: height,
-        padding: EdgeInsets.symmetric(horizontal: height * 0.3, vertical: height * 0.14),
+        padding: EdgeInsets.symmetric(
+            horizontal: height * 0.3, vertical: height * 0.14),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
         ),
-        child: Image.asset('assets/images/homeease_logo.png', fit: BoxFit.contain),
+        child:
+            Image.asset('assets/images/homeease_logo.png', fit: BoxFit.contain),
       ),
     );
   }
@@ -113,11 +117,14 @@ class RoundIconButton extends StatelessWidget {
                       right: 6,
                       top: 6,
                       child: Container(
-                        constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                        constraints:
+                            const BoxConstraints(minWidth: 18, minHeight: 18),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 5, vertical: 2),
                         decoration: BoxDecoration(
                           color: HomeEaseTheme.coral,
-                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
+                          borderRadius:
+                              BorderRadius.circular(HomeEaseTheme.radiusSmall),
                           border: Border.all(color: fill, width: 1.5),
                         ),
                         child: Center(
@@ -200,7 +207,8 @@ class PageHeader extends StatelessWidget {
                     caption!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: HomeEaseTheme.onDarkMuted),
+                    style: const TextStyle(
+                        fontSize: 12, color: HomeEaseTheme.onDarkMuted),
                   ),
                 Text(
                   name,
@@ -240,7 +248,8 @@ class PageHeader extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             subtitle!,
-            style: const TextStyle(color: HomeEaseTheme.onDarkMuted, fontSize: 14, height: 1.4),
+            style: const TextStyle(
+                color: HomeEaseTheme.onDarkMuted, fontSize: 14, height: 1.4),
           ),
         ],
       ],
@@ -250,11 +259,17 @@ class PageHeader extends StatelessWidget {
 
 /// A small status chip: coloured dot and label on a tinted pill.
 class StatusPill extends StatelessWidget {
-  const StatusPill({super.key, required this.label, required this.color, this.icon, this.dense = false});
+  const StatusPill(
+      {super.key,
+      required this.label,
+      required this.color,
+      this.icon,
+      this.dense = false});
 
   /// A pill coloured for a booking / job / verification status string
   /// (pending, accepted, in_progress, completed, paid, disputed, rejected...).
-  factory StatusPill.status(String status, {Key? key, String? label, bool dense = false}) {
+  factory StatusPill.status(String status,
+      {Key? key, String? label, bool dense = false}) {
     return StatusPill(
       key: key,
       label: label ?? status,
@@ -309,7 +324,8 @@ class StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: dense ? 8 : 10, vertical: dense ? 3 : 5),
+      padding: EdgeInsets.symmetric(
+          horizontal: dense ? 8 : 10, vertical: dense ? 3 : 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
@@ -382,19 +398,23 @@ class StatTile extends StatelessWidget {
           Container(
             width: compact ? 32 : 38,
             height: compact ? 32 : 38,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.16), shape: BoxShape.circle),
+            decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.16), shape: BoxShape.circle),
             child: Icon(icon, size: compact ? 17 : 20, color: color),
           ),
           SizedBox(height: compact ? 8 : 12),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: compact ? 17 : 22,
-              fontWeight: FontWeight.w800,
-              color: HomeEaseTheme.onDark,
-              letterSpacing: -0.4,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: compact ? 17 : 22,
+                fontWeight: FontWeight.w800,
+                color: HomeEaseTheme.onDark,
+                letterSpacing: -0.4,
+              ),
             ),
           ),
           const SizedBox(height: 2),
@@ -402,7 +422,10 @@ class StatTile extends StatelessWidget {
             label,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: compact ? 11.5 : 12.5, color: HomeEaseTheme.onDarkMuted, fontWeight: FontWeight.w500),
+            style: TextStyle(
+                fontSize: compact ? 11.5 : 12.5,
+                color: HomeEaseTheme.onDarkMuted,
+                fontWeight: FontWeight.w500),
           ),
           if (caption != null) ...[
             const SizedBox(height: 4),
@@ -410,7 +433,8 @@ class StatTile extends StatelessWidget {
               caption!,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11, color: HomeEaseTheme.onDarkMuted, height: 1.3),
+              style: const TextStyle(
+                  fontSize: 11, color: HomeEaseTheme.onDarkMuted, height: 1.3),
             ),
           ],
         ],
@@ -458,7 +482,9 @@ class CategoryTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected ? HomeEaseTheme.surfaceHigh : HomeEaseTheme.surface,
             borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
-            border: Border.all(color: selected ? HomeEaseTheme.coral : Colors.transparent, width: 1.5),
+            border: Border.all(
+                color: selected ? HomeEaseTheme.coral : Colors.transparent,
+                width: 1.5),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -562,24 +588,39 @@ class HEChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 18, fill: selected ? 1 : 0, color: selected ? Colors.white : (iconColor ?? HomeEaseTheme.onDarkMuted)),
+                Icon(icon,
+                    size: 18,
+                    fill: selected ? 1 : 0,
+                    color: selected
+                        ? Colors.white
+                        : (iconColor ?? HomeEaseTheme.onDarkMuted)),
                 const SizedBox(width: 6),
               ],
               Text(
                 label,
-                style: TextStyle(color: fg, fontWeight: selected ? FontWeight.w700 : FontWeight.w500, fontSize: 13.5),
+                style: TextStyle(
+                    color: fg,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    fontSize: 13.5),
               ),
               if (count != null && count! > 0) ...[
                 const SizedBox(width: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                   decoration: BoxDecoration(
-                    color: selected ? Colors.white.withValues(alpha: 0.25) : HomeEaseTheme.coral,
-                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
+                    color: selected
+                        ? Colors.white.withValues(alpha: 0.25)
+                        : HomeEaseTheme.coral,
+                    borderRadius:
+                        BorderRadius.circular(HomeEaseTheme.radiusPill),
                   ),
                   child: Text(
                     count! > 99 ? '99+' : '$count',
-                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
@@ -633,7 +674,8 @@ class SegmentedTabs extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     color: HomeEaseTheme.coral,
-                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
+                    borderRadius:
+                        BorderRadius.circular(HomeEaseTheme.radiusPill),
                   ),
                 ),
               ),
@@ -645,7 +687,8 @@ class SegmentedTabs extends StatelessWidget {
                         button: true,
                         selected: i == index,
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
+                          borderRadius:
+                              BorderRadius.circular(HomeEaseTheme.radiusPill),
                           onTap: () {
                             if (i == index) return;
                             HapticFeedback.selectionClick();
@@ -653,15 +696,20 @@ class SegmentedTabs extends StatelessWidget {
                           },
                           child: Center(
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 6),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 6),
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(
                                   labels[i],
                                   maxLines: 1,
                                   style: TextStyle(
-                                    color: i == index ? Colors.white : HomeEaseTheme.onDarkMuted,
-                                    fontWeight: i == index ? FontWeight.w700 : FontWeight.w500,
+                                    color: i == index
+                                        ? Colors.white
+                                        : HomeEaseTheme.onDarkMuted,
+                                    fontWeight: i == index
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
                                     fontSize: 14,
                                   ),
                                 ),
@@ -719,23 +767,30 @@ class SelectCard extends StatelessWidget {
           curve: HomeEaseTheme.curveEmphasized,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: selected ? Color.alphaBlend(color.withValues(alpha: 0.16), HomeEaseTheme.surface) : HomeEaseTheme.surface,
+            color: selected
+                ? Color.alphaBlend(
+                    color.withValues(alpha: 0.16), HomeEaseTheme.surface)
+                : HomeEaseTheme.surface,
             borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
-            border: Border.all(color: selected ? color : Colors.transparent, width: 1.5),
+            border: Border.all(
+                color: selected ? color : Colors.transparent, width: 1.5),
           ),
           child: Row(
             children: [
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(color: color.withValues(alpha: selected ? 0.3 : 0.14), shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                    color: color.withValues(alpha: selected ? 0.3 : 0.14),
+                    shape: BoxShape.circle),
                 child: icon != null
                     ? Icon(icon, size: 20, color: color, fill: selected ? 1 : 0)
                     : Center(
                         child: Container(
                           width: 12,
                           height: 12,
-                          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                          decoration: BoxDecoration(
+                              color: color, shape: BoxShape.circle),
                         ),
                       ),
               ),
@@ -746,12 +801,18 @@ class SelectCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(color: HomeEaseTheme.onDark, fontSize: 15.5, fontWeight: FontWeight.w700),
+                      style: const TextStyle(
+                          color: HomeEaseTheme.onDark,
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       hint,
-                      style: const TextStyle(color: HomeEaseTheme.onDarkMuted, fontSize: 12.5, height: 1.3),
+                      style: const TextStyle(
+                          color: HomeEaseTheme.onDarkMuted,
+                          fontSize: 12.5,
+                          height: 1.3),
                     ),
                   ],
                 ),
@@ -760,8 +821,15 @@ class SelectCard extends StatelessWidget {
               AnimatedSwitcher(
                 duration: reduce ? Duration.zero : HomeEaseTheme.animFast,
                 child: selected
-                    ? Icon(HomeEaseIcons.checkCircle, key: const ValueKey(true), color: color, fill: 1, size: 24)
-                    : const Icon(HomeEaseIcons.radioButtonUnchecked, key: ValueKey(false), color: HomeEaseTheme.hairline, size: 24),
+                    ? Icon(HomeEaseIcons.checkCircle,
+                        key: const ValueKey(true),
+                        color: color,
+                        fill: 1,
+                        size: 24)
+                    : const Icon(HomeEaseIcons.radioButtonUnchecked,
+                        key: ValueKey(false),
+                        color: HomeEaseTheme.hairline,
+                        size: 24),
               ),
             ],
           ),
@@ -806,8 +874,16 @@ class InfoBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (title != null)
-                  Text(title!, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 13.5)),
-                Text(message, style: const TextStyle(color: HomeEaseTheme.onDark, fontSize: 12.5, height: 1.35)),
+                  Text(title!,
+                      style: TextStyle(
+                          color: color,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13.5)),
+                Text(message,
+                    style: const TextStyle(
+                        color: HomeEaseTheme.onDark,
+                        fontSize: 12.5,
+                        height: 1.35)),
               ],
             ),
           ),

@@ -26,6 +26,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../theme/home_ease_icons.dart';
+import '../models/service_category.dart';
+import '../widgets/ui_kit.dart';
 
 class WorkerDashboardScreen extends StatefulWidget {
   const WorkerDashboardScreen({
@@ -889,61 +891,41 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                   child: CircularProgressIndicator(strokeWidth: 2, color: HomeEaseTheme.brand),
                 ),
               ),
-            IconButton(
-              icon: const Icon(HomeEaseIcons.refresh, color: HomeEaseTheme.brand, size: 20),
-              visualDensity: VisualDensity.compact,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              onPressed: () async {
+            const SizedBox(width: 8),
+            RoundIconButton(
+              icon: HomeEaseIcons.refresh,
+              semanticLabel: 'Refresh',
+              tooltip: 'Refresh',
+              onTap: () async {
                 await _fetchLiveWorkerBookings();
                 if (widget.onRefresh != null) {
                   await widget.onRefresh!();
                 }
               },
-              tooltip: 'Refresh',
             ),
           ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Verification Status Banner
+            // Verification banner, only when there is something to do.
             if (widget.verificationStatus != 'Verified')
               Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: HomeEaseCard(
-                  color: HomeEaseTheme.surfaceHigh, // Amber 50
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    children: [
-                      const Icon(HomeEaseIcons.warning, color: HomeEaseTheme.statusPending, size: 28),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              widget.verificationStatus == 'PendingVerification'
-                                  ? (isUrdu ? 'تصدیق کا عمل جاری ہے' : 'Verification In-Review')
-                                  : (isUrdu ? 'پروفائل غیر تصدیق شدہ' : 'Profile Unverified'),
-                              style: const TextStyle(fontWeight: FontWeight.bold, color: HomeEaseTheme.statusPending, fontSize: 14),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              widget.verificationStatus == 'PendingVerification'
-                                  ? (isUrdu
-                                      ? 'ایڈمن آپ کی تفصیلات کا جائزہ لے رہا ہے۔ تصدیق کے بعد آپ تلاش میں ظاہر ہوں گے۔'
-                                      : 'Admin is reviewing your details. Once verified, you will appear in search results.')
-                                  : (isUrdu
-                                      ? 'براہ کرم تصدیق کے لیے اپنی پروفائل اور شناختی کارڈ کی کاپی جمع کرائیں۔'
-                                      : 'Please submit your profile and CNIC copy for verification.'),
-                              style: const TextStyle(fontSize: 11, color: HomeEaseTheme.textSecondary),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                padding: const EdgeInsets.only(bottom: 20),
+                child: InfoBanner(
+                  icon: widget.verificationStatus == 'PendingVerification'
+                      ? HomeEaseIcons.hourglassTop
+                      : HomeEaseIcons.warning,
+                  title: widget.verificationStatus == 'PendingVerification'
+                      ? (isUrdu ? 'تصدیق کا عمل جاری ہے' : 'Verification In-Review')
+                      : (isUrdu ? 'پروفائل غیر تصدیق شدہ' : 'Profile Unverified'),
+                  message: widget.verificationStatus == 'PendingVerification'
+                      ? (isUrdu
+                          ? 'ایڈمن آپ کی تفصیلات کا جائزہ لے رہا ہے۔ تصدیق کے بعد آپ تلاش میں ظاہر ہوں گے۔'
+                          : 'Admin is reviewing your details. Once verified, you will appear in search results.')
+                      : (isUrdu
+                          ? 'براہ کرم تصدیق کے لیے اپنی پروفائل اور شناختی کارڈ کی کاپی جمع کرائیں۔'
+                          : 'Please submit your profile and CNIC copy for verification.'),
                 ),
               ),
 
@@ -971,18 +953,38 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                         child: Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: HomeEaseTheme.card,
+                            color: HomeEaseTheme.surfaceHigh,
                             borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
-                            border: Border.all(color: HomeEaseTheme.outline),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
                                 children: [
-                                  Icon(
-                                    LocalizationService.getCategoryIcon(booking.serviceCategoryId),
-                                    color: HomeEaseTheme.brand,
+                                  Container(
+
+                                    width: 40,
+
+                                    height: 40,
+
+                                    decoration: BoxDecoration(
+
+                                      color: ServiceCategory.of(booking.serviceCategoryId).tint,
+
+                                      shape: BoxShape.circle,
+
+                                    ),
+
+                                    child: Icon(
+
+                                      ServiceCategory.of(booking.serviceCategoryId).icon,
+
+                                      color: ServiceCategory.of(booking.serviceCategoryId).color,
+
+                                      size: 20,
+
+                                    ),
+
                                   ),
                                   const SizedBox(width: 10),
                                   Expanded(
@@ -1312,19 +1314,38 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                         child: Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: HomeEaseTheme.card,
+                            color: HomeEaseTheme.surfaceHigh,
                             borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
-                            border: Border.all(color: HomeEaseTheme.outline),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
                                 children: [
-                                  Icon(
-                                    LocalizationService.getCategoryIcon(booking.serviceCategoryId),
-                                    color: HomeEaseTheme.brand,
-                                    size: 22,
+                                  Container(
+
+                                    width: 40,
+
+                                    height: 40,
+
+                                    decoration: BoxDecoration(
+
+                                      color: ServiceCategory.of(booking.serviceCategoryId).tint,
+
+                                      shape: BoxShape.circle,
+
+                                    ),
+
+                                    child: Icon(
+
+                                      ServiceCategory.of(booking.serviceCategoryId).icon,
+
+                                      color: ServiceCategory.of(booking.serviceCategoryId).color,
+
+                                      size: 20,
+
+                                    ),
+
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(
@@ -1468,8 +1489,8 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: HomeEaseTheme.brand.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
+                          color: HomeEaseTheme.brand.withValues(alpha: 0.16),
+                          shape: BoxShape.circle,
                         ),
                         child: const Icon(HomeEaseIcons.insights, color: HomeEaseTheme.brand, size: 22),
                       ),
@@ -1493,53 +1514,42 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                           ],
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: HomeEaseTheme.mintSoft,
-                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
-                          border: Border.all(color: const Color(0xFF99F6E4)),
-                        ),
-                        child: Text(
-                          'PKR ${grossEarnings.toStringAsFixed(0)}',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w900,
-                            color: HomeEaseTheme.brand,
-                          ),
-                        ),
+                      Text(
+                        'PKR ${grossEarnings.toStringAsFixed(0)}',
+                        style: HomeEaseTheme.serif(size: 20, weight: FontWeight.w600),
                       ),
                     ],
                   ),
                   const SizedBox(height: 14),
-                  const Divider(height: 1, color: HomeEaseTheme.outline),
-                  const SizedBox(height: 14),
                   Row(
                     children: [
                       Expanded(
-                        child: _MetricTile(
+                        child: StatTile(
+                          compact: true,
                           label: LocalizationService.tr('grossEarnings'),
                           value: 'PKR ${grossEarnings.toStringAsFixed(0)}',
                           icon: HomeEaseIcons.payments,
                           color: HomeEaseTheme.brand,
                         ),
                       ),
-                      Container(width: 1, height: 38, color: HomeEaseTheme.outline),
+                      const SizedBox(width: 8),
                       Expanded(
-                        child: _MetricTile(
+                        child: StatTile(
+                          compact: true,
                           label: LocalizationService.tr('completedTasks'),
                           value: '$completedTasks',
                           icon: HomeEaseIcons.taskAlt,
                           color: HomeEaseTheme.statusVerified,
                         ),
                       ),
-                      Container(width: 1, height: 38, color: HomeEaseTheme.outline),
+                      const SizedBox(width: 8),
                       Expanded(
-                        child: _MetricTile(
+                        child: StatTile(
+                          compact: true,
                           label: LocalizationService.tr('averageYield'),
                           value: 'PKR ${averageYield.toStringAsFixed(0)}',
                           icon: HomeEaseIcons.trendingUp,
-                          color: const Color(0xFF0284C7),
+                          color: HomeEaseTheme.statusInfo,
                         ),
                       ),
                     ],
@@ -1735,17 +1745,16 @@ class _SummaryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color,
+        color: HomeEaseTheme.onSurfaceFill(color) == HomeEaseTheme.surfaceHigh ? HomeEaseTheme.surface : color,
         borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
-        border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.8)),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
+              color: iconColor.withValues(alpha: 0.16),
+              shape: BoxShape.circle,
             ),
             child: Icon(icon, color: iconColor, size: 22),
           ),
@@ -1767,51 +1776,6 @@ class _SummaryCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _MetricTile extends StatelessWidget {
-  const _MetricTile({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.color,
-  });
-
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 14, color: color),
-            const SizedBox(width: 4),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                color: color,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 10.5, color: HomeEaseTheme.textSecondary, fontWeight: FontWeight.w600),
-          textAlign: TextAlign.center,
-        ),
-      ],
     );
   }
 }
