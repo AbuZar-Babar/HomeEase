@@ -16,6 +16,7 @@ import 'package:homeease/services/dispute_repository.dart';
 import 'package:homeease/services/hardware_interoperability.dart';
 import 'package:homeease/services/localization_service.dart';
 import 'package:homeease/services/worker_repository.dart';
+import 'package:homeease/widgets/ui_kit.dart';
 import 'package:homeease/widgets/home_ease_widgets.dart';
 
 // ============================================================================
@@ -686,9 +687,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // Select multiple days in non-consecutive order
-      final tueChip = find.widgetWithText(ChoiceChip, 'Tue');
-      final friChip = find.widgetWithText(ChoiceChip, 'Fri');
-      final wedChip = find.widgetWithText(ChoiceChip, 'Wed');
+      final tueChip = find.text('Tue');
+      final friChip = find.text('Fri');
+      final wedChip = find.text('Wed');
 
       await tester.tap(tueChip);
       await tester.pumpAndSettle();
@@ -698,7 +699,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap Busy radio option
-      final busyTile = find.widgetWithText(RadioListTile<String>, 'Busy / Booked out');
+      final busyTile = find.widgetWithText(SelectCard, 'Busy / Booked out');
       expect(busyTile, findsOneWidget);
       await tester.tap(busyTile);
       await tester.pumpAndSettle();

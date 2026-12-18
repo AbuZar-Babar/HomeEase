@@ -12,6 +12,7 @@ import 'package:homeease/services/dispute_repository.dart';
 import 'package:homeease/services/localization_service.dart';
 import 'package:homeease/services/worker_repository.dart';
 import 'package:homeease/widgets/animated_scale_button.dart';
+import 'package:homeease/widgets/ui_kit.dart';
 import 'package:homeease/widgets/home_ease_widgets.dart';
 
 class DelayedWorkerRepository extends Fake implements WorkerRepository {
@@ -261,7 +262,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Toggle 'Sat' day slot chip to add Saturday
-      final satChip = find.widgetWithText(ChoiceChip, 'Sat');
+      final satChip = find.text('Sat');
       expect(satChip, findsOneWidget);
       await tester.tap(satChip);
       await tester.pumpAndSettle();
@@ -535,8 +536,8 @@ void main() {
       final saveRenderBox = tester.renderObject<RenderBox>(saveBtnFinder);
       expect(saveRenderBox.size.height, greaterThanOrEqualTo(48.0));
 
-      // 4. Verify RadioListTiles enforce >= 48 dp height
-      final radioTiles = find.byType(RadioListTile<String>);
+      // 4. Verify the status cards enforce >= 48 dp height
+      final radioTiles = find.byType(SelectCard);
       expect(radioTiles, findsNWidgets(3));
       for (final radioElement in radioTiles.evaluate()) {
         final renderBox = radioElement.renderObject as RenderBox?;

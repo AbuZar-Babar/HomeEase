@@ -537,12 +537,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Inspect ChoiceChips
-      final chips = find.byType(ChoiceChip);
-      expect(chips, findsWidgets);
+      // Inspect the round work-day toggles
+      final chips = find.byWidgetPredicate(
+        (w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('day_'),
+      );
+      expect(chips, findsNWidgets(7));
 
       for (final chip in chips.evaluate()) {
-        final renderBox = chip.findAncestorRenderObjectOfType<RenderBox>();
+        final renderBox = chip.renderObject as RenderBox?;
         if (renderBox != null && renderBox.hasSize) {
           expect(renderBox.size.height, greaterThanOrEqualTo(40.0));
         }

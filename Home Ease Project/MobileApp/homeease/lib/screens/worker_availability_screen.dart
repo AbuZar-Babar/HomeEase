@@ -6,6 +6,9 @@ import '../theme/home_ease_theme.dart';
 import '../widgets/app_scaffold.dart';
 import '../widgets/home_ease_widgets.dart';
 import '../theme/home_ease_icons.dart';
+import '../theme/home_ease_motion.dart';
+import '../widgets/animated_scale_button.dart';
+import '../widgets/ui_kit.dart';
 
 class WorkerAvailabilityScreen extends StatefulWidget {
   const WorkerAvailabilityScreen({
@@ -80,9 +83,54 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
     });
   }
 
+  void _setDays(Iterable<String> days) {
+    HapticFeedback.selectionClick();
+    setState(() => _selectedSlots = Set.from(days));
+  }
+
+  static const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+
+  /// "Mon–Fri", "Mon, Wed, Sat", "Every day" or "No days selected".
+  String _summary(bool isUrdu) {
+    final days = _daysOfWeek.where(_selectedSlots.contains).toList();
+    String name(String d) => isUrdu ? (_urduDays[d] ?? d) : d;
+    if (days.isEmpty) return isUrdu ? 'کوئی دن منتخب نہیں' : 'No days selected';
+    if (days.length == 7) return isUrdu ? 'ہر روز دستیاب' : 'Available every day';
+    final idx = days.map(_daysOfWeek.indexOf).toList();
+    final consecutive = idx.length > 2 && idx.last - idx.first == idx.length - 1;
+    final text = consecutive ? '${name(days.first)}–${name(days.last)}' : days.map(name).join(isUrdu ? '، ' : ', ');
+    return isUrdu ? 'دستیاب: $text' : 'Available $text';
+  }
+
   @override
   Widget build(BuildContext context) {
     final isUrdu = LocalizationService.isUrdu;
+    final verified = widget.verificationStatus == 'Verified';
+    final pendingReview = widget.verificationStatus == 'PendingVerification';
+
+    final statuses = [
+      (
+        value: 'Available today',
+        title: isUrdu ? 'آج دستیاب ہے' : 'Available Today',
+        hint: isUrdu ? 'گھرانے آپ کو ڈھونڈ کر بک کر سکتے ہیں۔' : 'Households can find and book you.',
+        color: HomeEaseTheme.statusVerified,
+        icon: HomeEaseIcons.eventAvailable,
+      ),
+      (
+        value: 'Busy',
+        title: isUrdu ? 'مصروف / بک شدہ' : 'Busy / Booked out',
+        hint: isUrdu ? 'بک ہونے تک آپ تلاش میں نظر نہیں آئیں گے۔' : 'Hidden from search while you are booked out.',
+        color: HomeEaseTheme.statusPending,
+        icon: HomeEaseIcons.schedule,
+      ),
+      (
+        value: 'Away',
+        title: isUrdu ? 'چھٹی پر / غیر حاضر' : 'Away / On Leave',
+        hint: isUrdu ? 'واپسی تک آپ تلاش میں نظر نہیں آئیں گے۔' : 'Hidden from search until you are back.',
+        color: HomeEaseTheme.onDarkMuted,
+        icon: HomeEaseIcons.flightTakeoff,
+      ),
+    ];
 
     return Directionality(
       textDirection: LocalizationService.direction,
@@ -99,184 +147,177 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Verification Status Card
-            if (widget.verificationStatus == 'Verified')
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: HomeEaseCard(
-                  color: HomeEaseTheme.surfaceHigh, // Emerald 50
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    children: [
-                      const Icon(HomeEaseIcons.verifiedUser, color: HomeEaseTheme.statusVerified, size: 28),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              isUrdu ? 'تصدیق شدہ ورکر بیج' : 'Verified Profile Badge',
-                              style: const TextStyle(fontWeight: FontWeight.bold, color: HomeEaseTheme.statusVerified, fontSize: 14),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              isUrdu
-                                  ? 'آپ کی پروفائل مکمل تصدیق شدہ ہے۔ آپ گھریلو تلاش کے نتائج میں نظر آ رہے ہیں۔'
-                                  : 'Your profile is verified. You are active and visible in search.',
-                              style: const TextStyle(fontSize: 11, color: HomeEaseTheme.textSecondary),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            else
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: HomeEaseCard(
-                  color: HomeEaseTheme.surfaceHigh, // Amber 50
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    children: [
-                      const Icon(HomeEaseIcons.warning, color: HomeEaseTheme.statusPending, size: 28),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              widget.verificationStatus == 'PendingVerification'
-                                  ? (isUrdu ? 'تصدیق کا عمل جاری ہے' : 'Verification In-Review')
-                                  : (isUrdu ? 'پروفائل غیر تصدیق شدہ' : 'Profile Unverified'),
-                              style: const TextStyle(fontWeight: FontWeight.bold, color: HomeEaseTheme.statusPending, fontSize: 14),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              widget.verificationStatus == 'PendingVerification'
-                                  ? (isUrdu
-                                      ? 'ایڈمن آپ کی تفصیلات کا جائزہ لے رہا ہے۔'
-                                      : 'Admin is reviewing your details.')
-                                  : (isUrdu
-                                      ? 'براہ کرم تصدیق کے لیے شناختی کارڈ جمع کرائیں۔'
-                                      : 'Please submit documents for verification.'),
-                              style: const TextStyle(fontSize: 11, color: HomeEaseTheme.textSecondary),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+            // Only shown when there is something to do about verification.
+            if (!verified) ...[
+              InfoBanner(
+                icon: pendingReview ? HomeEaseIcons.hourglassTop : HomeEaseIcons.warning,
+                title: pendingReview
+                    ? (isUrdu ? 'تصدیق کا عمل جاری ہے' : 'Verification In-Review')
+                    : (isUrdu ? 'پروفائل غیر تصدیق شدہ' : 'Profile Unverified'),
+                message: pendingReview
+                    ? (isUrdu ? 'ایڈمن آپ کی تفصیلات کا جائزہ لے رہا ہے۔' : 'Admin is reviewing your details.')
+                    : (isUrdu
+                        ? 'براہ کرم تصدیق کے لیے شناختی کارڈ جمع کرائیں۔'
+                        : 'Please submit documents for verification.'),
               ),
+              const SizedBox(height: 24),
+            ],
 
-            // General Status Card
-            HomeEaseCard(
-              color: HomeEaseTheme.white,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            SectionLabel(isUrdu ? 'عمومی حالت' : 'General Status'),
+            const SizedBox(height: 12),
+            for (final st in statuses) ...[
+              SelectCard(
+                title: st.title,
+                hint: st.hint,
+                color: st.color,
+                icon: st.icon,
+                selected: _currentStatus == st.value,
+                onTap: () => setState(() => _currentStatus = st.value),
+              ),
+              const SizedBox(height: 10),
+            ],
+            const SizedBox(height: 14),
+
+            SectionLabel(isUrdu ? 'ہفتہ وار کام کے دن' : 'Weekly Work Days'),
+            const SizedBox(height: 6),
+            Text(
+              isUrdu
+                  ? 'وہ دن منتخب کریں جب آپ بکنگ کی درخواستیں وصول کرنے کے لیے تیار ہوں۔'
+                  : 'Pick the days you are open to booking requests.',
+              style: const TextStyle(color: HomeEaseTheme.onDarkMuted, fontSize: 13, height: 1.4),
+            ),
+            const SizedBox(height: 14),
+            LayoutBuilder(
+              builder: (context, c) {
+                const gap = 6.0;
+                final size = ((c.maxWidth - gap * 6) / 7).clamp(36.0, 52.0);
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    for (final day in _daysOfWeek)
+                      _DayToggle(
+                        key: ValueKey('day_$day'),
+                        label: isUrdu ? (_urduDays[day] ?? day) : day,
+                        selected: _selectedSlots.contains(day),
+                        size: size,
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          _toggleDay(day);
+                        },
+                      ),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                HEChip(
+                  label: isUrdu ? 'پیر تا جمعہ' : 'Weekdays',
+                  selected: _selectedSlots.length == 5 && _selectedSlots.containsAll(_weekdays),
+                  onTap: () => _setDays(_weekdays),
+                ),
+                HEChip(
+                  label: isUrdu ? 'ہر روز' : 'Every day',
+                  selected: _selectedSlots.length == 7,
+                  onTap: () => _setDays(_daysOfWeek),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+
+            // Summary of what households will see, then save.
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: HomeEaseTheme.surface,
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
+              ),
+              child: Row(
                 children: [
-                  SectionLabel(isUrdu ? 'عمومی حالت' : 'General Status'),
-                  const SizedBox(height: 12),
-                  RadioListTile<String>(
-                    title: Text(isUrdu ? 'آج دستیاب ہے' : 'Available Today', style: const TextStyle(color: HomeEaseTheme.text)),
-                    value: 'Available today',
-                    groupValue: _currentStatus,
-                    activeColor: HomeEaseTheme.brand,
-                    contentPadding: EdgeInsets.zero,
-                    onChanged: (val) {
-                      if (val != null) {
-                        HapticFeedback.lightImpact();
-                        setState(() => _currentStatus = val);
-                      }
-                    },
-                  ),
-                  RadioListTile<String>(
-                    title: Text(isUrdu ? 'مصروف / بک شدہ' : 'Busy / Booked out', style: const TextStyle(color: HomeEaseTheme.text)),
-                    value: 'Busy',
-                    groupValue: _currentStatus,
-                    activeColor: HomeEaseTheme.brand,
-                    contentPadding: EdgeInsets.zero,
-                    onChanged: (val) {
-                      if (val != null) {
-                        HapticFeedback.lightImpact();
-                        setState(() => _currentStatus = val);
-                      }
-                    },
-                  ),
-                  RadioListTile<String>(
-                    title: Text(isUrdu ? 'چھٹی پر / غیر حاضر' : 'Away / On Leave', style: const TextStyle(color: HomeEaseTheme.text)),
-                    value: 'Away',
-                    groupValue: _currentStatus,
-                    activeColor: HomeEaseTheme.brand,
-                    contentPadding: EdgeInsets.zero,
-                    onChanged: (val) {
-                      if (val != null) {
-                        HapticFeedback.lightImpact();
-                        setState(() => _currentStatus = val);
-                      }
-                    },
+                  const Icon(HomeEaseIcons.calendarMonth, color: HomeEaseTheme.coral, size: 22),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: HomeEaseMotion.duration(context, HomeEaseTheme.animFast),
+                      child: Text(
+                        _summary(isUrdu),
+                        key: ValueKey(_summary(isUrdu)),
+                        style: const TextStyle(color: HomeEaseTheme.onDark, fontSize: 14.5, fontWeight: FontWeight.w600),
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
-
-            // Weekly Work Days Card
-            HomeEaseCard(
-              color: HomeEaseTheme.white,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SectionLabel(isUrdu ? 'ہفتہ وار کام کے دن' : 'Weekly Work Days'),
-                  const SizedBox(height: 8),
-                  Text(
-                    isUrdu
-                        ? 'وہ دن منتخب کریں جب آپ بکنگ کی درخواستیں وصول کرنے کے لیے تیار ہوں:'
-                        : 'Select the days when you are open to receiving booking requests:',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 14),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: _daysOfWeek.map((day) {
-                      final isSelected = _selectedSlots.contains(day);
-                      final displayLabel = isUrdu ? (_urduDays[day] ?? day) : day;
-                      return ChoiceChip(
-                        materialTapTargetSize: MaterialTapTargetSize.padded,
-                        label: Text(displayLabel),
-                        selected: isSelected,
-                        onSelected: (_) {
-                          HapticFeedback.lightImpact();
-                          _toggleDay(day);
-                        },
-                        labelStyle: TextStyle(
-                          color: isSelected ? HomeEaseTheme.white : HomeEaseTheme.brand,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        selectedColor: HomeEaseTheme.brand,
-                        backgroundColor: HomeEaseTheme.card,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSheet),
-                          side: BorderSide.none,
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 24),
-                  HomeEaseButton(
-                    label: isUrdu ? 'دستیابی محفوظ کریں' : 'Save Availability Settings',
-                    onPressed: () {
-                      final orderedSlots = _daysOfWeek.where((day) => _selectedSlots.contains(day)).toList();
-                      widget.onSave(_currentStatus, orderedSlots);
-                    },
-                  ),
-                ],
-              ),
+            HomeEaseButton(
+              label: isUrdu ? 'دستیابی محفوظ کریں' : 'Save Availability Settings',
+              icon: HomeEaseIcons.check,
+              onPressed: () {
+                final orderedSlots = _daysOfWeek.where((day) => _selectedSlots.contains(day)).toList();
+                widget.onSave(_currentStatus, orderedSlots);
+              },
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A round day toggle: outlined when off, coral when on.
+class _DayToggle extends StatelessWidget {
+  const _DayToggle({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.size,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final double size;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: AnimatedScaleTap(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
+        child: AnimatedContainer(
+          duration: HomeEaseMotion.duration(context, HomeEaseTheme.animFast),
+          curve: HomeEaseTheme.curveEmphasized,
+          width: size,
+          height: size,
+          constraints: const BoxConstraints(minHeight: 36),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(
+            color: selected ? HomeEaseTheme.coral : HomeEaseTheme.surface,
+            shape: BoxShape.circle,
+            border: Border.all(color: selected ? HomeEaseTheme.coral : HomeEaseTheme.hairline, width: 1.5),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(
+                color: selected ? Colors.white : HomeEaseTheme.onDark,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                fontSize: 13,
+              ),
+            ),
+          ),
         ),
       ),
     );

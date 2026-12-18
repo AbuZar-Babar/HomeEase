@@ -173,6 +173,7 @@ class HomeEaseIcons {
   static const IconData taskAlt = Symbols.task_alt_rounded;
   static const IconData title = Symbols.title_rounded;
   static const IconData today = Symbols.today_rounded;
+  static const IconData flightTakeoff = Symbols.flight_takeoff_rounded;
   static const IconData translate = Symbols.translate_rounded;
   static const IconData trendingUp = Symbols.trending_up_rounded;
   static const IconData tune = Symbols.tune_rounded;
