@@ -645,20 +645,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget _buildHeaderHero(bool isWorker, bool isSmall) {
     return Column(
       children: [
+        // Brand logo on a white plate so the dark-green wordmark reads on the dark theme.
         Container(
-          width: isSmall ? 56 : 64,
-          height: isSmall ? 56 : 64,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           decoration: BoxDecoration(
-            color: HomeEaseTheme.pine,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: HomeEaseTheme.brandGlow,
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
           ),
-          child: Center(
-            child: Icon(
-              isWorker ? Icons.badge_rounded : Icons.person_add_alt_1_rounded,
-              color: Colors.white,
-              size: 30,
-            ),
+          child: Image.asset(
+            'assets/images/homeease_logo.png',
+            height: isSmall ? 36 : 44,
+            fit: BoxFit.contain,
           ),
         )
             .animate()

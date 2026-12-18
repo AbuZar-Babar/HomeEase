@@ -228,18 +228,18 @@ class _TopAppBar extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 14),
       child: Row(
         children: [
-          // Monogram avatar + wordmark, like the video's "Welcome back" row.
+          // Brand icon + wordmark, like the video's "Welcome back" row.
           Container(
             width: 44,
             height: 44,
+            padding: const EdgeInsets.all(6),
             decoration: const BoxDecoration(
-              color: HomeEaseTheme.pine,
+              color: Colors.white,
               shape: BoxShape.circle,
             ),
-            alignment: Alignment.center,
-            child: Text(
-              'H',
-              style: HomeEaseTheme.serif(size: 20, weight: FontWeight.w600),
+            child: Image.asset(
+              'assets/images/homeease_icon.png',
+              fit: BoxFit.contain,
             ),
           ),
           const SizedBox(width: 10),

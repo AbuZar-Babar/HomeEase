@@ -66,6 +66,9 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/images/
+
   # Bundled open-licence fonts (SIL OFL 1.1, licences in assets/fonts/).
   # Static weights cut from the Google Fonts variable files so every
   # platform renders the same weights without runtime downloads.

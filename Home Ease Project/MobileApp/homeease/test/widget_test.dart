@@ -17,12 +17,8 @@ void main() {
     await tester.pumpWidget(const HomeEaseApp());
 
     // Verify that the splash screen shows logo / title / subtitle elements
-    expect(find.text('H'), findsOneWidget);
     expect(find.text('HomeEase'), findsOneWidget);
-    expect(
-      find.text('Trusted home services, right around your area.'),
-      findsOneWidget,
-    );
+    expect(find.text('Trusted home services, right around your area.'), findsOneWidget);
 
     // Wait for the animation to complete, then for the hold delay to elapse
     await tester.pumpAndSettle();

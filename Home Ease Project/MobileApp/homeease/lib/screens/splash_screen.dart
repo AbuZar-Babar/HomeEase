@@ -92,16 +92,16 @@ class _SplashScreenState extends State<SplashScreen>
                   child: ScaleTransition(
                     scale: _logoScale,
                     child: Container(
-                      width: 96,
-                      height: 96,
+                      width: 120,
+                      height: 120,
+                      padding: const EdgeInsets.all(16),
                       decoration: const BoxDecoration(
-                        color: HomeEaseTheme.pine,
+                        color: Colors.white,
                         shape: BoxShape.circle,
                       ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        'H',
-                        style: HomeEaseTheme.serif(size: 46, weight: FontWeight.w600),
+                      child: Image.asset(
+                        'assets/images/homeease_icon.png',
+                        fit: BoxFit.contain,
                       ),
                     ),
                   ),

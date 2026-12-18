@@ -198,21 +198,17 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget _buildHeaderHero(bool isSmall) {
     return Column(
       children: [
-        // Brand Icon Badge
+        // Brand logo on a white plate so the dark-green wordmark reads on the dark theme.
         Container(
-          width: isSmall ? 60 : 70,
-          height: isSmall ? 60 : 70,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           decoration: BoxDecoration(
-            color: HomeEaseTheme.pine,
-            borderRadius: BorderRadius.circular(22),
-            boxShadow: HomeEaseTheme.brandGlow,
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
           ),
-          child: const Center(
-            child: Icon(
-              Icons.home_work_rounded,
-              color: Colors.white,
-              size: 34,
-            ),
+          child: Image.asset(
+            'assets/images/homeease_logo.png',
+            height: isSmall ? 40 : 48,
+            fit: BoxFit.contain,
           ),
         )
             .animate()
