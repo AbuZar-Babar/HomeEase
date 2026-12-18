@@ -5,6 +5,7 @@ import '../services/localization_service.dart';
 import '../theme/home_ease_theme.dart';
 import '../widgets/app_scaffold.dart';
 import '../widgets/home_ease_widgets.dart';
+import '../theme/home_ease_icons.dart';
 
 class WorkerAvailabilityScreen extends StatefulWidget {
   const WorkerAvailabilityScreen({
@@ -107,7 +108,7 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
-                      const Icon(Icons.verified_user_rounded, color: HomeEaseTheme.statusVerified, size: 28),
+                      const Icon(HomeEaseIcons.verifiedUser, color: HomeEaseTheme.statusVerified, size: 28),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -139,7 +140,7 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
-                      const Icon(Icons.warning_amber_rounded, color: HomeEaseTheme.statusPending, size: 28),
+                      const Icon(HomeEaseIcons.warning, color: HomeEaseTheme.statusPending, size: 28),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -258,7 +259,7 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
                         selectedColor: HomeEaseTheme.brand,
                         backgroundColor: HomeEaseTheme.card,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSheet),
                           side: BorderSide.none,
                         ),
                       );

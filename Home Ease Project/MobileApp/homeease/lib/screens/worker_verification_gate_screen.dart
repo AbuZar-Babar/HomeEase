@@ -5,6 +5,7 @@ import '../services/localization_service.dart';
 import '../theme/home_ease_theme.dart';
 import '../widgets/animated_scale_button.dart';
 import '../widgets/home_ease_widgets.dart';
+import '../theme/home_ease_icons.dart';
 
 /// Blocking verification gate shown to workers whose profile is pending admin
 /// review or has been rejected. Once an admin approves the worker, tapping
@@ -65,7 +66,7 @@ class _WorkerVerificationGateScreenState
     final accentColor =
         rejected ? HomeEaseTheme.statusConflict : HomeEaseTheme.statusPending;
     final iconData =
-        rejected ? Icons.cancel_outlined : Icons.hourglass_top_rounded;
+        rejected ? HomeEaseIcons.cancel : HomeEaseIcons.hourglassTop;
 
     final titleText = rejected
         ? (isUrdu ? 'تصدیق مسترد کر دی گئی' : 'Verification Rejected')
@@ -149,8 +150,8 @@ class _WorkerVerificationGateScreenState
                             children: [
                               Icon(
                                 rejected
-                                    ? Icons.gpp_bad_rounded
-                                    : Icons.verified_user_outlined,
+                                    ? HomeEaseIcons.gppBad
+                                    : HomeEaseIcons.verifiedUser,
                                 size: 18,
                                 color: accentColor,
                               ),
@@ -207,7 +208,7 @@ class _WorkerVerificationGateScreenState
                               decoration: BoxDecoration(
                                 color: HomeEaseTheme.statusConflict
                                     .withValues(alpha: 0.08),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                 border: Border.all(
                                   color: HomeEaseTheme.statusConflict
                                       .withValues(alpha: 0.25),
@@ -227,7 +228,7 @@ class _WorkerVerificationGateScreenState
                               widget.cnicDocUrl!.startsWith('http')) ...[
                             const SizedBox(height: 12),
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                               child: Image.network(
                                 widget.cnicDocUrl!,
                                 height: 120,
@@ -257,7 +258,7 @@ class _WorkerVerificationGateScreenState
                       height: 48,
                       child: OutlinedButton.icon(
                         onPressed: widget.onLogout,
-                        icon: const Icon(Icons.logout_rounded, size: 18),
+                        icon: const Icon(HomeEaseIcons.logout, size: 18),
                         label: Text(
                           isUrdu ? 'لاگ آؤٹ' : 'Sign Out',
                           style: const TextStyle(fontWeight: FontWeight.w700),
@@ -266,7 +267,7 @@ class _WorkerVerificationGateScreenState
                           foregroundColor: HomeEaseTheme.textPrimary,
                           side: const BorderSide(color: HomeEaseTheme.outline),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                           ),
                         ),
                       ),

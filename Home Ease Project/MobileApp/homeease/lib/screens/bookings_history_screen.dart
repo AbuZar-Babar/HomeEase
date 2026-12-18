@@ -11,6 +11,7 @@ import '../widgets/home_ease_widgets.dart';
 import '../widgets/in_app_chat_sheet.dart';
 import '../widgets/shimmer_loading.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../theme/home_ease_icons.dart';
 
 class BookingsHistoryScreen extends StatefulWidget {
   const BookingsHistoryScreen({
@@ -259,7 +260,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
               ),
             ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: HomeEaseTheme.brand),
+            icon: const Icon(HomeEaseIcons.refresh, color: HomeEaseTheme.brand),
             onPressed: () async {
               await _fetchLiveBookings();
               if (widget.onRefresh != null) {
@@ -297,7 +298,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                     side: BorderSide(
                       color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.outline,
                     ),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                     onSelected: (bool val) {
                       setState(() => _selectedFilter = filter);
                     },
@@ -322,7 +323,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                 child: Column(
                   children: [
                     const Icon(
-                      Icons.book_online_rounded,
+                      HomeEaseIcons.bookOnline,
                       size: 64,
                       color: HomeEaseTheme.cardDark,
                     ),
@@ -338,7 +339,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                     const SizedBox(height: 12),
                     ElevatedButton.icon(
                       onPressed: _fetchLiveBookings,
-                      icon: const Icon(Icons.refresh, size: 16),
+                      icon: const Icon(HomeEaseIcons.refresh, size: 16),
                       label: Text(isUrdu ? 'دوبارہ چیک کریں' : 'Check again'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: HomeEaseTheme.brand,
@@ -400,7 +401,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: _getStatusColor(booking.status).withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                               border: Border.all(
                                 color: _getStatusColor(booking.status).withValues(alpha: 0.28),
                                 width: 1,
@@ -439,7 +440,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.calendar_today_rounded, size: 16, color: HomeEaseTheme.muted),
+                              const Icon(HomeEaseIcons.calendarToday, size: 16, color: HomeEaseTheme.muted),
                               const SizedBox(width: 8),
                               Text(dateStr, style: Theme.of(context).textTheme.bodySmall),
                             ],
@@ -447,7 +448,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.access_time_rounded, size: 16, color: HomeEaseTheme.muted),
+                              const Icon(HomeEaseIcons.accessTime, size: 16, color: HomeEaseTheme.muted),
                               const SizedBox(width: 8),
                               Text(timeStr, style: Theme.of(context).textTheme.bodySmall),
                             ],
@@ -458,7 +459,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                       Row(
                         children: [
                           const Icon(
-                            Icons.location_on_rounded,
+                            HomeEaseIcons.locationOn,
                             size: 16,
                             color: HomeEaseTheme.muted,
                           ),
@@ -489,12 +490,12 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
                             color: HomeEaseTheme.brand.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                             border: Border.all(color: HomeEaseTheme.brand.withValues(alpha: 0.18)),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.security_rounded, size: 16, color: HomeEaseTheme.brand),
+                              const Icon(HomeEaseIcons.security, size: 16, color: HomeEaseTheme.brand),
                               const SizedBox(width: 8),
                               Flexible(
                                 child: Text(
@@ -572,7 +573,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                                   minimumSize: const Size(0, 48),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                   ),
                                 ),
                                 child: Text(
@@ -587,7 +588,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                             Expanded(
                               child: ElevatedButton.icon(
                                 onPressed: () => widget.onSelectBooking(booking),
-                                icon: const Icon(Icons.description_outlined, size: 16),
+                                icon: const Icon(HomeEaseIcons.description, size: 16),
                                 label: Text(
                                   isUrdu ? 'معاہدہ دیکھیں' : 'View Agreement',
                                   maxLines: 1,
@@ -601,7 +602,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                                   minimumSize: const Size(0, 48),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                   ),
                                 ),
                               ),
@@ -615,7 +616,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                             width: double.infinity,
                             child: ElevatedButton.icon(
                               onPressed: () => widget.onSelectBooking(booking),
-                              icon: const Icon(Icons.verified_user_rounded, size: 18),
+                              icon: const Icon(HomeEaseIcons.verifiedUser, size: 18),
                               label: Text(
                                 LocalizationService.tr('settlePayment'),
                                 maxLines: 1,
@@ -629,7 +630,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                                 minimumSize: const Size(0, 48),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                 ),
                               ),
                             ),
@@ -640,7 +641,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                           children: [
                             Expanded(
                               child: OutlinedButton.icon(
-                                icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
+                                icon: const Icon(HomeEaseIcons.chatBubble, size: 16),
                                 label: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
@@ -670,7 +671,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
                                   minimumSize: const Size(0, 48),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                   ),
                                 ),
                               ),
@@ -678,7 +679,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: OutlinedButton.icon(
-                                icon: const Icon(Icons.description_outlined, size: 16),
+                                icon: const Icon(HomeEaseIcons.description, size: 16),
                                 label: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
@@ -695,7 +696,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
                                   minimumSize: const Size(0, 48),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                   ),
                                 ),
                               ),
@@ -704,7 +705,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                             Expanded(
                               child: OutlinedButton.icon(
                             onPressed: () => widget.onRaiseDispute(booking),
-                            icon: const Icon(Icons.report_problem_outlined, size: 16),
+                            icon: const Icon(HomeEaseIcons.reportProblem, size: 16),
                             label: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
@@ -720,7 +721,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
                               minimumSize: const Size(0, 48),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                               ),
                             ),
                           ),
@@ -734,7 +735,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                               child: widget.roleBadge?.toLowerCase() == 'worker'
                                   ? OutlinedButton.icon(
                                       onPressed: () => widget.onSelectBooking(booking),
-                                      icon: const Icon(Icons.description_outlined, size: 16),
+                                      icon: const Icon(HomeEaseIcons.description, size: 16),
                                       label: Text(
                                         isUrdu ? 'معاہدہ دیکھیں' : 'View Agreement',
                                         maxLines: 1,
@@ -748,13 +749,13 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                                         minimumSize: const Size(0, 48),
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                         ),
                                       ),
                                     )
                                   : ElevatedButton.icon(
                                       onPressed: () => widget.onRateBooking(booking),
-                                      icon: const Icon(Icons.star_rounded, size: 16),
+                                      icon: const Icon(HomeEaseIcons.star, fill: 1, size: 16),
                                       label: Text(
                                         isUrdu ? 'درجہ بندی' : 'Rate',
                                         maxLines: 1,
@@ -768,7 +769,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                                         minimumSize: const Size(0, 48),
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                         ),
                                       ),
                                     ),
@@ -777,7 +778,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                             Expanded(
                               child: OutlinedButton.icon(
                                 onPressed: () => widget.onRaiseDispute(booking),
-                                icon: const Icon(Icons.report_problem_outlined, size: 16),
+                                icon: const Icon(HomeEaseIcons.reportProblem, size: 16),
                                 label: Text(
                                   isUrdu ? 'تنازعہ' : 'Dispute',
                                   maxLines: 1,
@@ -790,7 +791,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                                   minimumSize: const Size(0, 48),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                   ),
                                 ),
                               ),
@@ -805,14 +806,14 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
                               color: HomeEaseTheme.statusConflict.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                               border: Border.all(
                                 color: HomeEaseTheme.statusConflict.withValues(alpha: 0.3),
                               ),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.gavel_rounded,
+                                const Icon(HomeEaseIcons.gavel,
                                     size: 16, color: HomeEaseTheme.statusConflict),
                                 const SizedBox(width: 8),
                                 Expanded(
@@ -835,7 +836,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                           width: double.infinity,
                           child: OutlinedButton.icon(
                             onPressed: () => widget.onSelectBooking(booking),
-                            icon: const Icon(Icons.description_outlined, size: 16),
+                            icon: const Icon(HomeEaseIcons.description, size: 16),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: HomeEaseTheme.brand,
                               backgroundColor: HomeEaseTheme.card,
@@ -843,7 +844,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                               minimumSize: const Size(0, 48),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                               ),
                             ),
                             label: Text(

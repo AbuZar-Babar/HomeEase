@@ -5,6 +5,7 @@ import '../services/localization_service.dart';
 import '../theme/home_ease_theme.dart';
 import 'animated_scale_button.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../theme/home_ease_icons.dart';
 
 class AppScaffold extends StatelessWidget {
   const AppScaffold({
@@ -97,7 +98,7 @@ class AppScaffold extends StatelessWidget {
                               if (trailing != null) trailing!,
                               if (onLogout != null)
                                 IconButton(
-                                  icon: const Icon(Icons.logout_rounded, color: HomeEaseTheme.onDarkMuted),
+                                  icon: const Icon(HomeEaseIcons.logout, color: HomeEaseTheme.onDarkMuted),
                                   tooltip: 'Logout',
                                   onPressed: onLogout,
                                 ),
@@ -179,7 +180,7 @@ class _RoundIconButton extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                         decoration: BoxDecoration(
                           color: HomeEaseTheme.coral,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                           border: Border.all(color: HomeEaseTheme.surface, width: 1.5),
                         ),
                         child: Center(
@@ -271,7 +272,7 @@ class _TopAppBar extends StatelessWidget {
           if (onOpenNotifications != null) ...[
             const SizedBox(width: 8),
             _RoundIconButton(
-              icon: Icons.notifications_none_rounded,
+              icon: HomeEaseIcons.notifications,
               semanticLabel: unreadCount > 0 ? 'Notifications, $unreadCount unread' : 'Notifications',
               badgeCount: unreadCount,
               onTap: onOpenNotifications!,
@@ -283,7 +284,7 @@ class _TopAppBar extends StatelessWidget {
             Tooltip(
               message: LocalizationService.isUrdu ? 'مزید' : 'Menu',
               child: _RoundIconButton(
-                icon: Icons.more_horiz_rounded,
+                icon: HomeEaseIcons.moreHoriz,
                 semanticLabel: LocalizationService.isUrdu ? 'مینو' : 'Menu',
                 onTap: () => _openMenu(context),
               ),
@@ -302,7 +303,7 @@ class _TopAppBar extends StatelessWidget {
       context: context,
       backgroundColor: HomeEaseTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusSheet)),
       ),
       builder: (sheet) => SafeArea(
         child: Padding(
@@ -316,12 +317,12 @@ class _TopAppBar extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 10),
                 decoration: BoxDecoration(
                   color: HomeEaseTheme.hairline,
-                  borderRadius: BorderRadius.circular(99),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
                 ),
               ),
               if (onToggleLanguage != null)
                 ListTile(
-                  leading: const Icon(Icons.translate_rounded, color: HomeEaseTheme.onDark),
+                  leading: const Icon(HomeEaseIcons.translate, color: HomeEaseTheme.onDark),
                   title: Text(
                     isUrdu ? 'Switch to English' : 'اردو میں دیکھیں',
                     style: const TextStyle(color: HomeEaseTheme.onDark, fontWeight: FontWeight.w600),
@@ -330,7 +331,7 @@ class _TopAppBar extends StatelessWidget {
                     isUrdu ? 'زبان' : 'Language',
                     style: const TextStyle(color: HomeEaseTheme.onDarkMuted),
                   ),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                   onTap: () {
                     Navigator.of(sheet).pop();
                     HapticFeedback.lightImpact();
@@ -339,12 +340,12 @@ class _TopAppBar extends StatelessWidget {
                 ),
               if (onLogout != null)
                 ListTile(
-                  leading: const Icon(Icons.logout_rounded, color: HomeEaseTheme.coral),
+                  leading: const Icon(HomeEaseIcons.logout, color: HomeEaseTheme.coral),
                   title: Text(
                     isUrdu ? 'لاگ آؤٹ' : 'Logout',
                     style: const TextStyle(color: HomeEaseTheme.coral, fontWeight: FontWeight.w600),
                   ),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                   onTap: () {
                     Navigator.of(sheet).pop();
                     onLogout!();
@@ -371,9 +372,8 @@ class _BackHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final back = Directionality.of(context) == TextDirection.rtl
-        ? Icons.arrow_forward_rounded
-        : Icons.arrow_back_rounded;
+    // arrowBack mirrors itself in right-to-left layouts.
+    const back = HomeEaseIcons.arrowBack;
     return Row(
       children: [
         _RoundIconButton(icon: back, semanticLabel: 'Back', onTap: onBack),
@@ -382,7 +382,7 @@ class _BackHeader extends StatelessWidget {
         if (onLogout != null) ...[
           const SizedBox(width: 8),
           _RoundIconButton(
-            icon: Icons.logout_rounded,
+            icon: HomeEaseIcons.logout,
             semanticLabel: 'Logout',
             iconColor: HomeEaseTheme.onDarkMuted,
             onTap: onLogout!,
@@ -420,44 +420,44 @@ class HomeEaseBottomNav extends StatelessWidget {
     final isUrdu = LocalizationService.isUrdu;
 
     final householdItems = [
-      _NavItemData(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: isUrdu ? 'ہوم' : 'Home'),
-      _NavItemData(icon: Icons.post_add_outlined, activeIcon: Icons.post_add_rounded, label: isUrdu ? 'ملازمتیں' : 'Jobs'),
+      _NavItemData(icon: HomeEaseIcons.home, activeIcon: HomeEaseIcons.home, label: isUrdu ? 'ہوم' : 'Home'),
+      _NavItemData(icon: HomeEaseIcons.postAdd, activeIcon: HomeEaseIcons.postAdd, label: isUrdu ? 'ملازمتیں' : 'Jobs'),
       _NavItemData(
-        icon: Icons.calendar_today_outlined,
-        activeIcon: Icons.calendar_month_rounded,
+        icon: HomeEaseIcons.calendarToday,
+        activeIcon: HomeEaseIcons.calendarMonth,
         label: isUrdu ? 'بکنگز' : 'Bookings',
       ),
       _NavItemData(
-        icon: Icons.chat_bubble_outline_rounded,
-        activeIcon: Icons.chat_bubble_rounded,
+        icon: HomeEaseIcons.chatBubble,
+        activeIcon: HomeEaseIcons.chatBubble,
         label: isUrdu ? 'پیغامات' : 'Messages',
       ),
     ];
 
     final workerItems = [
       _NavItemData(
-        icon: Icons.dashboard_outlined,
-        activeIcon: Icons.dashboard_rounded,
+        icon: HomeEaseIcons.dashboard,
+        activeIcon: HomeEaseIcons.dashboard,
         label: isUrdu ? 'ڈیش بورڈ' : 'Dashboard',
       ),
       _NavItemData(
-        icon: Icons.work_outline_rounded,
-        activeIcon: Icons.work_rounded,
+        icon: HomeEaseIcons.work,
+        activeIcon: HomeEaseIcons.work,
         label: isUrdu ? 'کام تلاش کریں' : 'Find Gigs',
       ),
       _NavItemData(
-        icon: Icons.assignment_outlined,
-        activeIcon: Icons.assignment_rounded,
+        icon: HomeEaseIcons.assignment,
+        activeIcon: HomeEaseIcons.assignment,
         label: isUrdu ? 'میرے کام' : 'My Jobs',
       ),
       _NavItemData(
-        icon: Icons.chat_bubble_outline_rounded,
-        activeIcon: Icons.chat_bubble_rounded,
+        icon: HomeEaseIcons.chatBubble,
+        activeIcon: HomeEaseIcons.chatBubble,
         label: isUrdu ? 'پیغامات' : 'Messages',
       ),
       _NavItemData(
-        icon: Icons.event_available_outlined,
-        activeIcon: Icons.event_available_rounded,
+        icon: HomeEaseIcons.eventAvailable,
+        activeIcon: HomeEaseIcons.eventAvailable,
         label: isUrdu ? 'دستیابی' : 'Availability',
       ),
     ];
@@ -537,6 +537,7 @@ class HomeEaseBottomNav extends StatelessWidget {
                                         child: Icon(
                                           isSelected ? item.activeIcon : item.icon,
                                           key: ValueKey(isSelected),
+                                          fill: isSelected ? 1 : 0,
                                           color: isSelected ? Colors.white : HomeEaseTheme.onDarkMuted,
                                           size: 22,
                                         ),
@@ -549,7 +550,7 @@ class HomeEaseBottomNav extends StatelessWidget {
                                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                             decoration: BoxDecoration(
                                               color: HomeEaseTheme.coral,
-                                              borderRadius: BorderRadius.circular(10),
+                                              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                             ),
                                             child: Text(
                                               unreadChatCount > 9 ? '9+' : '$unreadChatCount',

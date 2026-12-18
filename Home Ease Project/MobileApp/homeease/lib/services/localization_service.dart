@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../models/service_category.dart';
+
 /// Lightweight in-app bilingual localization engine for HomeEase.
 /// Supports seamless switching between English and Urdu (`اردو`) with RTL awareness
 /// and high-affordance visual icons for low-literacy domestic workers.
@@ -367,34 +369,10 @@ class LocalizationService {
   }
 
   /// High-affordance visual icons registry for domestic service categories
-  static IconData getCategoryIcon(String category) {
-    final cat = category.toLowerCase();
-    if (cat.contains('clean')) {
-      return Icons.cleaning_services_rounded;
-    } else if (cat.contains('cook')) {
-      return Icons.restaurant_rounded;
-    } else if (cat.contains('nanny') || cat.contains('child')) {
-      return Icons.child_care_rounded;
-    } else if (cat.contains('care') || cat.contains('elder')) {
-      return Icons.elderly_rounded;
-    } else {
-      return Icons.home_repair_service_rounded;
-    }
-  }
+  static IconData getCategoryIcon(String category) =>
+      ServiceCategory.of(category).icon;
 
   /// Color coding for domestic service categories
-  static Color getCategoryColor(String category) {
-    final cat = category.toLowerCase();
-    if (cat.contains('clean')) {
-      return const Color(0xFF0284C7); // Sky blue
-    } else if (cat.contains('cook')) {
-      return const Color(0xFF0F766E); // Teal
-    } else if (cat.contains('nanny') || cat.contains('child')) {
-      return const Color(0xFFD97706); // Amber
-    } else if (cat.contains('care') || cat.contains('elder')) {
-      return const Color(0xFF7C3AED); // Violet
-    } else {
-      return const Color(0xFF059669); // Emerald
-    }
-  }
+  static Color getCategoryColor(String category) =>
+      ServiceCategory.of(category).color;
 }

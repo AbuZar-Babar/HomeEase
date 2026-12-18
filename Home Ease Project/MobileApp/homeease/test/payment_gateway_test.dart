@@ -8,6 +8,7 @@ import 'package:homeease/services/booking_repository.dart';
 import 'package:homeease/services/localization_service.dart';
 import 'package:homeease/widgets/digital_receipt_dialog.dart';
 import 'package:homeease/widgets/payment_gateway_sheet.dart';
+import 'package:homeease/theme/home_ease_icons.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -542,7 +543,7 @@ void main() {
       );
 
       expect(find.text('PAID • VERIFIED ESCROW'), findsOneWidget);
-      expect(find.byIcon(Icons.verified_rounded), findsOneWidget);
+      expect(find.byIcon(HomeEaseIcons.verified), findsOneWidget);
       expect(find.text('HomeEase Digital Receipt'), findsOneWidget);
     });
 

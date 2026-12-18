@@ -9,6 +9,7 @@ import '../theme/home_ease_theme.dart';
 import '../widgets/animated_scale_button.dart';
 import '../widgets/app_scaffold.dart';
 import '../widgets/home_ease_widgets.dart';
+import '../theme/home_ease_icons.dart';
 
 extension BookingEmployerIdExtension on Booking {
   String get employerId => householdId;
@@ -98,7 +99,8 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
                   alignment: Alignment.center,
                   padding: const EdgeInsets.all(4),
                   child: Icon(
-                    isSelected ? Icons.star_rounded : Icons.star_border_rounded,
+                    HomeEaseIcons.star,
+                    fill: isSelected ? 1 : 0,
                     color: isSelected ? HomeEaseTheme.starRating : HomeEaseTheme.outline,
                     size: 30,
                   ),

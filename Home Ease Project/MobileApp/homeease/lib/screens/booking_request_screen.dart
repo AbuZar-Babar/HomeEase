@@ -14,6 +14,7 @@ import '../widgets/animated_scale_button.dart';
 import '../widgets/flow_widgets.dart';
 import '../theme/home_ease_motion.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../theme/home_ease_icons.dart';
 
 class BookingRequestScreen extends StatefulWidget {
   const BookingRequestScreen({
@@ -262,7 +263,7 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
           backgroundColor: HomeEaseTheme.statusConflict,
           content: Row(
             children: [
-              const Icon(Icons.warning_amber_rounded, color: Colors.white),
+              const Icon(HomeEaseIcons.warning, color: Colors.white),
               const SizedBox(width: 8),
               Expanded(child: Text(e.message)),
             ],
@@ -428,7 +429,7 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
             Expanded(
               child: _choice(
                 label: isCustom ? loc.formatShortMonthDay(_selectedDate!) : (isUrdu ? 'دیگر' : 'Custom'),
-                icon: Icons.calendar_month_outlined,
+                icon: HomeEaseIcons.calendarMonth,
                 selected: isCustom,
                 onTap: _pickDate,
               ),
@@ -464,19 +465,19 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
             Expanded(
               child: _choice(
                 label: startTimeText,
-                icon: Icons.access_time_rounded,
+                icon: HomeEaseIcons.accessTime,
                 selected: false,
                 onTap: () => _pickTime(true),
               ),
             ),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 8),
-              child: Icon(Icons.arrow_forward_rounded, size: 18, color: HomeEaseTheme.onDarkMuted),
+              child: Icon(HomeEaseIcons.arrowForward, size: 18, color: HomeEaseTheme.onDarkMuted),
             ),
             Expanded(
               child: _choice(
                 label: endTimeText,
-                icon: Icons.access_time_rounded,
+                icon: HomeEaseIcons.accessTime,
                 selected: false,
                 onTap: () => _pickTime(false),
               ),
@@ -503,7 +504,7 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             color: HomeEaseTheme.surfaceHigh,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
           ),
           child: Row(
             children: [
@@ -533,12 +534,12 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             color: HomeEaseTheme.surfaceHigh,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
             border: Border.all(color: HomeEaseTheme.statusConflict.withValues(alpha: 0.4)),
           ),
           child: Row(
             children: [
-              const Icon(Icons.error_outline_rounded, color: HomeEaseTheme.statusConflict, size: 22),
+              const Icon(HomeEaseIcons.error, color: HomeEaseTheme.statusConflict, size: 22),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -556,12 +557,12 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: HomeEaseTheme.surfaceHigh,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
           border: Border.all(color: HomeEaseTheme.statusVerified.withValues(alpha: 0.4)),
         ),
         child: Row(
           children: [
-            const Icon(Icons.check_circle_outline_rounded, color: HomeEaseTheme.statusVerified, size: 22),
+            const Icon(HomeEaseIcons.checkCircle, color: HomeEaseTheme.statusVerified, size: 22),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -593,7 +594,7 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
             hintText: isUrdu
                 ? 'سروس کا پتہ (مثلاً مکان 4، گلی 2، منڈیان، ایبٹ آباد)'
                 : 'Service Address (e.g. House 4, Lane 2, Mandian, Abbottabad)',
-            prefixIcon: const Icon(Icons.location_on_outlined, color: HomeEaseTheme.coral),
+            prefixIcon: const Icon(HomeEaseIcons.locationOn, color: HomeEaseTheme.coral),
           ),
         ),
         const SizedBox(height: 16),
@@ -613,7 +614,7 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
 
   Widget _reviewRow(IconData icon, String label, String value, int step) {
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
       onTap: () => _goToStep(step),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
@@ -632,7 +633,7 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
                 ],
               ),
             ),
-            const Icon(Icons.edit_outlined, size: 16, color: HomeEaseTheme.onDarkMuted),
+            const Icon(HomeEaseIcons.edit, size: 16, color: HomeEaseTheme.onDarkMuted),
           ],
         ),
       ),
@@ -656,7 +657,7 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
           child: Column(
             children: [
               _reviewRow(
-                Icons.event_outlined,
+                HomeEaseIcons.event,
                 isUrdu ? 'تاریخ اور وقت' : 'Date & time',
                 _selectedDate == null
                     ? '-'
@@ -664,10 +665,10 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
                 0,
               ),
               const Divider(height: 1, color: HomeEaseTheme.hairline),
-              _reviewRow(Icons.location_on_outlined, isUrdu ? 'پتہ' : 'Address', _addressController.text.trim(), 1),
+              _reviewRow(HomeEaseIcons.locationOn, isUrdu ? 'پتہ' : 'Address', _addressController.text.trim(), 1),
               if (notes.isNotEmpty) ...[
                 const Divider(height: 1, color: HomeEaseTheme.hairline),
-                _reviewRow(Icons.sticky_note_2_outlined, isUrdu ? 'ہدایات' : 'Notes', notes, 1),
+                _reviewRow(HomeEaseIcons.stickyNote2, isUrdu ? 'ہدایات' : 'Notes', notes, 1),
               ],
             ],
           ),
@@ -741,7 +742,7 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
         const SizedBox(height: 28),
         HomeEaseButton(
           label: isUrdu ? 'میری بکنگز دیکھیں' : 'View my bookings',
-          icon: Icons.arrow_forward_rounded,
+          icon: HomeEaseIcons.arrowForward,
           onPressed: _finish,
         ),
       ],
@@ -893,7 +894,7 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
                     flex: 3,
                     child: HomeEaseButton(
                       label: nextLabel,
-                      icon: _step < 2 ? Icons.arrow_forward_rounded : Icons.check_circle_rounded,
+                      icon: _step < 2 ? HomeEaseIcons.arrowForward : HomeEaseIcons.checkCircle,
                       onPressed: canAdvance
                           ? () {
                               if (_step < 2) {

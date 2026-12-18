@@ -25,6 +25,7 @@ import '../widgets/payment_gateway_sheet.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import '../theme/home_ease_icons.dart';
 
 class WorkerDashboardScreen extends StatefulWidget {
   const WorkerDashboardScreen({
@@ -354,7 +355,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
     }
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
       child: SizedBox(
         width: 48,
         height: 48,
@@ -367,7 +368,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
     return Container(
       color: HomeEaseTheme.mintSoft,
       alignment: Alignment.center,
-      child: const Icon(Icons.receipt_long_rounded, color: HomeEaseTheme.brand, size: 24),
+      child: const Icon(HomeEaseIcons.receiptLong, color: HomeEaseTheme.brand, size: 24),
     );
   }
 
@@ -375,7 +376,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
     showDialog(
       context: context,
       builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -386,7 +387,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                 children: [
                   const Text('Payment Receipt Screenshot', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const Icon(HomeEaseIcons.close),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ],
@@ -445,7 +446,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
       context: context,
       backgroundColor: HomeEaseTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusCard)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -466,7 +467,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
               ListTile(
                 leading: const CircleAvatar(
                   backgroundColor: HomeEaseTheme.mintSoft,
-                  child: Icon(Icons.camera_alt_rounded, color: HomeEaseTheme.brand),
+                  child: Icon(HomeEaseIcons.cameraAlt, color: HomeEaseTheme.brand),
                 ),
                 title: Text(isUrdu ? 'کیمرے سے تصویر لیں' : 'Take Photo with Camera'),
                 onTap: () {
@@ -477,7 +478,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
               ListTile(
                 leading: const CircleAvatar(
                   backgroundColor: HomeEaseTheme.mintSoft,
-                  child: Icon(Icons.photo_library_rounded, color: HomeEaseTheme.brand),
+                  child: Icon(HomeEaseIcons.photoLibrary, color: HomeEaseTheme.brand),
                 ),
                 title: Text(isUrdu ? 'گیلری سے منتخب کریں' : 'Choose from Gallery'),
                 onTap: () {
@@ -489,7 +490,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                 ListTile(
                   leading: CircleAvatar(
                     backgroundColor: HomeEaseTheme.statusConflict.withValues(alpha: 0.12),
-                    child: const Icon(Icons.delete_outline_rounded, color: HomeEaseTheme.statusConflict),
+                    child: const Icon(HomeEaseIcons.delete, color: HomeEaseTheme.statusConflict),
                   ),
                   title: Text(
                     isUrdu ? 'موجودہ تصویر ہٹائیں' : 'Remove Current Photo',
@@ -570,7 +571,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
       isScrollControlled: true,
       backgroundColor: HomeEaseTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusSheet)),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => SafeArea(
@@ -598,7 +599,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                   initialValue: selectedCategory,
                   decoration: const InputDecoration(
                     labelText: 'Primary Trade / Category',
-                    prefixIcon: Icon(Icons.handyman_outlined),
+                    prefixIcon: Icon(HomeEaseIcons.handyman),
                   ),
                   items: categories
                       .map((c) => DropdownMenuItem(value: c, child: Text(c)))
@@ -612,14 +613,14 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                   controller: locationCtrl,
                   decoration: const InputDecoration(
                     labelText: 'Service Area / Locality',
-                    prefixIcon: Icon(Icons.location_on_outlined),
+                    prefixIcon: Icon(HomeEaseIcons.locationOn),
                   ),
                 ),
                 const SizedBox(height: 10),
                 SizedBox(
                   height: 170,
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                     child: FlutterMap(
                       options: MapOptions(
                         initialCenter: LatLng(pickedLat, pickedLng),
@@ -645,7 +646,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                               width: 40,
                               height: 40,
                               child: const Icon(
-                                Icons.location_on_rounded,
+                                HomeEaseIcons.locationOn,
                                 color: HomeEaseTheme.brand,
                                 size: 36,
                               ),
@@ -665,7 +666,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(
                           labelText: 'Hourly Rate (PKR)',
-                          prefixIcon: Icon(Icons.payments_outlined),
+                          prefixIcon: Icon(HomeEaseIcons.payments),
                         ),
                       ),
                     ),
@@ -676,7 +677,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(
                           labelText: 'Experience (Years)',
-                          prefixIcon: Icon(Icons.work_history_outlined),
+                          prefixIcon: Icon(HomeEaseIcons.workHistory),
                         ),
                       ),
                     ),
@@ -687,7 +688,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                   initialValue: availabilityStatus,
                   decoration: const InputDecoration(
                     labelText: 'Availability Status',
-                    prefixIcon: Icon(Icons.event_available_rounded),
+                    prefixIcon: Icon(HomeEaseIcons.eventAvailable),
                   ),
                   items: availabilityOptions
                       .map((s) => DropdownMenuItem(value: s, child: Text(s)))
@@ -725,7 +726,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                   maxLines: 2,
                   decoration: const InputDecoration(
                     labelText: 'Bio / Description',
-                    prefixIcon: Icon(Icons.notes_rounded),
+                    prefixIcon: Icon(HomeEaseIcons.notes),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -733,7 +734,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                   initialValue: payoutProvider,
                   decoration: const InputDecoration(
                     labelText: 'Payout Method',
-                    prefixIcon: Icon(Icons.account_balance_wallet_outlined),
+                    prefixIcon: Icon(HomeEaseIcons.accountBalanceWallet),
                   ),
                   items: const ['EasyPaisa', 'JazzCash', 'Bank Transfer']
                       .map((p) => DropdownMenuItem(value: p, child: Text(p)))
@@ -747,7 +748,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                   controller: payoutNumberCtrl,
                   decoration: const InputDecoration(
                     labelText: 'Payout Mobile / IBAN',
-                    prefixIcon: Icon(Icons.numbers_rounded),
+                    prefixIcon: Icon(HomeEaseIcons.numbers),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -755,7 +756,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                   controller: payoutTitleCtrl,
                   decoration: const InputDecoration(
                     labelText: 'Account Title',
-                    prefixIcon: Icon(Icons.account_circle_outlined),
+                    prefixIcon: Icon(HomeEaseIcons.accountCircle),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -823,7 +824,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                       backgroundColor: HomeEaseTheme.brand,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                       ),
                     ),
                     child: Text(saving ? 'Saving...' : 'Save Changes'),
@@ -889,7 +890,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                 ),
               ),
             IconButton(
-              icon: const Icon(Icons.refresh_rounded, color: HomeEaseTheme.brand, size: 20),
+              icon: const Icon(HomeEaseIcons.refresh, color: HomeEaseTheme.brand, size: 20),
               visualDensity: VisualDensity.compact,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -915,7 +916,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
-                      const Icon(Icons.warning_amber_rounded, color: HomeEaseTheme.statusPending, size: 28),
+                      const Icon(HomeEaseIcons.warning, color: HomeEaseTheme.statusPending, size: 28),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -971,7 +972,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
                             color: HomeEaseTheme.card,
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                             border: Border.all(color: HomeEaseTheme.outline),
                           ),
                           child: Column(
@@ -1023,7 +1024,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
                                     color: HomeEaseTheme.surfaceHigh,
-                                    borderRadius: BorderRadius.circular(14),
+                                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                                     border: Border.all(color: const Color(0xFFF59E0B)),
                                   ),
                                   child: Column(
@@ -1031,7 +1032,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                     children: [
                                       Row(
                                         children: [
-                                          const Icon(Icons.lock_clock_rounded, color: HomeEaseTheme.statusPending, size: 18),
+                                          const Icon(HomeEaseIcons.lockClock, color: HomeEaseTheme.statusPending, size: 18),
                                           const SizedBox(width: 6),
                                           Expanded(
                                             child: Text(
@@ -1049,12 +1050,12 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                             _showFullReceipt(booking.receiptUrl!);
                                           }
                                         },
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                         child: Container(
                                           padding: const EdgeInsets.all(8),
                                           decoration: BoxDecoration(
                                             color: HomeEaseTheme.surface,
-                                            borderRadius: BorderRadius.circular(10),
+                                            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                             border: Border.all(color: Colors.amber.shade300),
                                           ),
                                           child: Row(
@@ -1080,7 +1081,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                                   ],
                                                 ),
                                               ),
-                                              const Icon(Icons.zoom_in_rounded, color: HomeEaseTheme.brand, size: 20),
+                                              const Icon(HomeEaseIcons.zoomIn, color: HomeEaseTheme.brand, size: 20),
                                             ],
                                           ),
                                         ),
@@ -1098,7 +1099,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                                   HapticFeedback.lightImpact();
                                                   _paymentNotReceived(booking);
                                                 },
-                                                icon: const Icon(Icons.report_problem_outlined, size: 16),
+                                                icon: const Icon(HomeEaseIcons.reportProblem, size: 16),
                                                 label: Text(
                                                   isUrdu ? 'رقم نہیں ملی' : 'Payment Not Received',
                                                   maxLines: 1,
@@ -1109,7 +1110,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                                   foregroundColor: HomeEaseTheme.statusConflict,
                                                   side: const BorderSide(color: HomeEaseTheme.statusConflict, width: 1.5),
                                                   padding: const EdgeInsets.symmetric(horizontal: 4),
-                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
                                                 ),
                                               ),
                                             ),
@@ -1124,7 +1125,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                                   HapticFeedback.lightImpact();
                                                   _confirmPaymentReceived(booking);
                                                 },
-                                                icon: const Icon(Icons.check_circle_rounded, size: 16),
+                                                icon: const Icon(HomeEaseIcons.checkCircle, size: 16),
                                                 label: Text(
                                                   isUrdu ? 'ادائیگی موصول ہو گئی' : 'Confirm Payment Received',
                                                   maxLines: 1,
@@ -1136,7 +1137,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                                   foregroundColor: Colors.white,
                                                   padding: const EdgeInsets.symmetric(horizontal: 4),
                                                   elevation: 0,
-                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
                                                 ),
                                               ),
                                             ),
@@ -1164,7 +1165,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                               serviceContext: '${booking.serviceCategoryId} Booking',
                                             );
                                           },
-                                          icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
+                                          icon: const Icon(HomeEaseIcons.chatBubble, size: 16),
                                           label: Text(
                                             isUrdu ? 'چیٹ' : 'Chat',
                                             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
@@ -1173,7 +1174,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                             foregroundColor: HomeEaseTheme.brand,
                                             backgroundColor: HomeEaseTheme.mintSoft,
                                             side: BorderSide(color: HomeEaseTheme.brand.withValues(alpha: 0.3)),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
                                           ),
                                         ),
                                       ),
@@ -1184,7 +1185,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                         height: 48,
                                         child: TextButton.icon(
                                           onPressed: () => widget.onSelectBooking(booking),
-                                          icon: const Icon(Icons.description_outlined, size: 16),
+                                          icon: const Icon(HomeEaseIcons.description, size: 16),
                                           label: Text(
                                             isUrdu ? 'معاہدہ دیکھیں' : 'View Agreement Details',
                                             maxLines: 1,
@@ -1208,7 +1209,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                             HapticFeedback.lightImpact();
                                             _completeBooking(booking);
                                           },
-                                          icon: const Icon(Icons.check_circle_rounded, size: 17),
+                                          icon: const Icon(HomeEaseIcons.checkCircle, size: 17),
                                           label: Text(
                                             isUrdu ? 'مکمل کریں' : 'Mark Completed',
                                             maxLines: 1,
@@ -1220,7 +1221,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                             foregroundColor: Colors.white,
                                             elevation: 0,
                                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
                                           ),
                                         ),
                                       ),
@@ -1235,7 +1236,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                             foregroundColor: HomeEaseTheme.brand,
                                             side: const BorderSide(color: HomeEaseTheme.brand),
                                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
                                           ),
                                           child: Text(
                                             isUrdu ? 'معاہدہ دیکھیں' : 'View Agreement',
@@ -1264,7 +1265,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                         serviceContext: '${booking.serviceCategoryId} Booking',
                                       );
                                     },
-                                    icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
+                                    icon: const Icon(HomeEaseIcons.chatBubble, size: 17),
                                     label: Text(
                                       isUrdu ? 'گھریلو صارف سے چیٹ کریں' : 'Chat with Household',
                                       style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
@@ -1273,7 +1274,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                       foregroundColor: HomeEaseTheme.brand,
                                       backgroundColor: HomeEaseTheme.mintSoft,
                                       side: BorderSide(color: HomeEaseTheme.brand.withValues(alpha: 0.35)),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
                                     ),
                                   ),
                                 ),
@@ -1312,7 +1313,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             color: HomeEaseTheme.card,
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                             border: Border.all(color: HomeEaseTheme.outline),
                           ),
                           child: Column(
@@ -1382,7 +1383,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                         height: 50,
                                         decoration: BoxDecoration(
                                           color: HomeEaseTheme.statusVerified,
-                                          borderRadius: BorderRadius.circular(14),
+                                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                                           boxShadow: [
                                             BoxShadow(
                                               color: HomeEaseTheme.statusVerified.withValues(alpha: 0.3),
@@ -1395,7 +1396,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                         child: Row(
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
-                                            const Icon(Icons.check_rounded, color: Colors.white, size: 20),
+                                            const Icon(HomeEaseIcons.check, color: Colors.white, size: 20),
                                             const SizedBox(width: 8),
                                             Flexible(
                                               child: Text(
@@ -1418,14 +1419,14 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                         height: 50,
                                         decoration: BoxDecoration(
                                           color: HomeEaseTheme.surface,
-                                          borderRadius: BorderRadius.circular(14),
+                                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                                           border: Border.all(color: HomeEaseTheme.statusConflict, width: 1.5),
                                         ),
                                         alignment: Alignment.center,
                                         child: Row(
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
-                                            const Icon(Icons.close_rounded, color: HomeEaseTheme.statusConflict, size: 20),
+                                            const Icon(HomeEaseIcons.close, color: HomeEaseTheme.statusConflict, size: 20),
                                             const SizedBox(width: 8),
                                             Flexible(
                                               child: Text(
@@ -1468,9 +1469,9 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: HomeEaseTheme.brand.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                         ),
-                        child: const Icon(Icons.insights_rounded, color: HomeEaseTheme.brand, size: 22),
+                        child: const Icon(HomeEaseIcons.insights, color: HomeEaseTheme.brand, size: 22),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -1496,7 +1497,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
                           color: HomeEaseTheme.mintSoft,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                           border: Border.all(color: const Color(0xFF99F6E4)),
                         ),
                         child: Text(
@@ -1519,7 +1520,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                         child: _MetricTile(
                           label: LocalizationService.tr('grossEarnings'),
                           value: 'PKR ${grossEarnings.toStringAsFixed(0)}',
-                          icon: Icons.payments_outlined,
+                          icon: HomeEaseIcons.payments,
                           color: HomeEaseTheme.brand,
                         ),
                       ),
@@ -1528,7 +1529,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                         child: _MetricTile(
                           label: LocalizationService.tr('completedTasks'),
                           value: '$completedTasks',
-                          icon: Icons.task_alt_rounded,
+                          icon: HomeEaseIcons.taskAlt,
                           color: HomeEaseTheme.statusVerified,
                         ),
                       ),
@@ -1537,7 +1538,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                         child: _MetricTile(
                           label: LocalizationService.tr('averageYield'),
                           value: 'PKR ${averageYield.toStringAsFixed(0)}',
-                          icon: Icons.trending_up_rounded,
+                          icon: HomeEaseIcons.trendingUp,
                           color: const Color(0xFF0284C7),
                         ),
                       ),
@@ -1556,7 +1557,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                     title: '${pendingRequests.length}',
                     subtitle: isUrdu ? 'نئی درخواستیں' : 'Pending Requests',
                     color: HomeEaseTheme.card,
-                    icon: Icons.pending_actions_rounded,
+                    icon: HomeEaseIcons.pendingActions,
                     iconColor: HomeEaseTheme.statusPending,
                   ),
                 ),
@@ -1566,7 +1567,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                     title: '${acceptedJobs.length}',
                     subtitle: isUrdu ? 'فعال ملازمتیں' : 'Confirmed Tasks',
                     color: HomeEaseTheme.card,
-                    icon: Icons.check_circle_outline_rounded,
+                    icon: HomeEaseIcons.checkCircle,
                     iconColor: HomeEaseTheme.statusVerified,
                   ),
                 ),
@@ -1629,7 +1630,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                             color: Colors.white, width: 1.5),
                                       ),
                                       child: const Icon(
-                                        Icons.camera_alt_rounded,
+                                        HomeEaseIcons.cameraAlt,
                                         size: 10,
                                         color: Colors.white,
                                       ),
@@ -1654,7 +1655,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                         TextButton.icon(
                           onPressed: () =>
                               _openEditProfileSheet(widget.currentWorker!),
-                          icon: const Icon(Icons.edit_location_alt_outlined,
+                          icon: const Icon(HomeEaseIcons.editLocationAlt,
                               size: 16),
                           label: Text(
                             isUrdu ? 'ترمیم کریں' : 'Edit Profile',
@@ -1675,7 +1676,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(Icons.location_on_outlined,
+                        const Icon(HomeEaseIcons.locationOn,
                             size: 15, color: HomeEaseTheme.muted),
                         const SizedBox(width: 4),
                         Expanded(
@@ -1735,9 +1736,8 @@ class _SummaryCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
         border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.8)),
-        boxShadow: HomeEaseTheme.cardShadow,
       ),
       child: Row(
         children: [
@@ -1745,7 +1745,7 @@ class _SummaryCard extends StatelessWidget {
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: iconColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
             ),
             child: Icon(icon, color: iconColor, size: 22),
           ),

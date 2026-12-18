@@ -11,6 +11,7 @@ import 'package:homeease/widgets/digital_receipt_dialog.dart';
 import 'package:homeease/screens/service_agreement_screen.dart';
 import 'package:homeease/screens/worker_dashboard_screen.dart';
 import 'package:homeease/screens/home_search_screen.dart';
+import 'package:homeease/theme/home_ease_icons.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -427,7 +428,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final bellIcon = find.byIcon(Icons.notifications_none_rounded);
+      final bellIcon = find.byIcon(HomeEaseIcons.notifications);
       expect(bellIcon, findsOneWidget);
       expect(find.text('4'), findsOneWidget);
 
@@ -473,7 +474,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final bellIcon = find.byIcon(Icons.notifications_none_rounded);
+      final bellIcon = find.byIcon(HomeEaseIcons.notifications);
       expect(bellIcon, findsOneWidget);
       expect(find.text('7'), findsOneWidget);
 

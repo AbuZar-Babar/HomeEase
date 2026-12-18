@@ -13,6 +13,7 @@ import 'package:homeease/services/booking_repository.dart';
 import 'package:homeease/services/chat_repository.dart';
 import 'package:homeease/services/job_repository.dart';
 import 'package:homeease/services/localization_service.dart';
+import 'package:homeease/theme/home_ease_icons.dart';
 
 void main() {
   setUp(() {
@@ -247,7 +248,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      final chatIconFinder = find.widgetWithIcon(IconButton, Icons.chat_bubble_outline_rounded);
+      final chatIconFinder = find.widgetWithIcon(IconButton, HomeEaseIcons.chatBubble);
       expect(chatIconFinder, findsOneWidget);
 
       final iconBtn = tester.widget<IconButton>(chatIconFinder);
@@ -361,14 +362,14 @@ void main() {
 
       // Type and send a message
       await tester.enterText(find.byType(TextField), 'Hello Rabia! Are you free at 6 PM?');
-      final sendBtnFinder = find.widgetWithIcon(AnimatedScaleTap, Icons.send_rounded);
+      final sendBtnFinder = find.widgetWithIcon(AnimatedScaleTap, HomeEaseIcons.send);
       await tester.tap(sendBtnFinder);
       await tester.pump();
 
       expect(find.text('Hello Rabia! Are you free at 6 PM?'), findsOneWidget);
 
       // Dismiss the bottom sheet
-      final closeBtnFinder = find.widgetWithIcon(IconButton, Icons.close_rounded);
+      final closeBtnFinder = find.widgetWithIcon(IconButton, HomeEaseIcons.close);
       await tester.tap(closeBtnFinder);
       await tester.pumpAndSettle();
       expect(find.byType(InAppChatSheet), findsNothing);
@@ -410,7 +411,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final sendContainerFinder = find.ancestor(
-        of: find.byIcon(Icons.send_rounded),
+        of: find.byIcon(HomeEaseIcons.send),
         matching: find.byType(Container),
       ).first;
 
@@ -457,11 +458,11 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      final closeBtn = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.close_rounded));
+      final closeBtn = tester.widget<IconButton>(find.widgetWithIcon(IconButton, HomeEaseIcons.close));
       expect(closeBtn.constraints?.minWidth, greaterThanOrEqualTo(48.0));
       expect(closeBtn.constraints?.minHeight, greaterThanOrEqualTo(48.0));
 
-      final phoneBtn = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.phone_rounded));
+      final phoneBtn = tester.widget<IconButton>(find.widgetWithIcon(IconButton, HomeEaseIcons.phone));
       expect(phoneBtn.constraints?.minWidth, greaterThanOrEqualTo(48.0));
       expect(phoneBtn.constraints?.minHeight, greaterThanOrEqualTo(48.0));
 

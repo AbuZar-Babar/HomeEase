@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../services/supabase_auth_service.dart';
 import '../theme/home_ease_theme.dart';
 import '../widgets/animated_scale_button.dart';
+import '../theme/home_ease_icons.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({
@@ -56,14 +57,14 @@ class _SignInScreenState extends State<SignInScreen> {
         SnackBar(
           content: Row(
             children: const [
-              Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
+              Icon(HomeEaseIcons.warning, color: Colors.white, size: 20),
               SizedBox(width: 10),
               Expanded(child: Text('Please enter both email and password.')),
             ],
           ),
           backgroundColor: HomeEaseTheme.statusConflict,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
         ),
       );
       return;
@@ -89,7 +90,7 @@ class _SignInScreenState extends State<SignInScreen> {
             SnackBar(
               content: Row(
                 children: [
-                  const Icon(Icons.error_outline_rounded, color: Colors.white, size: 20),
+                  const Icon(HomeEaseIcons.error, color: Colors.white, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -100,7 +101,7 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
               backgroundColor: HomeEaseTheme.statusConflict,
               behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
             ),
           );
         }
@@ -114,7 +115,7 @@ class _SignInScreenState extends State<SignInScreen> {
             content: Text('Authentication error: $e'),
             backgroundColor: HomeEaseTheme.statusConflict,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
           ),
         );
       }
@@ -153,7 +154,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           child: Padding(
                             padding: const EdgeInsets.only(bottom: 12),
                             child: IconButton(
-                              icon: const Icon(Icons.arrow_back_rounded, size: 22),
+                              icon: const Icon(HomeEaseIcons.arrowBack, size: 22),
                               color: HomeEaseTheme.brand,
                               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                               onPressed: widget.onBack,
@@ -203,7 +204,7 @@ class _SignInScreenState extends State<SignInScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
           ),
           child: Image.asset(
             'assets/images/homeease_logo.png',
@@ -262,7 +263,7 @@ class _SignInScreenState extends State<SignInScreen> {
           padding: const EdgeInsets.all(5),
           decoration: BoxDecoration(
             color: HomeEaseTheme.card,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
             border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
           ),
           child: Row(
@@ -271,7 +272,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 child: _buildRoleTabItem(
                   title: 'Household',
                   subtitle: 'Hire help',
-                  icon: Icons.home_rounded,
+                  icon: HomeEaseIcons.home,
                   isSelected: _selectedRole == 'Household',
                   onTap: () {
                     if (_selectedRole != 'Household') {
@@ -286,7 +287,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 child: _buildRoleTabItem(
                   title: 'Worker',
                   subtitle: 'Find jobs',
-                  icon: Icons.handyman_rounded,
+                  icon: HomeEaseIcons.handyman,
                   isSelected: _selectedRole == 'Worker',
                   onTap: () {
                     if (_selectedRole != 'Worker') {
@@ -301,7 +302,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 child: _buildRoleTabItem(
                   title: 'Admin',
                   subtitle: 'Governance',
-                  icon: Icons.admin_panel_settings_rounded,
+                  icon: HomeEaseIcons.adminPanelSettings,
                   isSelected: _selectedRole == 'Admin',
                   onTap: () {
                     if (_selectedRole != 'Admin') {
@@ -338,23 +339,23 @@ class _SignInScreenState extends State<SignInScreen> {
                 content: const Text('Admin demo credentials populated (admin@homeease.com)'),
                 duration: const Duration(seconds: 2),
                 behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
               ),
             );
           },
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
           child: Container(
             constraints: const BoxConstraints(minHeight: 48, minWidth: 160),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
               color: HomeEaseTheme.brand.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
               border: Border.all(color: HomeEaseTheme.brand.withValues(alpha: 0.35)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.shield_rounded, size: 18, color: HomeEaseTheme.brand),
+                const Icon(HomeEaseIcons.shield, size: 18, color: HomeEaseTheme.brand),
                 const SizedBox(width: 8),
                 const Flexible(
                   child: Text(
@@ -373,7 +374,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: HomeEaseTheme.brand,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                   ),
                   child: const Text(
                     '1-Tap',
@@ -402,7 +403,7 @@ class _SignInScreenState extends State<SignInScreen> {
     return AnimatedScaleTap(
       onTap: onTap,
       scaleFactor: 0.96,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),
         curve: Curves.easeOutCubic,
@@ -410,7 +411,7 @@ class _SignInScreenState extends State<SignInScreen> {
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         decoration: BoxDecoration(
           color: isSelected ? HomeEaseTheme.brand : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
           boxShadow: isSelected ? HomeEaseTheme.brandGlow : [],
         ),
         child: Row(
@@ -461,9 +462,8 @@ class _SignInScreenState extends State<SignInScreen> {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: HomeEaseTheme.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
         border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
-        boxShadow: HomeEaseTheme.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -487,20 +487,20 @@ class _SignInScreenState extends State<SignInScreen> {
             decoration: InputDecoration(
               hintText: 'name@example.com',
               hintStyle: const TextStyle(color: HomeEaseTheme.muted, fontSize: 14),
-              prefixIcon: const Icon(Icons.alternate_email_rounded, size: 20, color: HomeEaseTheme.brand),
+              prefixIcon: const Icon(HomeEaseIcons.alternateEmail, size: 20, color: HomeEaseTheme.brand),
               filled: true,
               fillColor: HomeEaseTheme.card.withValues(alpha: 0.5),
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                 borderSide: BorderSide(color: HomeEaseTheme.outline),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                 borderSide: BorderSide(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                 borderSide: const BorderSide(color: HomeEaseTheme.brand, width: 2),
               ),
             ),
@@ -528,10 +528,10 @@ class _SignInScreenState extends State<SignInScreen> {
             decoration: InputDecoration(
               hintText: '••••••••',
               hintStyle: const TextStyle(color: HomeEaseTheme.muted, fontSize: 14),
-              prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20, color: HomeEaseTheme.brand),
+              prefixIcon: const Icon(HomeEaseIcons.lock, size: 20, color: HomeEaseTheme.brand),
               suffixIcon: IconButton(
                 icon: Icon(
-                  _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                  _obscurePassword ? HomeEaseIcons.visibility : HomeEaseIcons.visibilityOff,
                   size: 20,
                   color: HomeEaseTheme.muted,
                 ),
@@ -544,15 +544,15 @@ class _SignInScreenState extends State<SignInScreen> {
               fillColor: HomeEaseTheme.card.withValues(alpha: 0.5),
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                 borderSide: BorderSide(color: HomeEaseTheme.outline),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                 borderSide: BorderSide(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                 borderSide: const BorderSide(color: HomeEaseTheme.brand, width: 2),
               ),
             ),
@@ -564,13 +564,13 @@ class _SignInScreenState extends State<SignInScreen> {
           AnimatedScaleTap(
             onTap: _isLoading ? null : _handleSignIn,
             scaleFactor: 0.97,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
             child: Container(
               height: 54,
               width: double.infinity,
               decoration: BoxDecoration(
                 color: HomeEaseTheme.coral,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                 boxShadow: HomeEaseTheme.brandGlow,
               ),
               child: Center(
@@ -601,7 +601,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
+                          const Icon(HomeEaseIcons.arrowForward, color: Colors.white, size: 18),
                         ],
                       ),
               ),

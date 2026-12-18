@@ -13,6 +13,7 @@ import '../services/localization_service.dart';
 import '../services/supabase_auth_service.dart';
 import '../theme/home_ease_theme.dart';
 import 'animated_scale_button.dart';
+import '../theme/home_ease_icons.dart';
 
 /// Interactive Serene Hearth In-App Messaging Sheet
 /// Supports canonical 1-on-1 Supabase Realtime threads, photo attachments,
@@ -199,7 +200,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
       context: context,
       backgroundColor: HomeEaseTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusCard)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -223,9 +224,9 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                   height: 46,
                   decoration: BoxDecoration(
                     color: HomeEaseTheme.brand.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                   ),
-                  child: const Icon(Icons.camera_alt_rounded,
+                  child: const Icon(HomeEaseIcons.cameraAlt,
                       color: HomeEaseTheme.brand),
                 ),
                 title: Text(
@@ -244,9 +245,9 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                   height: 46,
                   decoration: BoxDecoration(
                     color: HomeEaseTheme.mintSoft,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                   ),
-                  child: const Icon(Icons.photo_library_rounded,
+                  child: const Icon(HomeEaseIcons.photoLibrary,
                       color: HomeEaseTheme.brand),
                 ),
                 title: Text(
@@ -333,12 +334,12 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
       builder: (ctx) => Dialog(
         backgroundColor: Colors.black,
         insetPadding: const EdgeInsets.all(16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
         child: Stack(
           children: [
             InteractiveViewer(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                 child: _buildAttachmentImage(url, fit: BoxFit.contain),
               ),
             ),
@@ -347,7 +348,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
               right: 8,
               child: IconButton(
                 style: IconButton.styleFrom(backgroundColor: Colors.black54),
-                icon: const Icon(Icons.close_rounded, color: Colors.white),
+                icon: const Icon(HomeEaseIcons.close, color: Colors.white),
                 onPressed: () => Navigator.pop(ctx),
               ),
             ),
@@ -377,7 +378,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
         errorBuilder: (_, __, ___) => const SizedBox(
           height: 120,
           child: Center(
-            child: Icon(Icons.broken_image_outlined,
+            child: Icon(HomeEaseIcons.brokenImage,
                 color: HomeEaseTheme.muted, size: 32),
           ),
         ),
@@ -391,7 +392,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
         errorBuilder: (_, __, ___) => const SizedBox(
           height: 120,
           child: Center(
-            child: Icon(Icons.broken_image_outlined,
+            child: Icon(HomeEaseIcons.brokenImage,
                 color: HomeEaseTheme.muted, size: 32),
           ),
         ),
@@ -400,7 +401,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
     return const SizedBox(
       height: 120,
       child: Center(
-        child: Icon(Icons.image_outlined, color: HomeEaseTheme.muted, size: 32),
+        child: Icon(HomeEaseIcons.image, color: HomeEaseTheme.muted, size: 32),
       ),
     );
   }
@@ -437,7 +438,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
         height: screenHeight * 0.85,
         decoration: const BoxDecoration(
           color: HomeEaseTheme.background,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusSheet)),
         ),
         child: Column(
           children: [
@@ -517,7 +518,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                               ),
                             ),
                             const SizedBox(width: 4),
-                            const Icon(Icons.verified_rounded,
+                            const Icon(HomeEaseIcons.verified,
                                 color: HomeEaseTheme.statusVerified, size: 15),
                           ],
                         ),
@@ -533,7 +534,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                   IconButton(
                     constraints:
                         const BoxConstraints(minWidth: 48, minHeight: 48),
-                    icon: const Icon(Icons.phone_rounded,
+                    icon: const Icon(HomeEaseIcons.phone,
                         color: HomeEaseTheme.brand),
                     onPressed: _handleCallTap,
                     tooltip: LocalizationService.tr('callWorker'),
@@ -541,7 +542,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                   IconButton(
                     constraints:
                         const BoxConstraints(minWidth: 48, minHeight: 48),
-                    icon: const Icon(Icons.close_rounded,
+                    icon: const Icon(HomeEaseIcons.close,
                         color: HomeEaseTheme.muted),
                     onPressed: () => Navigator.pop(context),
                     tooltip: LocalizationService.tr('close'),
@@ -635,7 +636,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                     backgroundColor: HomeEaseTheme.mintSoft,
                     side: BorderSide.none,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16)),
+                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                     onPressed: () => _sendMessage(reply),
                   );
                 },
@@ -665,7 +666,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                         key: const Key('chat_attach_photo_button'),
                         constraints:
                             const BoxConstraints(minWidth: 48, minHeight: 48),
-                        icon: const Icon(Icons.add_photo_alternate_rounded,
+                        icon: const Icon(HomeEaseIcons.addPhotoAlternate,
                             color: HomeEaseTheme.brand, size: 22),
                         tooltip: isUrdu ? 'تصویر بھیجیں' : 'Attach Photo',
                         onPressed: _isUploadingPhoto ? null : _showPhotoPicker,
@@ -677,7 +678,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         decoration: BoxDecoration(
                           color: HomeEaseTheme.surfaceHigh,
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
                         ),
                         child: TextField(
                           controller: _messageController,
@@ -704,7 +705,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                           color: HomeEaseTheme.brand,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.send_rounded,
+                        child: const Icon(HomeEaseIcons.send,
                             color: Colors.white, size: 20),
                       ),
                     ),
@@ -730,9 +731,9 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
           decoration: BoxDecoration(
             color: HomeEaseTheme.brand,
             borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(18),
-              topRight: Radius.circular(18),
-              bottomLeft: Radius.circular(18),
+              topLeft: Radius.circular(HomeEaseTheme.radiusTile),
+              topRight: Radius.circular(HomeEaseTheme.radiusTile),
+              bottomLeft: Radius.circular(HomeEaseTheme.radiusTile),
               bottomRight: Radius.circular(4),
             ),
             boxShadow: [
@@ -750,7 +751,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                 GestureDetector(
                   onTap: () => _showFullPhotoDialog(msg.attachmentUrl!),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                     child: ConstrainedBox(
                       constraints:
                           const BoxConstraints(maxWidth: 220, maxHeight: 190),
@@ -778,7 +779,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                   ),
                   const SizedBox(width: 4),
                   Icon(
-                    msg.isRead ? Icons.done_all_rounded : Icons.done_rounded,
+                    msg.isRead ? HomeEaseIcons.doneAll : HomeEaseIcons.done,
                     color: msg.isRead
                         ? const Color(0xFF99F6E4)
                         : Colors.white.withValues(alpha: 0.7),
@@ -799,9 +800,9 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
           decoration: BoxDecoration(
             color: HomeEaseTheme.surface,
             borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(18),
-              topRight: Radius.circular(18),
-              bottomRight: Radius.circular(18),
+              topLeft: Radius.circular(HomeEaseTheme.radiusTile),
+              topRight: Radius.circular(HomeEaseTheme.radiusTile),
+              bottomRight: Radius.circular(HomeEaseTheme.radiusTile),
               bottomLeft: Radius.circular(4),
             ),
             border:
@@ -821,7 +822,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                 GestureDetector(
                   onTap: () => _showFullPhotoDialog(msg.attachmentUrl!),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                     child: ConstrainedBox(
                       constraints:
                           const BoxConstraints(maxWidth: 220, maxHeight: 190),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../theme/home_ease_theme.dart';
 import 'animated_scale_button.dart';
+import '../theme/home_ease_icons.dart';
 
 /// Pill button. Primary = coral fill; secondary = outlined; [light] = white
 /// fill with dark text (used on coloured hero cards, as in "Find my match").
@@ -119,7 +120,7 @@ class HomeEaseTextAction extends StatelessWidget {
           children: [
             Text(label),
             const SizedBox(width: 4),
-            const Icon(Icons.chevron_right_rounded, size: 18),
+            const Icon(HomeEaseIcons.chevronRight, size: 18),
           ],
         ),
       ),
@@ -237,7 +238,7 @@ class WorkerAvatar extends StatelessWidget {
       );
     }
     return Icon(
-      Icons.home_repair_service_rounded,
+      HomeEaseIcons.homeRepairService,
       color: HomeEaseTheme.onDarkMuted,
       size: size * 0.46,
     );
@@ -255,7 +256,7 @@ class LabelValueChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
         border: Border.all(color: HomeEaseTheme.hairline),
       ),
       child: Column(

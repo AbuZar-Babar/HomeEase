@@ -13,6 +13,7 @@ import 'package:homeease/services/localization_service.dart';
 import 'package:homeease/services/supabase_auth_service.dart';
 import 'package:homeease/services/worker_repository.dart';
 import 'package:homeease/widgets/app_scaffold.dart';
+import 'package:homeease/theme/home_ease_icons.dart';
 
 /// Test HTTP overrides to guarantee 100% offline execution.
 class MockHttpOverrides extends HttpOverrides {
@@ -207,7 +208,7 @@ void main() {
 
       expect(find.text('Admin'), findsOneWidget);
       expect(find.text('Governance'), findsOneWidget);
-      expect(find.byIcon(Icons.admin_panel_settings_rounded), findsOneWidget);
+      expect(find.byIcon(HomeEaseIcons.adminPanelSettings), findsOneWidget);
     });
 
     testWidgets('ADM-06: SignInScreen 1-tap Demo Admin Login pill populates admin credentials', (tester) async {

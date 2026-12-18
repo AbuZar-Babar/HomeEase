@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../models/worker_profile.dart';
 import '../services/localization_service.dart';
 import '../theme/home_ease_theme.dart';
+import '../theme/home_ease_icons.dart';
 
 /// Available payment channels in HomeEase.
 enum PaymentMode {
@@ -277,7 +278,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
         return PopScope(
           onPopInvokedWithResult: (_, __) => timer?.cancel(),
           child: AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard)),
             title: Row(
               children: [
                 Container(
@@ -286,7 +287,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                     color: const Color(0xFF00A859).withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.phonelink_ring_rounded, color: Color(0xFF00A859), size: 28),
+                  child: const Icon(HomeEaseIcons.phonelinkRing, color: Color(0xFF00A859), size: 28),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -379,7 +380,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
         return PopScope(
           onPopInvokedWithResult: (_, __) => timer?.cancel(),
           child: AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard)),
             content: Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Column(
@@ -476,7 +477,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
         return PopScope(
           onPopInvokedWithResult: (_, __) => timer?.cancel(),
           child: AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard)),
             title: Row(
               children: [
                 Container(
@@ -485,7 +486,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                     color: const Color(0xFF635BFF).withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.verified_user_rounded, color: Color(0xFF635BFF), size: 26),
+                  child: const Icon(HomeEaseIcons.verifiedUser, color: Color(0xFF635BFF), size: 26),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -582,7 +583,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: const Color(0xFF1A1F71),
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
         ),
         child: const Text(
           'VISA',
@@ -599,7 +600,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: const Color(0xFFEB001B),
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
         ),
         child: const Text(
           'MC',
@@ -612,7 +613,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
         ),
       );
     }
-    return const Icon(Icons.credit_card_rounded, color: HomeEaseTheme.muted);
+    return const Icon(HomeEaseIcons.creditCard, color: HomeEaseTheme.muted);
   }
 
   Widget _buildModePill(PaymentMode mode, String label, IconData icon, Color color) {
@@ -624,13 +625,13 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
           _selectedMode = mode;
         });
       },
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
       child: Container(
         constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: isSelected ? color.withValues(alpha: 0.12) : HomeEaseTheme.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
           border: Border.all(
             color: isSelected ? color : HomeEaseTheme.outline,
             width: isSelected ? 2.0 : 1.0,
@@ -671,7 +672,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
         ),
         decoration: const BoxDecoration(
           color: HomeEaseTheme.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusSheet)),
           boxShadow: [
             BoxShadow(
               color: Colors.black12,
@@ -705,9 +706,9 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.brand.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                     ),
-                    child: const Icon(Icons.lock_outline_rounded, color: HomeEaseTheme.brand, size: 24),
+                    child: const Icon(HomeEaseIcons.lock, color: HomeEaseTheme.brand, size: 24),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -737,7 +738,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: HomeEaseTheme.muted),
+                    icon: const Icon(HomeEaseIcons.close, color: HomeEaseTheme.muted),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -750,13 +751,13 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                 physics: const BouncingScrollPhysics(),
                 child: Row(
                   children: [
-                    _buildModePill(PaymentMode.easypaisa, 'Easypaisa', Icons.account_balance_wallet_rounded, const Color(0xFF00A859)),
+                    _buildModePill(PaymentMode.easypaisa, 'Easypaisa', HomeEaseIcons.accountBalanceWallet, const Color(0xFF00A859)),
                     const SizedBox(width: 10),
-                    _buildModePill(PaymentMode.jazzcash, 'JazzCash', Icons.phone_android_rounded, const Color(0xFFFF6600)),
+                    _buildModePill(PaymentMode.jazzcash, 'JazzCash', HomeEaseIcons.smartphone, const Color(0xFFFF6600)),
                     const SizedBox(width: 10),
-                    _buildModePill(PaymentMode.stripe, 'Card (Stripe)', Icons.credit_card_rounded, const Color(0xFF635BFF)),
+                    _buildModePill(PaymentMode.stripe, 'Card (Stripe)', HomeEaseIcons.creditCard, const Color(0xFF635BFF)),
                     const SizedBox(width: 10),
-                    _buildModePill(PaymentMode.cod, 'Cash (COD)', Icons.handshake_rounded, HomeEaseTheme.pine),
+                    _buildModePill(PaymentMode.cod, 'Cash (COD)', HomeEaseIcons.handshake, HomeEaseTheme.pine),
                   ],
                 ),
               ),
@@ -773,7 +774,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                   decoration: InputDecoration(
                     labelText: LocalizationService.tr('mobileNumber'),
                     hintText: '03XXXXXXXXX',
-                    prefixIcon: const Icon(Icons.phone_iphone_rounded, color: Color(0xFF00A859)),
+                    prefixIcon: const Icon(HomeEaseIcons.smartphone, color: Color(0xFF00A859)),
                     errorText: _epPhoneError,
                   ),
                 ),
@@ -787,9 +788,9 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                   decoration: InputDecoration(
                     labelText: LocalizationService.tr('easypaisaPin'),
                     hintText: '•••••',
-                    prefixIcon: const Icon(Icons.pin_rounded, color: Color(0xFF00A859)),
+                    prefixIcon: const Icon(HomeEaseIcons.pin, color: Color(0xFF00A859)),
                     suffixIcon: IconButton(
-                      icon: Icon(_obscureEpPin ? Icons.visibility_off_rounded : Icons.visibility_rounded),
+                      icon: Icon(_obscureEpPin ? HomeEaseIcons.visibilityOff : HomeEaseIcons.visibility),
                       onPressed: () => setState(() => _obscureEpPin = !_obscureEpPin),
                     ),
                     errorText: _epPinError,
@@ -801,14 +802,14 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                   height: 52,
                   child: ElevatedButton.icon(
                     key: const Key('easypaisa_pay_button'),
-                    icon: const Icon(Icons.check_circle_outline_rounded, color: Colors.white),
+                    icon: const Icon(HomeEaseIcons.checkCircle, color: Colors.white),
                     label: Text(
                       'Authorize PKR ${amount.toStringAsFixed(0)} (Easypaisa)',
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF00A859),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                       elevation: 0,
                     ),
                     onPressed: _handleEasypaisaPay,
@@ -824,7 +825,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                   decoration: InputDecoration(
                     labelText: LocalizationService.tr('mobileNumber'),
                     hintText: '03XXXXXXXXX',
-                    prefixIcon: const Icon(Icons.phone_iphone_rounded, color: Color(0xFFFF6600)),
+                    prefixIcon: const Icon(HomeEaseIcons.smartphone, color: Color(0xFFFF6600)),
                     errorText: _jcPhoneError,
                   ),
                 ),
@@ -838,9 +839,9 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                   decoration: InputDecoration(
                     labelText: LocalizationService.tr('jazzcashMpin'),
                     hintText: '••••',
-                    prefixIcon: const Icon(Icons.lock_outline_rounded, color: Color(0xFFFF6600)),
+                    prefixIcon: const Icon(HomeEaseIcons.lock, color: Color(0xFFFF6600)),
                     suffixIcon: IconButton(
-                      icon: Icon(_obscureJcPin ? Icons.visibility_off_rounded : Icons.visibility_rounded),
+                      icon: Icon(_obscureJcPin ? HomeEaseIcons.visibilityOff : HomeEaseIcons.visibility),
                       onPressed: () => setState(() => _obscureJcPin = !_obscureJcPin),
                     ),
                     errorText: _jcPinError,
@@ -852,14 +853,14 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                   height: 52,
                   child: ElevatedButton.icon(
                     key: const Key('jazzcash_pay_button'),
-                    icon: const Icon(Icons.bolt_rounded, color: Colors.white),
+                    icon: const Icon(HomeEaseIcons.bolt, color: Colors.white),
                     label: Text(
                       'Pay PKR ${amount.toStringAsFixed(0)} via JazzCash',
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFFFF6600),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                       elevation: 0,
                     ),
                     onPressed: _handleJazzCashPay,
@@ -875,7 +876,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                   decoration: InputDecoration(
                     labelText: LocalizationService.tr('cardNumber'),
                     hintText: '4242 4242 4242 4242',
-                    prefixIcon: const Icon(Icons.credit_card_rounded, color: Color(0xFF635BFF)),
+                    prefixIcon: const Icon(HomeEaseIcons.creditCard, color: Color(0xFF635BFF)),
                     suffixIcon: Padding(
                       padding: const EdgeInsets.only(right: 12),
                       child: Row(
@@ -898,7 +899,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                         decoration: InputDecoration(
                           labelText: LocalizationService.tr('expiryDate'),
                           hintText: 'MM/YY',
-                          prefixIcon: const Icon(Icons.calendar_today_rounded, color: Color(0xFF635BFF), size: 18),
+                          prefixIcon: const Icon(HomeEaseIcons.calendarToday, color: Color(0xFF635BFF), size: 18),
                           errorText: _expiryError,
                         ),
                       ),
@@ -914,9 +915,9 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                         decoration: InputDecoration(
                           labelText: LocalizationService.tr('cvc'),
                           hintText: '123',
-                          prefixIcon: const Icon(Icons.security_rounded, color: Color(0xFF635BFF), size: 18),
+                          prefixIcon: const Icon(HomeEaseIcons.security, color: Color(0xFF635BFF), size: 18),
                           suffixIcon: IconButton(
-                            icon: Icon(_obscureCardCvc ? Icons.visibility_off_rounded : Icons.visibility_rounded),
+                            icon: Icon(_obscureCardCvc ? HomeEaseIcons.visibilityOff : HomeEaseIcons.visibility),
                             onPressed: () => setState(() => _obscureCardCvc = !_obscureCardCvc),
                           ),
                           errorText: _cvcError,
@@ -931,14 +932,14 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                   height: 52,
                   child: ElevatedButton.icon(
                     key: const Key('stripe_pay_button'),
-                    icon: const Icon(Icons.lock_rounded, color: Colors.white),
+                    icon: const Icon(HomeEaseIcons.lock, color: Colors.white),
                     label: Text(
                       'Pay PKR ${amount.toStringAsFixed(0)} via Stripe',
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF635BFF),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                       elevation: 0,
                     ),
                     onPressed: _handleStripePay,
@@ -950,7 +951,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: HomeEaseTheme.mintSoft,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                     border: Border.all(color: HomeEaseTheme.brand.withValues(alpha: 0.2)),
                   ),
                   child: Column(
@@ -958,7 +959,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.shield_outlined, color: HomeEaseTheme.brand, size: 24),
+                          const Icon(HomeEaseIcons.shield, color: HomeEaseTheme.brand, size: 24),
                           const SizedBox(width: 10),
                           Text(
                             LocalizationService.tr('codHeader'),
@@ -992,7 +993,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                       _codAcknowledged = !_codAcknowledged;
                     });
                   },
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Row(
@@ -1029,14 +1030,14 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                   height: 52,
                   child: ElevatedButton.icon(
                     key: const Key('cod_pay_button'),
-                    icon: const Icon(Icons.handshake_rounded, color: Colors.white),
+                    icon: const Icon(HomeEaseIcons.handshake, color: Colors.white),
                     label: Text(
                       LocalizationService.tr('confirmCod'),
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: (_codAcknowledged && !_isProcessing) ? HomeEaseTheme.brand : Colors.grey.shade400,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                       elevation: 0,
                     ),
                     onPressed: (_codAcknowledged && !_isProcessing) ? _handleCodPay : null,

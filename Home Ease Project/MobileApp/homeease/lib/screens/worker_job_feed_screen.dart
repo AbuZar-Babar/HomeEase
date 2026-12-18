@@ -11,6 +11,7 @@ import '../widgets/shimmer_loading.dart';
 import '../widgets/flow_widgets.dart';
 import '../widgets/home_mascot.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../theme/home_ease_icons.dart';
 
 class WorkerJobFeedScreen extends StatefulWidget {
   const WorkerJobFeedScreen({
@@ -161,7 +162,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
       isScrollControlled: true,
       backgroundColor: HomeEaseTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusSheet)),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -182,7 +183,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.accentLight,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                     ),
                     child: Icon(
                       LocalizationService.getCategoryIcon(job.serviceCategory),
@@ -265,7 +266,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                     backgroundColor: HomeEaseTheme.brand,
                     foregroundColor: Colors.white,
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                   ),
                   onPressed: _isApplying
                       ? null
@@ -358,7 +359,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                 ),
               ),
             IconButton(
-              icon: const Icon(Icons.refresh_rounded, color: HomeEaseTheme.brand),
+              icon: const Icon(HomeEaseIcons.refresh, color: HomeEaseTheme.brand),
               onPressed: _fetchLiveJobsAndApplications,
               tooltip: 'Refresh feed',
             ),
@@ -374,7 +375,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
               child: Row(
                 children: _filters.map((f) {
                   final isSelected = _selectedCategory == f;
-                  final icon = f == 'All' ? Icons.apps_rounded : LocalizationService.getCategoryIcon(f);
+                  final icon = f == 'All' ? HomeEaseIcons.apps : LocalizationService.getCategoryIcon(f);
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
@@ -395,7 +396,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                         color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.outline,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
                       ),
                       labelStyle: TextStyle(
                         color: isSelected ? Colors.white : HomeEaseTheme.textPrimary,
@@ -446,9 +447,8 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                   margin: const EdgeInsets.only(bottom: 14),
                   decoration: BoxDecoration(
                     color: HomeEaseTheme.surface,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
                     border: Border.all(color: HomeEaseTheme.outline),
-                    boxShadow: HomeEaseTheme.cardShadow,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
@@ -463,7 +463,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
                                 color: color.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -485,7 +485,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                               decoration: BoxDecoration(
                                 color: HomeEaseTheme.accentLight,
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                               ),
                               child: Text(
                                 'PKR ${job.budget.toStringAsFixed(0)}',
@@ -528,7 +528,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                         Row(
                           children: [
                             const Icon(
-                              Icons.location_on_outlined,
+                              HomeEaseIcons.locationOn,
                               size: 15,
                               color: HomeEaseTheme.brand,
                             ),
@@ -542,7 +542,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                             ),
                             const SizedBox(width: 14),
                             const Icon(
-                              Icons.calendar_today_outlined,
+                              HomeEaseIcons.calendarToday,
                               size: 14,
                               color: HomeEaseTheme.brand,
                             ),
@@ -566,7 +566,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                                   height: 44,
                                   decoration: BoxDecoration(
                                     color: HomeEaseTheme.statusVerified.withValues(alpha: 0.12),
-                                    borderRadius: BorderRadius.circular(14),
+                                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                                     border: Border.all(color: HomeEaseTheme.statusVerified),
                                   ),
                                   alignment: Alignment.center,
@@ -574,7 +574,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       const Icon(
-                                        Icons.check_circle_rounded,
+                                        HomeEaseIcons.checkCircle,
                                         color: HomeEaseTheme.statusVerified,
                                         size: 18,
                                       ),
@@ -600,14 +600,14 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                                           height: 46,
                                           decoration: BoxDecoration(
                                             color: HomeEaseTheme.brand,
-                                            borderRadius: BorderRadius.circular(14),
+                                            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                                             boxShadow: HomeEaseTheme.brandGlow,
                                           ),
                                           alignment: Alignment.center,
                                           child: Row(
                                             mainAxisAlignment: MainAxisAlignment.center,
                                             children: [
-                                              const Icon(Icons.bolt_rounded, color: Colors.white, size: 18),
+                                              const Icon(HomeEaseIcons.bolt, color: Colors.white, size: 18),
                                               const SizedBox(width: 6),
                                               Text(
                                                 isUrdu ? '1-ٹیپ اپلائی' : '1-Tap Apply',
@@ -631,7 +631,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                                           height: 46,
                                           decoration: BoxDecoration(
                                             color: HomeEaseTheme.surface,
-                                            borderRadius: BorderRadius.circular(14),
+                                            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                                             border: Border.all(color: HomeEaseTheme.brand),
                                           ),
                                           alignment: Alignment.center,

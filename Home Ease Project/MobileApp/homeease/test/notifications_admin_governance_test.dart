@@ -9,6 +9,7 @@ import 'package:homeease/services/booking_repository.dart';
 import 'package:homeease/services/dispute_repository.dart';
 import 'package:homeease/services/localization_service.dart';
 import 'package:homeease/widgets/notification_modal_sheet.dart';
+import 'package:homeease/theme/home_ease_icons.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -238,7 +239,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify close button
-      final closeFinder = find.byIcon(Icons.close_rounded);
+      final closeFinder = find.byIcon(HomeEaseIcons.close);
       expect(closeFinder, findsOneWidget);
       final closeSize = tester.getSize(closeFinder);
       expect(closeSize.width, greaterThanOrEqualTo(20)); // icon size
@@ -316,7 +317,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Find Bell Icon
-      final bellIcon = find.byIcon(Icons.notifications_none_rounded);
+      final bellIcon = find.byIcon(HomeEaseIcons.notifications);
       expect(bellIcon, findsOneWidget);
 
       // Find badge counter showing '3'
@@ -369,7 +370,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Bell Icon
-      final bellIcon = find.byIcon(Icons.notifications_none_rounded);
+      final bellIcon = find.byIcon(HomeEaseIcons.notifications);
       expect(bellIcon, findsOneWidget);
 
       // Badge Counter

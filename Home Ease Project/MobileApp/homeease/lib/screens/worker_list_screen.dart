@@ -12,6 +12,7 @@ import '../theme/home_ease_theme.dart';
 import '../widgets/animated_scale_button.dart';
 import '../widgets/app_scaffold.dart';
 import '../widgets/home_ease_widgets.dart';
+import '../theme/home_ease_icons.dart';
 
 /// Worker List & Search Results Screen
 /// Matches Stitch Mockup 2 (Worker List & Search Results)
@@ -166,7 +167,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
     showModalBottomSheet(
       context: context,
       backgroundColor: HomeEaseTheme.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusSheet))),
       builder: (context) {
         final options = ['Recommended', 'Highest Rated', 'Lowest Rate'];
         return SafeArea(
@@ -181,7 +182,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                 ...options.map((opt) => ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(
-                        _sortBy == opt ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                        _sortBy == opt ? HomeEaseIcons.radioButtonChecked : HomeEaseIcons.radioButtonUnchecked,
                         color: _sortBy == opt ? HomeEaseTheme.brand : HomeEaseTheme.muted,
                       ),
                       title: Text(opt, style: TextStyle(fontWeight: _sortBy == opt ? FontWeight.w800 : FontWeight.w500)),
@@ -212,7 +213,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
             : 'Explore certified domestic help in your selected area',
         onBack: widget.onBack,
         trailing: IconButton(
-          icon: const Icon(Icons.sort_rounded, color: HomeEaseTheme.brand),
+          icon: const Icon(HomeEaseIcons.sort, color: HomeEaseTheme.brand),
           tooltip: 'Sort',
           onPressed: _showSortSheet,
         ),
@@ -223,9 +224,8 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
             Container(
               decoration: BoxDecoration(
                 color: HomeEaseTheme.surface,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
                 border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.8)),
-                boxShadow: HomeEaseTheme.cardShadow,
               ),
               child: TextField(
                 controller: _searchController,
@@ -233,10 +233,10 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                 decoration: InputDecoration(
                   hintText: isUrdu ? 'نام، ہنر یا علاقہ تلاش کریں..' : 'Search by name, skill, or area...',
                   hintStyle: const TextStyle(fontSize: 13.5, color: HomeEaseTheme.muted),
-                  prefixIcon: const Icon(Icons.search_rounded, color: HomeEaseTheme.brand, size: 22),
+                  prefixIcon: const Icon(HomeEaseIcons.search, color: HomeEaseTheme.brand, size: 22),
                   suffixIcon: _searchController.text.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.close_rounded, size: 18, color: HomeEaseTheme.muted),
+                          icon: const Icon(HomeEaseIcons.close, size: 18, color: HomeEaseTheme.muted),
                           onPressed: () {
                             _searchController.clear();
                             setState(() {});
@@ -271,12 +271,12 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                         HapticFeedback.lightImpact();
                         setState(() => _selectedCategory = cat);
                       },
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
                           color: isSelected ? HomeEaseTheme.brand : Colors.transparent,
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
                           border: Border.all(
                             color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.outline,
                           ),
@@ -314,12 +314,12 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                       HapticFeedback.lightImpact();
                       setState(() => _selectedArea = area);
                     },
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         color: isSelected ? HomeEaseTheme.mintSoft : HomeEaseTheme.surfaceHigh,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                         border: Border.all(
                           color: isSelected ? HomeEaseTheme.coral : Colors.transparent,
                         ),
@@ -328,7 +328,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            Icons.location_on_outlined,
+                            HomeEaseIcons.locationOn,
                             size: 13,
                             color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.muted,
                           ),
@@ -410,14 +410,13 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                     child: ExcludeSemantics(
                       child: AnimatedScaleTap(
                         onTap: () => widget.onSelectWorker(worker),
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
                         child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: HomeEaseTheme.surface,
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
                         border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
-                        boxShadow: HomeEaseTheme.cardShadow,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -445,7 +444,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                                           shape: BoxShape.circle,
                                         ),
                                         child: const Icon(
-                                          Icons.verified_rounded,
+                                          HomeEaseIcons.verified,
                                           size: 16,
                                           color: HomeEaseTheme.statusVerified,
                                         ),
@@ -475,7 +474,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                                           decoration: BoxDecoration(
                                             color: HomeEaseTheme.mintSoft,
-                                            borderRadius: BorderRadius.circular(8),
+                                            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                             border: Border.all(color: const Color(0xFF99F6E4), width: 1),
                                           ),
                                           child: Text(
@@ -520,7 +519,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                                     const SizedBox(height: 4),
                                     Row(
                                       children: [
-                                        const Icon(Icons.star_rounded, size: 15, color: HomeEaseTheme.starRating),
+                                        const Icon(HomeEaseIcons.star, fill: 1, size: 15, color: HomeEaseTheme.starRating),
                                         const SizedBox(width: 2),
                                         Text(
                                           '${worker.rating} (${worker.reviewsCount})',
@@ -569,7 +568,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
                                   decoration: BoxDecoration(
                                     color: HomeEaseTheme.surfaceHigh,
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                   ),
                                   child: Text(
                                     tag,
@@ -619,7 +618,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                     decoration: BoxDecoration(
                                       color: HomeEaseTheme.brand,
-                                      borderRadius: BorderRadius.circular(14),
+                                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                                       boxShadow: HomeEaseTheme.brandGlow,
                                     ),
                                     child: Row(
@@ -633,7 +632,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                                           ),
                                         ),
                                         const SizedBox(width: 4),
-                                        const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 14),
+                                        const Icon(HomeEaseIcons.arrowForward, color: Colors.white, size: 14),
                                       ],
                                     ),
                                   ),

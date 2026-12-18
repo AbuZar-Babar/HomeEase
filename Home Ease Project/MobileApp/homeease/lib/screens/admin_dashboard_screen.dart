@@ -15,6 +15,7 @@ import 'admin/analytics_desk.dart';
 import 'admin/audit_logs_desk.dart';
 import 'admin/disputes_desk.dart';
 import 'admin/verification_desk.dart';
+import '../theme/home_ease_icons.dart';
 
 /// Milestone 3: Responsive Web & Mobile Admin Governance & Moderation Dashboard.
 ///
@@ -159,7 +160,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             ),
             backgroundColor: HomeEaseTheme.statusVerified,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
           ),
         );
         _loadAllData();
@@ -220,7 +221,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             ),
             backgroundColor: HomeEaseTheme.statusConflict,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
           ),
         );
         _loadAllData();
@@ -302,7 +303,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             ),
             backgroundColor: HomeEaseTheme.brand,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
           ),
         );
         _loadAllData();
@@ -373,10 +374,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   Widget _buildSidebar() {
     final navItems = [
-      {'title': LocalizationService.tr('platformAnalytics'), 'icon': Icons.insights_rounded, 'badge': 0},
-      {'title': LocalizationService.tr('workerVerificationDesk'), 'icon': Icons.verified_user_rounded, 'badge': _pendingWorkersCount},
-      {'title': LocalizationService.tr('disputeResolutionDesk'), 'icon': Icons.gavel_rounded, 'badge': _activeDisputesCount},
-      {'title': LocalizationService.tr('systemAuditLogs'), 'icon': Icons.history_edu_rounded, 'badge': 0},
+      {'title': LocalizationService.tr('platformAnalytics'), 'icon': HomeEaseIcons.insights, 'badge': 0},
+      {'title': LocalizationService.tr('workerVerificationDesk'), 'icon': HomeEaseIcons.verifiedUser, 'badge': _pendingWorkersCount},
+      {'title': LocalizationService.tr('disputeResolutionDesk'), 'icon': HomeEaseIcons.gavel, 'badge': _activeDisputesCount},
+      {'title': LocalizationService.tr('systemAuditLogs'), 'icon': HomeEaseIcons.historyEdu, 'badge': 0},
     ];
 
     return Container(
@@ -394,11 +395,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 height: 44,
                 decoration: BoxDecoration(
                   color: HomeEaseTheme.pine,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                   boxShadow: HomeEaseTheme.brandGlow,
                 ),
                 child: const Center(
-                  child: Icon(Icons.shield_rounded, color: Colors.white, size: 24),
+                  child: Icon(HomeEaseIcons.shield, color: Colors.white, size: 24),
                 ),
               ),
               const SizedBox(width: 12),
@@ -449,13 +450,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       HapticFeedback.selectionClick();
                       setState(() => _selectedTabIndex = index);
                     },
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                     child: Container(
                       constraints: const BoxConstraints(minHeight: 48),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                       decoration: BoxDecoration(
                         color: isSelected ? HomeEaseTheme.brand : Colors.transparent,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                       ),
                       child: Row(
                         children: [
@@ -480,7 +481,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                               decoration: BoxDecoration(
                                 color: isSelected ? Colors.white : HomeEaseTheme.statusConflict,
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                               ),
                               child: Text(
                                 '$badgeCount',
@@ -505,7 +506,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: HomeEaseTheme.surface,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
               border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
             ),
             child: Row(
@@ -513,7 +514,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 CircleAvatar(
                   radius: 18,
                   backgroundColor: HomeEaseTheme.brand.withValues(alpha: 0.15),
-                  child: const Icon(Icons.admin_panel_settings_rounded, size: 20, color: HomeEaseTheme.brand),
+                  child: const Icon(HomeEaseIcons.adminPanelSettings, size: 20, color: HomeEaseTheme.brand),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -544,19 +545,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             label: LocalizationService.tr('logout'),
             child: InkWell(
               onTap: widget.onLogout,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
               child: Container(
                 constraints: const BoxConstraints(minHeight: 48),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: HomeEaseTheme.statusConflict.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                   border: Border.all(color: HomeEaseTheme.statusConflict.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.logout_rounded, size: 18, color: HomeEaseTheme.statusConflict),
+                    const Icon(HomeEaseIcons.logout, size: 18, color: HomeEaseTheme.statusConflict),
                     const SizedBox(width: 8),
                     Text(
                       LocalizationService.tr('logout'),
@@ -617,9 +618,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               height: 38,
               decoration: BoxDecoration(
                 color: HomeEaseTheme.brand,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
               ),
-              child: const Icon(Icons.shield_rounded, color: Colors.white, size: 20),
+              child: const Icon(HomeEaseIcons.shield, color: Colors.white, size: 20),
             ),
             const SizedBox(width: 10),
           ],
@@ -673,14 +674,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 });
                 widget.onLanguageChanged?.call();
               },
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
               child: Container(
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: HomeEaseTheme.brand.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
                   border: Border.all(color: HomeEaseTheme.brand.withValues(alpha: 0.3)),
                 ),
                 child: Text(
@@ -703,7 +704,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             label: LocalizationService.tr('refresh'),
             child: InkWell(
               onTap: _loadAllData,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
               child: Container(
                 width: 48,
                 height: 48,
@@ -713,7 +714,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   shape: BoxShape.circle,
                   border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
                 ),
-                child: const Icon(Icons.refresh_rounded, size: 20, color: HomeEaseTheme.brand),
+                child: const Icon(HomeEaseIcons.refresh, size: 20, color: HomeEaseTheme.brand),
               ),
             ),
           ),
@@ -725,12 +726,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               label: LocalizationService.tr('logout'),
               child: InkWell(
                 onTap: widget.onLogout,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
                 child: Container(
                   width: 48,
                   height: 48,
                   alignment: Alignment.center,
-                  child: const Icon(Icons.logout_rounded, size: 20, color: HomeEaseTheme.statusConflict),
+                  child: const Icon(HomeEaseIcons.logout, size: 20, color: HomeEaseTheme.statusConflict),
                 ),
               ),
             ),
@@ -769,14 +770,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 HapticFeedback.selectionClick();
                 setState(() => _selectedTabIndex = index);
               },
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
               child: Container(
                 constraints: const BoxConstraints(minHeight: 48),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.surface,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                   border: Border.all(
                     color: isSelected
                         ? HomeEaseTheme.brand
@@ -800,7 +801,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
                           color: isSelected ? Colors.white : HomeEaseTheme.statusConflict,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                         ),
                         child: Text(
                           '$badge',

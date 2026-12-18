@@ -11,6 +11,7 @@ import '../widgets/app_scaffold.dart';
 import '../widgets/home_ease_widgets.dart';
 import '../widgets/animated_scale_button.dart';
 import '../widgets/in_app_chat_sheet.dart';
+import '../theme/home_ease_icons.dart';
 
 class PostJobScreen extends StatefulWidget {
   const PostJobScreen({
@@ -166,7 +167,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: HomeEaseTheme.accentLight.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                   border: Border.all(color: HomeEaseTheme.brand.withValues(alpha: 0.2)),
                 ),
                 child: Row(
@@ -175,9 +176,9 @@ class _PostJobScreenState extends State<PostJobScreen> {
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: HomeEaseTheme.brand,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                       ),
-                      child: const Icon(Icons.work_outline_rounded, color: Colors.white, size: 22),
+                      child: const Icon(HomeEaseIcons.work, color: Colors.white, size: 22),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -236,7 +237,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                 controller: _titleController,
                 decoration: InputDecoration(
                   hintText: isUrdu ? 'مثلاً: فیملی ڈنر کے لیے باورچی درکار ہے' : 'e.g., Dinner Cook Needed for Family',
-                  prefixIcon: const Icon(Icons.title_rounded, color: HomeEaseTheme.brand),
+                  prefixIcon: const Icon(HomeEaseIcons.title, color: HomeEaseTheme.brand),
                 ),
                 validator: (val) => (val == null || val.trim().isEmpty) ? 'Please enter a title' : null,
               ),
@@ -249,15 +250,14 @@ class _PostJobScreenState extends State<PostJobScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 decoration: BoxDecoration(
                   color: HomeEaseTheme.surface,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                   border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.8)),
-                  boxShadow: HomeEaseTheme.cardShadow,
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: _selectedArea,
                     isExpanded: true,
-                    icon: const Icon(Icons.location_on_rounded, color: HomeEaseTheme.brand),
+                    icon: const Icon(HomeEaseIcons.locationOn, color: HomeEaseTheme.brand),
                     items: _areas.map((a) {
                       return DropdownMenuItem(
                         value: a,
@@ -277,14 +277,13 @@ class _PostJobScreenState extends State<PostJobScreen> {
               const SizedBox(height: 8),
               InkWell(
                 onTap: _pickDate,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
                   decoration: BoxDecoration(
                     color: HomeEaseTheme.surface,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                     border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.8)),
-                    boxShadow: HomeEaseTheme.cardShadow,
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -293,7 +292,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                         '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
                         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: HomeEaseTheme.textPrimary),
                       ),
-                      const Icon(Icons.calendar_today_rounded, color: HomeEaseTheme.brand, size: 19),
+                      const Icon(HomeEaseIcons.calendarToday, color: HomeEaseTheme.brand, size: 19),
                     ],
                   ),
                 ),
@@ -309,7 +308,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                 decoration: const InputDecoration(
                   prefixText: 'PKR ',
                   hintText: 'e.g., 2500',
-                  prefixIcon: Icon(Icons.payments_outlined, color: HomeEaseTheme.brand),
+                  prefixIcon: Icon(HomeEaseIcons.payments, color: HomeEaseTheme.brand),
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) return 'Please specify a budget';
@@ -336,7 +335,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
                         color: isSelected ? HomeEaseTheme.mintSoft : HomeEaseTheme.card,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                         border: Border.all(
                           color: isSelected ? HomeEaseTheme.coral : HomeEaseTheme.outline,
                           width: isSelected ? 1.4 : 1,
@@ -374,7 +373,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
               // Submit Button
               HomeEaseButton(
                 label: _isSubmitting ? 'Publishing...' : LocalizationService.tr('submitPost'),
-                icon: Icons.send_rounded,
+                icon: HomeEaseIcons.send,
                 onPressed: _isSubmitting ? () {} : _submit,
               ),
 
@@ -421,7 +420,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: HomeEaseTheme.accentLight,
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                 ),
                                 child: Text(
                                   job.status.toUpperCase(),
@@ -433,7 +432,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                           const Divider(height: 20, color: HomeEaseTheme.outline),
                           Row(
                             children: [
-                              const Icon(Icons.people_outline_rounded, size: 16, color: HomeEaseTheme.brand),
+                              const Icon(HomeEaseIcons.group, size: 16, color: HomeEaseTheme.brand),
                               const SizedBox(width: 6),
                               Text(
                                 '${LocalizationService.tr('proposalsReceived')} (${jobApps.length}):',
@@ -447,7 +446,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                               padding: const EdgeInsets.symmetric(vertical: 8),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.info_outline_rounded, size: 16, color: HomeEaseTheme.muted),
+                                  const Icon(HomeEaseIcons.info, size: 16, color: HomeEaseTheme.muted),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
@@ -465,7 +464,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
                                   color: HomeEaseTheme.card,
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                   border: Border.all(color: HomeEaseTheme.outline),
                                 ),
                                 child: Row(
@@ -495,7 +494,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                                       ),
                                     ),
                                     IconButton(
-                                      icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: HomeEaseTheme.brand),
+                                      icon: const Icon(HomeEaseIcons.chatBubble, size: 18, color: HomeEaseTheme.brand),
                                       tooltip: LocalizationService.tr('chatWithApplicant'),
                                       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                                       onPressed: () {
@@ -532,7 +531,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                                         decoration: BoxDecoration(
                                           color: HomeEaseTheme.accentLight,
-                                          borderRadius: BorderRadius.circular(6),
+                                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                         ),
                                         child: Text(
                                           app.status.toUpperCase(),

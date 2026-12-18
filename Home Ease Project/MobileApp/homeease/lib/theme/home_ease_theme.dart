@@ -117,9 +117,12 @@ class HomeEaseTheme {
   // ---------------------------------------------------------------------------
   // Shape & motion
   // ---------------------------------------------------------------------------
-  static const double radiusCard = 20;
-  static const double radiusTile = 16;
-  static const double radiusPill = 999;
+  /// Corner radii. Every rounded shape in the app uses one of these.
+  static const double radiusSmall = 10; // inputs, small buttons, badges
+  static const double radiusTile = 16; // tiles, list rows, chips
+  static const double radiusCard = 20; // cards
+  static const double radiusSheet = 24; // bottom sheets and dialogs
+  static const double radiusPill = 999; // pills and round buttons
 
   static const Duration animFast = Duration(milliseconds: 150);
   static const Duration animNormal = Duration(milliseconds: 250);

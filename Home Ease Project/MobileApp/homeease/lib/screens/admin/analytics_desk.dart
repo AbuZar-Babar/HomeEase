@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/worker_profile.dart';
 import '../../services/localization_service.dart';
 import '../../theme/home_ease_theme.dart';
+import '../../theme/home_ease_icons.dart';
 
 class AnalyticsDesk extends StatelessWidget {
   const AnalyticsDesk({
@@ -105,7 +106,7 @@ class AnalyticsDesk extends StatelessWidget {
                     subtitle: LocalizationService.isUrdu
                         ? '$completedBookings مکمل بکنگز طے پا گئیں'
                         : '$completedBookings completed bookings settled',
-                    icon: Icons.account_balance_wallet_rounded,
+                    icon: HomeEaseIcons.accountBalanceWallet,
                     color: HomeEaseTheme.statusVerified,
                   ),
 
@@ -117,7 +118,7 @@ class AnalyticsDesk extends StatelessWidget {
                     subtitle: LocalizationService.isUrdu
                         ? '$completedBookings مکمل • $pendingBookings زیرِ جائزہ'
                         : '$completedBookings Completed • $pendingBookings Pending',
-                    icon: Icons.calendar_month_rounded,
+                    icon: HomeEaseIcons.calendarMonth,
                     color: HomeEaseTheme.brand,
                   ),
 
@@ -127,7 +128,7 @@ class AnalyticsDesk extends StatelessWidget {
                     title: LocalizationService.tr('activeDisputes'),
                     value: '$activeDisputesCount',
                     subtitle: LocalizationService.tr('requiresArbitration'),
-                    icon: Icons.gavel_rounded,
+                    icon: HomeEaseIcons.gavel,
                     color: activeDisputesCount > 0
                         ? HomeEaseTheme.statusConflict
                         : HomeEaseTheme.muted,
@@ -142,7 +143,7 @@ class AnalyticsDesk extends StatelessWidget {
                     subtitle: LocalizationService.isUrdu
                         ? '$pendingWorkersCount زیرِ جائزہ درخواستیں'
                         : '$pendingWorkersCount pending review',
-                    icon: Icons.verified_user_rounded,
+                    icon: HomeEaseIcons.verifiedUser,
                     color: const Color(0xFF0284C7),
                   ),
                 ],
@@ -157,7 +158,7 @@ class AnalyticsDesk extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: HomeEaseTheme.card,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
               border: Border.all(
                   color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
             ),
@@ -235,7 +236,7 @@ class AnalyticsDesk extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                           child: LinearProgressIndicator(
                             value: fraction,
                             minHeight: 8,
@@ -278,9 +279,8 @@ class AnalyticsDesk extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: HomeEaseTheme.card,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
         border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
-        boxShadow: HomeEaseTheme.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -12,6 +12,7 @@ import 'package:homeease/services/booking_repository.dart';
 import 'package:homeease/services/chat_repository.dart';
 import 'package:homeease/services/job_repository.dart';
 import 'package:homeease/services/localization_service.dart';
+import 'package:homeease/theme/home_ease_icons.dart';
 
 void main() {
   setUp(() {
@@ -80,12 +81,12 @@ void main() {
       expect(find.text('Rabia Bibi'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'Confidential Offer: PKR 3000 for dinner');
-      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, Icons.send_rounded));
+      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, HomeEaseIcons.send));
       await tester.pump();
       expect(find.text('Confidential Offer: PKR 3000 for dinner'), findsOneWidget);
 
       // Dismiss Rabia's chat
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.close_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, HomeEaseIcons.close));
       await tester.pumpAndSettle();
       expect(find.byType(InAppChatSheet), findsNothing);
 
@@ -100,12 +101,12 @@ void main() {
 
       // Send a separate message to Imran
       await tester.enterText(find.byType(TextField), 'Need switchboard repair tomorrow');
-      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, Icons.send_rounded));
+      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, HomeEaseIcons.send));
       await tester.pump();
       expect(find.text('Need switchboard repair tomorrow'), findsOneWidget);
 
       // Dismiss Imran's chat
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.close_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, HomeEaseIcons.close));
       await tester.pumpAndSettle();
 
       // 3. Re-open Rabia's chat and verify her conversation is restored intact
@@ -153,12 +154,12 @@ void main() {
       await tester.tap(find.text('Open Legacy'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Message from legacy launcher');
-      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, Icons.send_rounded));
+      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, HomeEaseIcons.send));
       await tester.pump();
       expect(find.text('Message from legacy launcher'), findsOneWidget);
 
       // Dismiss
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.close_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, HomeEaseIcons.close));
       await tester.pumpAndSettle();
 
       // Reopen via UUID button
@@ -169,12 +170,12 @@ void main() {
 
       // Send message via UUID launcher
       await tester.enterText(find.byType(TextField), 'Reply from UUID launcher');
-      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, Icons.send_rounded));
+      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, HomeEaseIcons.send));
       await tester.pump();
       expect(find.text('Reply from UUID launcher'), findsOneWidget);
 
       // Dismiss
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.close_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, HomeEaseIcons.close));
       await tester.pumpAndSettle();
 
       // Reopen via legacy button and confirm both messages are present
@@ -209,11 +210,11 @@ void main() {
 
       // Send message which schedules auto-reply in 1200ms
       await tester.enterText(find.byType(TextField), 'Emergency pipe leak!');
-      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, Icons.send_rounded));
+      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, HomeEaseIcons.send));
       await tester.pump();
 
       // Immediately dismiss the sheet within 50ms (before the 1200ms timer fires)
-      await tester.tap(find.widgetWithIcon(IconButton, Icons.close_rounded));
+      await tester.tap(find.widgetWithIcon(IconButton, HomeEaseIcons.close));
       await tester.pumpAndSettle();
       expect(find.byType(InAppChatSheet), findsNothing);
 
@@ -248,7 +249,7 @@ void main() {
 
       // Attempt to send empty string
       await tester.enterText(find.byType(TextField), '   ');
-      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, Icons.send_rounded));
+      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, HomeEaseIcons.send));
       await tester.pump();
 
       // Count should NOT change
@@ -947,22 +948,22 @@ void main() {
       await tester.pumpAndSettle();
 
       // 1. Close button
-      final closeBtn = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.close_rounded));
+      final closeBtn = tester.widget<IconButton>(find.widgetWithIcon(IconButton, HomeEaseIcons.close));
       expect(closeBtn.constraints?.minWidth ?? 0, greaterThanOrEqualTo(48.0));
       expect(closeBtn.constraints?.minHeight ?? 0, greaterThanOrEqualTo(48.0));
 
       // 2. Call button
-      final callBtn = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.phone_rounded));
+      final callBtn = tester.widget<IconButton>(find.widgetWithIcon(IconButton, HomeEaseIcons.phone));
       expect(callBtn.constraints?.minWidth ?? 0, greaterThanOrEqualTo(48.0));
       expect(callBtn.constraints?.minHeight ?? 0, greaterThanOrEqualTo(48.0));
 
       // 3. Attach photo button (replaced stub mic button)
-      final photoBtn = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.add_photo_alternate_rounded));
+      final photoBtn = tester.widget<IconButton>(find.widgetWithIcon(IconButton, HomeEaseIcons.addPhotoAlternate));
       expect(photoBtn.constraints?.minWidth ?? 0, greaterThanOrEqualTo(48.0));
       expect(photoBtn.constraints?.minHeight ?? 0, greaterThanOrEqualTo(48.0));
 
       // 4. Send button
-      final sendSize = tester.getSize(find.ancestor(of: find.byIcon(Icons.send_rounded), matching: find.byType(Container)).first);
+      final sendSize = tester.getSize(find.ancestor(of: find.byIcon(HomeEaseIcons.send), matching: find.byType(Container)).first);
       expect(sendSize.width, greaterThanOrEqualTo(48.0));
       expect(sendSize.height, greaterThanOrEqualTo(48.0));
 
@@ -1024,7 +1025,7 @@ void main() {
       expect(chipContainer.constraints?.minHeight ?? 0, greaterThanOrEqualTo(48.0));
 
       // 2. Chat icon button on proposal
-      final chatBtn = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.chat_bubble_outline_rounded));
+      final chatBtn = tester.widget<IconButton>(find.widgetWithIcon(IconButton, HomeEaseIcons.chatBubble));
       expect(chatBtn.constraints?.minWidth ?? 0, greaterThanOrEqualTo(48.0));
       expect(chatBtn.constraints?.minHeight ?? 0, greaterThanOrEqualTo(48.0));
 

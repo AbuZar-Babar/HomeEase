@@ -5,6 +5,7 @@ import '../models/notification_model.dart';
 import '../services/localization_service.dart';
 import '../services/notification_service.dart';
 import '../theme/home_ease_theme.dart';
+import '../theme/home_ease_icons.dart';
 
 export '../models/notification_model.dart';
 export '../services/notification_service.dart';
@@ -90,15 +91,15 @@ class _NotificationModalSheetState extends State<NotificationModalSheet> {
   IconData _getIconForType(String type) {
     switch (type.toLowerCase()) {
       case 'booking':
-        return Icons.calendar_month_rounded;
+        return HomeEaseIcons.calendarMonth;
       case 'payment':
-        return Icons.payments_rounded;
+        return HomeEaseIcons.payments;
       case 'dispute':
-        return Icons.gavel_rounded;
+        return HomeEaseIcons.gavel;
       case 'verification':
-        return Icons.verified_user_rounded;
+        return HomeEaseIcons.verifiedUser;
       default:
-        return Icons.notifications_rounded;
+        return HomeEaseIcons.notifications;
     }
   }
 
@@ -139,7 +140,7 @@ class _NotificationModalSheetState extends State<NotificationModalSheet> {
             height: size.height * 0.85,
             decoration: const BoxDecoration(
               color: HomeEaseTheme.card,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusSheet)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black26,
@@ -159,7 +160,7 @@ class _NotificationModalSheetState extends State<NotificationModalSheet> {
                     height: 5,
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.outline.withValues(alpha: 0.8),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                     ),
                   ),
                 ),
@@ -175,10 +176,10 @@ class _NotificationModalSheetState extends State<NotificationModalSheet> {
                         height: 44,
                         decoration: BoxDecoration(
                           color: HomeEaseTheme.brand.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                         ),
                         child: const Icon(
-                          Icons.notifications_active_rounded,
+                          HomeEaseIcons.notificationsActive,
                           color: HomeEaseTheme.brand,
                           size: 24,
                         ),
@@ -206,7 +207,7 @@ class _NotificationModalSheetState extends State<NotificationModalSheet> {
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                     decoration: BoxDecoration(
                                       color: HomeEaseTheme.statusConflict,
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                     ),
                                     child: Text(
                                       '$unreadCount ${isUrdu ? "نئی" : "new"}',
@@ -245,13 +246,13 @@ class _NotificationModalSheetState extends State<NotificationModalSheet> {
                               HapticFeedback.lightImpact();
                               _service.markAllAsRead();
                             },
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                             child: Container(
                               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                               alignment: Alignment.center,
                               padding: const EdgeInsets.symmetric(horizontal: 8),
                               child: const Icon(
-                                Icons.done_all_rounded,
+                                HomeEaseIcons.doneAll,
                                 color: HomeEaseTheme.brand,
                                 size: 22,
                               ),
@@ -269,13 +270,13 @@ class _NotificationModalSheetState extends State<NotificationModalSheet> {
                               HapticFeedback.lightImpact();
                               _service.clearAll();
                             },
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                             child: Container(
                               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                               alignment: Alignment.center,
                               padding: const EdgeInsets.symmetric(horizontal: 8),
                               child: const Icon(
-                                Icons.delete_sweep_rounded,
+                                HomeEaseIcons.deleteSweep,
                                 color: HomeEaseTheme.muted,
                                 size: 22,
                               ),
@@ -289,12 +290,12 @@ class _NotificationModalSheetState extends State<NotificationModalSheet> {
                         label: isUrdu ? 'بند کریں' : 'Close',
                         child: InkWell(
                           onTap: () => Navigator.of(context).pop(),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                           child: Container(
                             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                             alignment: Alignment.center,
                             child: const Icon(
-                              Icons.close_rounded,
+                              HomeEaseIcons.close,
                               color: HomeEaseTheme.textSecondary,
                               size: 22,
                             ),
@@ -367,7 +368,7 @@ class _NotificationModalSheetState extends State<NotificationModalSheet> {
                                         ),
                                       ),
                                       child: const Icon(
-                                        Icons.notifications_none_rounded,
+                                        HomeEaseIcons.notifications,
                                         size: 36,
                                         color: HomeEaseTheme.muted,
                                       ),
@@ -415,7 +416,7 @@ class _NotificationModalSheetState extends State<NotificationModalSheet> {
                                       _service.markAsRead(notif.id);
                                       widget.onNotificationTap?.call(notif);
                                     },
-                                    borderRadius: BorderRadius.circular(16),
+                                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                                     child: Container(
                                       constraints: const BoxConstraints(minHeight: 64),
                                       padding: const EdgeInsets.all(14),
@@ -423,7 +424,7 @@ class _NotificationModalSheetState extends State<NotificationModalSheet> {
                                         color: notif.isRead
                                             ? HomeEaseTheme.surface
                                             : HomeEaseTheme.brand.withValues(alpha: 0.05),
-                                        borderRadius: BorderRadius.circular(16),
+                                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                                         border: Border.all(
                                           color: notif.isRead
                                               ? HomeEaseTheme.outline.withValues(alpha: 0.6)
@@ -532,14 +533,14 @@ class _NotificationModalSheetState extends State<NotificationModalSheet> {
           HapticFeedback.selectionClick();
           setState(() => _selectedFilter = filterKey);
         },
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.surface,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
             border: Border.all(
               color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.outline.withValues(alpha: 0.6),
             ),
@@ -561,7 +562,7 @@ class _NotificationModalSheetState extends State<NotificationModalSheet> {
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: isSelected ? Colors.white : HomeEaseTheme.brand.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                   ),
                   child: Text(
                     '$count',

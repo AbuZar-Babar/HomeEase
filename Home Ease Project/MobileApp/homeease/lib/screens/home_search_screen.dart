@@ -13,6 +13,7 @@ import '../widgets/home_ease_widgets.dart';
 import '../widgets/home_mascot.dart';
 import '../widgets/flow_widgets.dart';
 import '../widgets/rich_serif_title.dart';
+import '../theme/home_ease_icons.dart';
 
 class HomeSearchScreen extends StatefulWidget {
   const HomeSearchScreen({
@@ -211,7 +212,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
         return Container(
           decoration: const BoxDecoration(
             color: HomeEaseTheme.surface,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusSheet)),
           ),
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           child: Column(
@@ -231,7 +232,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
               const SizedBox(height: 18),
               Row(
                 children: [
-                  const Icon(Icons.location_on_rounded, color: HomeEaseTheme.brand, size: 22),
+                  const Icon(HomeEaseIcons.locationOn, color: HomeEaseTheme.brand, size: 22),
                   const SizedBox(width: 8),
                   Text(
                     LocalizationService.isUrdu ? 'علاقہ منتخب کریں' : 'Select Abbottabad Area',
@@ -249,7 +250,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                 return ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   leading: Icon(
-                    isSelected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                    isSelected ? HomeEaseIcons.radioButtonChecked : HomeEaseIcons.radioButtonUnchecked,
                     color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.muted,
                   ),
                   title: Text(
@@ -283,7 +284,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
       backgroundColor: HomeEaseTheme.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusSheet)),
       ),
       builder: (context) {
         return StatefulBuilder(
@@ -481,9 +482,8 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
                           decoration: BoxDecoration(
                             color: HomeEaseTheme.surface,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
                             border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
-                            boxShadow: HomeEaseTheme.cardShadow,
                           ),
                           child: Row(
                             children: [
@@ -491,9 +491,9 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
                                   color: HomeEaseTheme.mintSoft,
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                                 ),
-                                child: const Icon(Icons.psychology_outlined, color: HomeEaseTheme.brand, size: 24),
+                                child: const Icon(HomeEaseIcons.psychology, color: HomeEaseTheme.brand, size: 24),
                               ),
                               const SizedBox(width: 14),
                               Expanded(
@@ -560,7 +560,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: HomeEaseTheme.mintSoft.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
         border: Border.all(color: HomeEaseTheme.brand.withValues(alpha: 0.25)),
       ),
       child: Wrap(
@@ -640,7 +640,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
           color: HomeEaseTheme.textPrimary,
         ),
       ),
-      deleteIcon: const Icon(Icons.close_rounded, size: 15, color: HomeEaseTheme.brand),
+      deleteIcon: const Icon(HomeEaseIcons.close, size: 15, color: HomeEaseTheme.brand),
       onDeleted: onRemove,
       backgroundColor: HomeEaseTheme.surfaceHigh,
       side: BorderSide(color: HomeEaseTheme.brand.withValues(alpha: 0.3)),
@@ -678,7 +678,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
             if (isSearchMode)
               TextButton.icon(
                 onPressed: _resetFilters,
-                icon: const Icon(Icons.close_rounded, size: 16),
+                icon: const Icon(HomeEaseIcons.close, size: 16),
                 label: Text(isUrdu ? 'صاف کریں' : 'Clear'),
                 style: TextButton.styleFrom(
                   foregroundColor: HomeEaseTheme.brand,
@@ -694,12 +694,12 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
             padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
             decoration: BoxDecoration(
               color: HomeEaseTheme.surface,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
               border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
             ),
             child: Column(
               children: [
-                const Icon(Icons.person_search_outlined, size: 44, color: HomeEaseTheme.muted),
+                const Icon(HomeEaseIcons.personSearch, size: 44, color: HomeEaseTheme.muted),
                 const SizedBox(height: 8),
                 Text(
                   isUrdu ? 'کوئی ورکر نہیں ملا۔' : 'No workers matching your search or filters.',
@@ -733,7 +733,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                   });
                 },
                 icon: Icon(
-                  _showAllTopWorkers ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                  _showAllTopWorkers ? HomeEaseIcons.expandLess : HomeEaseIcons.expandMore,
                   size: 18,
                 ),
                 label: Text(
@@ -875,7 +875,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                     alignment: Alignment.center,
                     clipBehavior: Clip.none,
                     children: [
-                      const Icon(Icons.notifications_none_rounded, color: HomeEaseTheme.onDark, size: 21),
+                      const Icon(HomeEaseIcons.notifications, color: HomeEaseTheme.onDark, size: 21),
                       if (unread > 0)
                         Positioned(
                           right: 6,
@@ -885,7 +885,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                             decoration: BoxDecoration(
                               color: HomeEaseTheme.coral,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                               border: Border.all(color: HomeEaseTheme.surface, width: 1.5),
                             ),
                             child: Center(
@@ -976,13 +976,13 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.location_on_outlined, size: 16, color: HomeEaseTheme.coral),
+                  const Icon(HomeEaseIcons.locationOn, size: 16, color: HomeEaseTheme.coral),
                   const SizedBox(width: 4),
                   Text(
                     areaDisplay,
                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: HomeEaseTheme.onDark),
                   ),
-                  const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: HomeEaseTheme.onDarkMuted),
+                  const Icon(HomeEaseIcons.keyboardArrowDown, size: 18, color: HomeEaseTheme.onDarkMuted),
                 ],
               ),
             ),
@@ -1000,7 +1000,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
           style: const TextStyle(color: HomeEaseTheme.onDark, fontSize: 14, fontWeight: FontWeight.w500),
           decoration: InputDecoration(
             hintText: isUrdu ? 'ورکر، ہنر یا علاقہ تلاش کریں..' : 'Search worker, skill, or area...',
-            prefixIcon: const Icon(Icons.search_rounded, color: HomeEaseTheme.onDarkMuted, size: 22),
+            prefixIcon: const Icon(HomeEaseIcons.search, color: HomeEaseTheme.onDarkMuted, size: 22),
             filled: true,
             fillColor: HomeEaseTheme.surface,
             border: OutlineInputBorder(
@@ -1022,7 +1022,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                 if (_searchController.text.isNotEmpty)
                   IconButton(
                     tooltip: isUrdu ? 'تلاش صاف کریں' : 'Clear search',
-                    icon: const Icon(Icons.close_rounded, size: 18, color: HomeEaseTheme.onDarkMuted),
+                    icon: const Icon(HomeEaseIcons.close, size: 18, color: HomeEaseTheme.onDarkMuted),
                     onPressed: () {
                       _searchController.clear();
                       setState(() {});
@@ -1033,7 +1033,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                   children: [
                     IconButton(
                       tooltip: isUrdu ? 'فلٹرز' : 'Filters',
-                      icon: const Icon(Icons.tune_rounded, size: 20, color: HomeEaseTheme.onDark),
+                      icon: const Icon(HomeEaseIcons.tune, size: 20, color: HomeEaseTheme.onDark),
                       onPressed: _showFilterSheet,
                     ),
                     if (hasExtraFilters)
@@ -1058,7 +1058,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
           children: [
             Expanded(
               child: quickPill(
-                icon: Icons.map_rounded,
+                icon: HomeEaseIcons.map,
                 label: isUrdu ? 'نقشہ دیکھیں' : 'Map View',
                 onTap: () => widget.onOpenWorkerMap?.call(),
               ),
@@ -1066,7 +1066,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: quickPill(
-                icon: Icons.people_alt_outlined,
+                icon: HomeEaseIcons.group,
                 label: isUrdu ? 'تمام ورکرز' : 'All Workers',
                 onTap: widget.onOpenWorkers,
               ),
@@ -1084,7 +1084,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: HomeEaseTheme.pine,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSheet),
       ),
       clipBehavior: Clip.antiAlias,
       padding: const EdgeInsetsDirectional.fromSTEB(22, 22, 8, 22),
@@ -1130,7 +1130,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                               ),
                               const SizedBox(width: 8),
                               Icon(
-                                isUrdu ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded,
+                                HomeEaseIcons.arrowForward,
                                 size: 18,
                                 color: HomeEaseTheme.ink,
                               ),
@@ -1209,7 +1209,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
           const SizedBox(height: 14),
           HomeEaseButton(
             label: isUrdu ? 'بکنگ دیکھیں' : 'View booking',
-            icon: Icons.arrow_forward_rounded,
+            icon: HomeEaseIcons.arrowForward,
             onPressed: widget.onOpenBookings,
           ),
         ],
@@ -1231,7 +1231,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
             width: 44,
             height: 44,
             decoration: const BoxDecoration(color: HomeEaseTheme.mintSoft, shape: BoxShape.circle),
-            child: const Icon(Icons.campaign_outlined, color: HomeEaseTheme.coral, size: 22),
+            child: const Icon(HomeEaseIcons.campaign, color: HomeEaseTheme.coral, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1289,55 +1289,55 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
     final allCategories = [
       _CategoryItem(
         title: isUrdu ? 'صفائی' : 'Cleaning',
-        icon: Icons.cleaning_services_outlined,
+        icon: HomeEaseIcons.cleaningServices,
         filterKey: 'Cleaner',
         color: const Color(0xFF0284C7),
       ),
       _CategoryItem(
         title: isUrdu ? 'کھانا پکانا' : 'Cooking',
-        icon: Icons.restaurant_outlined,
+        icon: HomeEaseIcons.restaurant,
         filterKey: 'Cook',
         color: HomeEaseTheme.pine,
       ),
       _CategoryItem(
         title: isUrdu ? 'آیا / دیکھ بھال' : 'Childcare',
-        icon: Icons.child_care_outlined,
+        icon: HomeEaseIcons.childCare,
         filterKey: 'Nanny',
         color: const Color(0xFFD97706),
       ),
       _CategoryItem(
         title: isUrdu ? 'الیکٹریشن' : 'Electrician',
-        icon: Icons.electrical_services_outlined,
+        icon: HomeEaseIcons.electricalServices,
         filterKey: 'Electrician',
         color: const Color(0xFF7C3AED),
       ),
       _CategoryItem(
         title: isUrdu ? 'پلمبر' : 'Plumber',
-        icon: Icons.plumbing_outlined,
+        icon: HomeEaseIcons.plumbing,
         filterKey: 'Plumber',
         color: const Color(0xFF0369A1),
       ),
       _CategoryItem(
         title: isUrdu ? 'گھریلو مدد' : 'Maid',
-        icon: Icons.dry_cleaning_outlined,
+        icon: HomeEaseIcons.dryCleaning,
         filterKey: 'Maid',
         color: const Color(0xFF0D9488),
       ),
       _CategoryItem(
         title: isUrdu ? 'بزرگوں کی دیکھ بھال' : 'Caregiver',
-        icon: Icons.elderly_outlined,
+        icon: HomeEaseIcons.elderly,
         filterKey: 'Caregiver',
         color: const Color(0xFFBE185D),
       ),
       _CategoryItem(
         title: isUrdu ? 'پینٹر' : 'Painter',
-        icon: Icons.format_paint_outlined,
+        icon: HomeEaseIcons.formatPaint,
         filterKey: 'Painter',
         color: HomeEaseTheme.statusPending,
       ),
       _CategoryItem(
         title: isUrdu ? 'بڑھئی' : 'Carpenter',
-        icon: Icons.carpenter_outlined,
+        icon: HomeEaseIcons.carpenter,
         filterKey: 'Carpenter',
         color: const Color(0xFF4338CA),
       ),
@@ -1443,15 +1443,14 @@ class _AIWorkerCard extends StatelessWidget {
 
     return AnimatedScaleTap(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
       child: Container(
         width: 240,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: HomeEaseTheme.surface,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
           border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
-          boxShadow: HomeEaseTheme.cardShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1478,7 +1477,7 @@ class _AIWorkerCard extends StatelessWidget {
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
-                            Icons.verified_rounded,
+                            HomeEaseIcons.verified,
                             size: 13,
                             color: HomeEaseTheme.statusVerified,
                           ),
@@ -1519,7 +1518,7 @@ class _AIWorkerCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(
                     color: HomeEaseTheme.mintSoft,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                     border: Border.all(color: HomeEaseTheme.brandSoft, width: 1),
                   ),
                   child: Text(
@@ -1536,7 +1535,7 @@ class _AIWorkerCard extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                const Icon(Icons.location_on_outlined, size: 13, color: HomeEaseTheme.brand),
+                const Icon(HomeEaseIcons.locationOn, size: 13, color: HomeEaseTheme.brand),
                 const SizedBox(width: 3),
                 Expanded(
                   child: Text(
@@ -1562,11 +1561,11 @@ class _AIWorkerCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 color: HomeEaseTheme.surfaceHigh,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.auto_awesome, size: 12, color: HomeEaseTheme.brand),
+                  const Icon(HomeEaseIcons.autoAwesome, size: 12, color: HomeEaseTheme.brand),
                   const SizedBox(width: 5),
                   Expanded(
                     child: Text(
@@ -1609,7 +1608,7 @@ class _WorkerListTile extends StatelessWidget {
 
     return AnimatedScaleTap(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
       child: HomeEaseCard(
         color: HomeEaseTheme.surface,
         padding: const EdgeInsets.all(14),
@@ -1635,7 +1634,7 @@ class _WorkerListTile extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
-                        Icons.verified_rounded,
+                        HomeEaseIcons.verified,
                         size: 15,
                         color: HomeEaseTheme.statusVerified,
                       ),
@@ -1665,7 +1664,7 @@ class _WorkerListTile extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
                           color: HomeEaseTheme.mintSoft,
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                         ),
                         child: Text(
                           '$matchPercent% Match',
@@ -1677,7 +1676,7 @@ class _WorkerListTile extends StatelessWidget {
                   const SizedBox(height: 3),
                   Row(
                     children: [
-                      const Icon(Icons.star_rounded, size: 14, color: HomeEaseTheme.starRating),
+                      const Icon(HomeEaseIcons.star, fill: 1, size: 14, color: HomeEaseTheme.starRating),
                       const SizedBox(width: 2),
                       Flexible(
                         child: Text(
@@ -1725,7 +1724,7 @@ class _WorkerListTile extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 color: HomeEaseTheme.brand,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                 boxShadow: HomeEaseTheme.brandGlow,
               ),
               child: Text(

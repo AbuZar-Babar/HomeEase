@@ -11,6 +11,7 @@ import 'package:homeease/screens/home_search_screen.dart';
 import 'package:homeease/screens/worker_detail_screen.dart';
 import 'package:homeease/screens/worker_map_screen.dart';
 import 'package:homeease/services/localization_service.dart';
+import 'package:homeease/theme/home_ease_icons.dart';
 
 /// Test HTTP overrides to guarantee 100% offline test execution with zero network tile leaks.
 class MockHttpOverrides extends HttpOverrides {
@@ -406,7 +407,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Book Now'), findsOneWidget);
 
-      final closeBtn = find.byIcon(Icons.close_rounded);
+      final closeBtn = find.byIcon(HomeEaseIcons.close);
       expect(closeBtn, findsOneWidget);
       await tester.tap(closeBtn);
       await tester.pumpAndSettle();
@@ -501,7 +502,7 @@ void main() {
         expect(find.text('Rabia Bibi'), findsWidgets);
 
         // Tap Back in WorkerDetailScreen
-        final detailBackBtn = find.byIcon(Icons.arrow_back_rounded);
+        final detailBackBtn = find.byIcon(HomeEaseIcons.arrowBack);
         expect(detailBackBtn, findsOneWidget);
         await tester.tap(detailBackBtn);
         await tester.pumpAndSettle();
@@ -511,7 +512,7 @@ void main() {
         expect(find.byType(WorkerDetailScreen), findsNothing);
 
         // Tap Back in WorkerMapScreen header
-        final mapBackBtn = find.byIcon(Icons.arrow_back_rounded);
+        final mapBackBtn = find.byIcon(HomeEaseIcons.arrowBack);
         expect(mapBackBtn, findsOneWidget);
         await tester.tap(mapBackBtn);
         await tester.pumpAndSettle();
@@ -561,7 +562,7 @@ void main() {
         expect(find.byType(WorkerDetailScreen), findsOneWidget);
         expect(find.text('Rabia Bibi'), findsWidgets);
 
-        await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+        await tester.tap(find.byIcon(HomeEaseIcons.arrowBack));
         await tester.pumpAndSettle();
 
         expect(navigatedBack, isTrue);
@@ -715,7 +716,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Close button
-      final closeBtnFinder = find.widgetWithIcon(InkWell, Icons.close_rounded);
+      final closeBtnFinder = find.widgetWithIcon(InkWell, HomeEaseIcons.close);
       expect(closeBtnFinder, findsOneWidget);
       final closeSize = tester.getSize(closeBtnFinder);
       expect(closeSize.width, greaterThanOrEqualTo(48.0));

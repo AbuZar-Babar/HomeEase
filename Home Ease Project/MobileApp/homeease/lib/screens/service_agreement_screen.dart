@@ -19,6 +19,7 @@ import '../widgets/home_ease_widgets.dart';
 import '../widgets/in_app_chat_sheet.dart';
 import '../widgets/p2p_payment_sheet.dart';
 import '../widgets/payment_gateway_sheet.dart';
+import '../theme/home_ease_icons.dart';
 
 class ServiceAgreementScreen extends StatefulWidget {
   const ServiceAgreementScreen({
@@ -139,7 +140,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
       context: context,
       backgroundColor: HomeEaseTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusSheet)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -171,9 +172,9 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                   height: 48,
                   decoration: BoxDecoration(
                     color: HomeEaseTheme.brand.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                   ),
-                  child: const Icon(Icons.camera_alt_rounded, color: HomeEaseTheme.brand),
+                  child: const Icon(HomeEaseIcons.cameraAlt, color: HomeEaseTheme.brand),
                 ),
                 title: Text(
                   isUrdu ? 'کیمرے سے تصویر لیں' : 'Take Photo (Camera)',
@@ -196,9 +197,9 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                   height: 48,
                   decoration: BoxDecoration(
                     color: HomeEaseTheme.mintSoft,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                   ),
-                  child: const Icon(Icons.photo_library_rounded, color: HomeEaseTheme.brand),
+                  child: const Icon(HomeEaseIcons.photoLibrary, color: HomeEaseTheme.brand),
                 ),
                 title: Text(
                   isUrdu ? 'گیلری سے منتخب کریں' : 'Choose from Gallery',
@@ -276,13 +277,13 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: HomeEaseTheme.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
         border: Border.all(color: HomeEaseTheme.brand, width: 1.5),
       ),
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
             child: SizedBox(
               width: 56,
               height: 56,
@@ -297,7 +298,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.check_circle_rounded, color: HomeEaseTheme.statusVerified, size: 16),
+                    const Icon(HomeEaseIcons.checkCircle, color: HomeEaseTheme.statusVerified, size: 16),
                     const SizedBox(width: 4),
                     Text(
                       isUrdu ? 'رسید منسلک ہو گئی' : 'Receipt Attached',
@@ -321,7 +322,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
           ),
           IconButton(
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            icon: const Icon(Icons.delete_outline_rounded, color: HomeEaseTheme.statusConflict, size: 22),
+            icon: const Icon(HomeEaseIcons.delete, color: HomeEaseTheme.statusConflict, size: 22),
             tooltip: isUrdu ? 'رسید ہٹائیں' : 'Remove receipt',
             onPressed: onRemove,
           ),
@@ -360,7 +361,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
     return Container(
       color: HomeEaseTheme.mintSoft,
       alignment: Alignment.center,
-      child: const Icon(Icons.receipt_long_rounded, color: HomeEaseTheme.brand, size: 28),
+      child: const Icon(HomeEaseIcons.receiptLong, color: HomeEaseTheme.brand, size: 28),
     );
   }
 
@@ -512,7 +513,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
     showDialog(
       context: context,
       builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -526,14 +527,14 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: HomeEaseTheme.brand),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const Icon(HomeEaseIcons.close),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxHeight: 380, maxWidth: double.infinity),
                   child: _buildImageWidget(path),
@@ -755,7 +756,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                             serviceContext: '${worker.role} Booking',
                           );
                         },
-                        icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+                        icon: const Icon(HomeEaseIcons.chatBubble, size: 18),
                         label: Text(
                           isUrdu
                               ? (isWorker ? 'گھریلو صارف سے چیٹ کریں' : 'ورکر سے چیٹ کریں')
@@ -767,7 +768,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                           backgroundColor: HomeEaseTheme.mintSoft,
                           side: BorderSide(color: HomeEaseTheme.brand.withValues(alpha: 0.35)),
                           minimumSize: const Size(double.infinity, 48),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                         ),
                       ),
                     ),
@@ -792,9 +793,9 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               color: HomeEaseTheme.brand,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                             ),
-                            child: const Icon(Icons.security_rounded, color: Colors.white, size: 20),
+                            child: const Icon(HomeEaseIcons.security, color: Colors.white, size: 20),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -821,7 +822,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                             decoration: BoxDecoration(
                               color: HomeEaseTheme.surface,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                               border: Border.all(color: HomeEaseTheme.brand, width: 1.5),
                             ),
                             child: Text(
@@ -840,7 +841,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                         const SizedBox(height: 8),
                         TextButton.icon(
                           onPressed: () => _loadArrivalOtp(),
-                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          icon: const Icon(HomeEaseIcons.refresh, size: 18),
                           label: Text(isUrdu ? 'کوڈ لوڈ نہیں ہو سکا — دوبارہ کوشش کریں' : 'Could not load code — retry'),
                         ),
                       ],
@@ -860,7 +861,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                     color: HomeEaseTheme.surfaceHigh, // Amber 100
                     child: Row(
                       children: [
-                        const Icon(Icons.lock_clock_rounded, color: HomeEaseTheme.statusPending, size: 32),
+                        const Icon(HomeEaseIcons.lockClock, color: HomeEaseTheme.statusPending, size: 32),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -902,9 +903,9 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               color: HomeEaseTheme.brand.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                             ),
-                            child: const Icon(Icons.flash_on_rounded, color: HomeEaseTheme.brand, size: 20),
+                            child: const Icon(HomeEaseIcons.flashOn, color: HomeEaseTheme.brand, size: 20),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -950,7 +951,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                         child: OutlinedButton.icon(
                           key: const Key('open_p2p_payment_button'),
                           onPressed: _openP2PPayment,
-                          icon: const Icon(Icons.currency_exchange_rounded, size: 18),
+                          icon: const Icon(HomeEaseIcons.currencyExchange, size: 18),
                           label: Text(
                             isUrdu ? 'پی ٹو پی ایسکرو ادائیگی' : 'Pay via P2P Escrow',
                             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
@@ -958,7 +959,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                           style: OutlinedButton.styleFrom(
                             foregroundColor: HomeEaseTheme.brand,
                             side: const BorderSide(color: HomeEaseTheme.brand, width: 1.5),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                           ),
                         ),
                       ),
@@ -977,7 +978,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                       // a manual transfer receipt is the fallback.
                       InkWell(
                         key: const Key('receipt_section_toggle'),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                         onTap: () => setState(() => _receiptExpanded = !_receiptExpanded),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 4),
@@ -1001,7 +1002,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                               AnimatedRotation(
                                 turns: _receiptExpanded ? 0.5 : 0,
                                 duration: HomeEaseMotion.duration(context, HomeEaseTheme.animNormal),
-                                child: const Icon(Icons.expand_more_rounded, color: HomeEaseTheme.onDark),
+                                child: const Icon(HomeEaseIcons.expandMore, color: HomeEaseTheme.onDark),
                               ),
                             ],
                           ),
@@ -1050,7 +1051,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                 padding: const EdgeInsets.symmetric(horizontal: 14),
                                 decoration: BoxDecoration(
                                   color: HomeEaseTheme.surface,
-                                  borderRadius: BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                                   border: Border.all(
                                     color: HomeEaseTheme.outline,
                                     width: 1.5,
@@ -1060,7 +1061,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Icon(Icons.add_photo_alternate_rounded, color: HomeEaseTheme.brand, size: 30),
+                                    const Icon(HomeEaseIcons.addPhotoAlternate, color: HomeEaseTheme.brand, size: 30),
                                     const SizedBox(height: 6),
                                     Text(
                                       isUrdu ? 'رسید کی تصویر منسلک کرنے کے لیے ٹیپ کریں' : 'Tap to attach receipt screenshot',
@@ -1127,7 +1128,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                   child: OutlinedButton.icon(
                     key: const Key('household_report_dispute_button'),
                     onPressed: widget.onRaiseDispute,
-                    icon: const Icon(Icons.report_problem_outlined, size: 18),
+                    icon: const Icon(HomeEaseIcons.reportProblem, size: 18),
                     label: Text(
                       LocalizationService.tr('dispute'),
                       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
@@ -1136,7 +1137,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                       foregroundColor: HomeEaseTheme.statusConflict,
                       side: BorderSide(color: HomeEaseTheme.statusConflict.withValues(alpha: 0.45)),
                       minimumSize: const Size(double.infinity, 48),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                     ),
                   ),
                 ),
@@ -1148,7 +1149,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.check_circle_rounded, color: HomeEaseTheme.statusVerified, size: 36),
+                          const Icon(HomeEaseIcons.checkCircle, color: HomeEaseTheme.statusVerified, size: 36),
                           const SizedBox(width: 14),
                           Expanded(
                             child: Column(
@@ -1175,7 +1176,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                       const SizedBox(height: 14),
                       HomeEaseButton(
                         label: LocalizationService.tr('viewReceipt'),
-                        icon: Icons.receipt_long_rounded,
+                        icon: HomeEaseIcons.receiptLong,
                         onPressed: _viewDigitalReceipt,
                       ),
                       const SizedBox(height: 10),
@@ -1184,7 +1185,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                         child: OutlinedButton.icon(
                           key: const Key('household_completed_dispute_button'),
                           onPressed: widget.onRaiseDispute,
-                          icon: const Icon(Icons.report_problem_outlined, size: 18),
+                          icon: const Icon(HomeEaseIcons.reportProblem, size: 18),
                           label: Text(
                             LocalizationService.tr('dispute'),
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
@@ -1193,7 +1194,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                             foregroundColor: HomeEaseTheme.statusConflict,
                             side: BorderSide(color: HomeEaseTheme.statusConflict.withValues(alpha: 0.45)),
                             minimumSize: const Size(double.infinity, 48),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                           ),
                         ),
                       ),
@@ -1205,7 +1206,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                   color: HomeEaseTheme.statusConflict.withValues(alpha: 0.1),
                   child: Row(
                     children: [
-                      const Icon(Icons.gavel_rounded, color: HomeEaseTheme.statusConflict, size: 36),
+                      const Icon(HomeEaseIcons.gavel, color: HomeEaseTheme.statusConflict, size: 36),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
@@ -1238,7 +1239,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.info_outline_rounded, color: HomeEaseTheme.brandSoft),
+                          const Icon(HomeEaseIcons.info, color: HomeEaseTheme.brandSoft),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
@@ -1272,9 +1273,9 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               color: HomeEaseTheme.brand.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                             ),
-                            child: const Icon(Icons.pin_rounded, color: HomeEaseTheme.brand, size: 22),
+                            child: const Icon(HomeEaseIcons.pin, color: HomeEaseTheme.brand, size: 22),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -1301,7 +1302,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                         maxLength: 4,
                         decoration: InputDecoration(
                           counterText: '',
-                          prefixIcon: const Icon(Icons.key_rounded, color: HomeEaseTheme.brand),
+                          prefixIcon: const Icon(HomeEaseIcons.key, color: HomeEaseTheme.brand),
                           hintText: LocalizationService.tr('enterArrivalOtp'),
                         ),
                       ),
@@ -1310,7 +1311,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                         width: double.infinity,
                         child: ElevatedButton.icon(
                           onPressed: _isVerifyingOtp ? null : _verifyArrivalOtp,
-                          icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                          icon: const Icon(HomeEaseIcons.playArrow, size: 20),
                           label: Text(
                             LocalizationService.tr('verifyArrival'),
                             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
@@ -1320,7 +1321,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                             backgroundColor: HomeEaseTheme.brand,
                             padding: const EdgeInsets.symmetric(vertical: 13),
                             minimumSize: const Size(0, 48),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                           ),
                         ),
                       ),
@@ -1343,9 +1344,9 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               color: const Color(0xFFF0B90B).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                             ),
-                            child: const Icon(Icons.verified_user_rounded, color: HomeEaseTheme.statusPending, size: 20),
+                            child: const Icon(HomeEaseIcons.verifiedUser, color: HomeEaseTheme.statusPending, size: 20),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -1376,12 +1377,12 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: HomeEaseTheme.surfaceHigh,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                             border: Border.all(color: const Color(0xFFF59E0B)),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.shield_rounded, color: HomeEaseTheme.statusPending, size: 22),
+                              const Icon(HomeEaseIcons.shield, color: HomeEaseTheme.statusPending, size: 22),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Column(
@@ -1415,7 +1416,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
                           color: HomeEaseTheme.surface,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                           border: Border.all(color: HomeEaseTheme.outline),
                         ),
                         child: Column(
@@ -1423,7 +1424,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                           children: [
                             const Row(
                               children: [
-                                Icon(Icons.receipt_long_rounded, color: HomeEaseTheme.brand, size: 18),
+                                Icon(HomeEaseIcons.receiptLong, color: HomeEaseTheme.brand, size: 18),
                                 SizedBox(width: 8),
                                 Text(
                                   'Payment Submission Details',
@@ -1449,18 +1450,18 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                   context,
                                   booking.receiptUrl ?? _receiptAttachmentPath!,
                                 ),
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                 child: Container(
                                   padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(
                                     color: HomeEaseTheme.surface,
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                     border: Border.all(color: HomeEaseTheme.brand.withValues(alpha: 0.3)),
                                   ),
                                   child: Row(
                                     children: [
                                       ClipRRect(
-                                        borderRadius: BorderRadius.circular(8),
+                                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                         child: SizedBox(
                                           width: 54,
                                           height: 54,
@@ -1474,7 +1475,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                           children: [
                                             const Row(
                                               children: [
-                                                Icon(Icons.zoom_in_rounded, size: 16, color: HomeEaseTheme.brand),
+                                                Icon(HomeEaseIcons.zoomIn, size: 16, color: HomeEaseTheme.brand),
                                                 SizedBox(width: 4),
                                                 Expanded(
                                                   child: Text(
@@ -1493,7 +1494,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                           ],
                                         ),
                                       ),
-                                      const Icon(Icons.chevron_right_rounded, color: HomeEaseTheme.muted),
+                                      const Icon(HomeEaseIcons.chevronRight, color: HomeEaseTheme.muted),
                                     ],
                                   ),
                                 ),
@@ -1503,11 +1504,11 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
                                   color: HomeEaseTheme.surfaceHigh,
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.info_outline_rounded, size: 18, color: HomeEaseTheme.muted),
+                                    const Icon(HomeEaseIcons.info, size: 18, color: HomeEaseTheme.muted),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
@@ -1532,7 +1533,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                           Expanded(
                             child: OutlinedButton.icon(
                               key: const Key('worker_payment_not_received_button'),
-                              icon: const Icon(Icons.report_problem_outlined, size: 18),
+                              icon: const Icon(HomeEaseIcons.reportProblem, size: 18),
                               onPressed: _workerPaymentNotReceived,
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: HomeEaseTheme.statusConflict,
@@ -1540,7 +1541,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                                 minimumSize: const Size(0, 48),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                                 ),
                               ),
                               label: Column(
@@ -1563,14 +1564,14 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                           Expanded(
                             child: FilledButton.icon(
                               key: const Key('worker_confirm_payment_button'),
-                              icon: const Icon(Icons.check_circle_rounded, size: 18),
+                              icon: const Icon(HomeEaseIcons.checkCircle, size: 18),
                               onPressed: _workerConfirmPayment,
                               style: FilledButton.styleFrom(
                                 backgroundColor: HomeEaseTheme.statusVerified,
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                                 minimumSize: const Size(0, 48),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                                 ),
                               ),
                               label: Column(
@@ -1596,7 +1597,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                         child: TextButton.icon(
                           key: const Key('worker_report_dispute_with_photo_button'),
                           onPressed: widget.onRaiseDispute,
-                          icon: const Icon(Icons.add_a_photo_outlined, size: 16),
+                          icon: const Icon(HomeEaseIcons.addAPhoto, size: 16),
                           label: Text(
                             isUrdu
                                 ? 'تصویر کے ساتھ تفصیلی تنازعہ درج کریں'
@@ -1620,7 +1621,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.check_circle_rounded, color: HomeEaseTheme.statusVerified, size: 36),
+                          const Icon(HomeEaseIcons.checkCircle, color: HomeEaseTheme.statusVerified, size: 36),
                           const SizedBox(width: 14),
                           Expanded(
                             child: Column(
@@ -1650,7 +1651,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                         child: OutlinedButton.icon(
                           key: const Key('worker_completed_dispute_button'),
                           onPressed: widget.onRaiseDispute,
-                          icon: const Icon(Icons.report_problem_outlined, size: 18),
+                          icon: const Icon(HomeEaseIcons.reportProblem, size: 18),
                           label: Text(
                             LocalizationService.tr('dispute'),
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
@@ -1659,7 +1660,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                             foregroundColor: HomeEaseTheme.statusConflict,
                             side: BorderSide(color: HomeEaseTheme.statusConflict.withValues(alpha: 0.45)),
                             minimumSize: const Size(double.infinity, 48),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile)),
                           ),
                         ),
                       ),

@@ -6,6 +6,7 @@ import '../../models/worker_profile.dart';
 import '../../services/localization_service.dart';
 import '../../theme/home_ease_theme.dart';
 import 'admin_filter_chip.dart';
+import '../../theme/home_ease_icons.dart';
 
 class VerificationDesk extends StatefulWidget {
   const VerificationDesk({
@@ -82,10 +83,10 @@ class _VerificationDeskState extends State<VerificationDesk> {
           child: AlertDialog(
             backgroundColor: HomeEaseTheme.card,
             shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard)),
             title: Row(
               children: [
-                const Icon(Icons.badge_rounded,
+                const Icon(HomeEaseIcons.badge,
                     color: HomeEaseTheme.brand, size: 24),
                 const SizedBox(width: 10),
                 Expanded(
@@ -113,13 +114,13 @@ class _VerificationDeskState extends State<VerificationDesk> {
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: HomeEaseTheme.surface,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                         border: Border.all(
                             color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.image_not_supported_outlined,
+                          const Icon(HomeEaseIcons.hideImage,
                               color: HomeEaseTheme.muted, size: 22),
                           const SizedBox(width: 10),
                           Expanded(
@@ -140,7 +141,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.surface,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                       border: Border.all(
                           color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
                     ),
@@ -217,7 +218,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: HomeEaseTheme.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
           border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
         ),
         child: Text(
@@ -230,7 +231,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
     }
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
       child: SizedBox(
         height: height,
         width: double.infinity,
@@ -331,7 +332,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
               alignment: Alignment.center,
               child: Column(
                 children: [
-                  const Icon(Icons.check_circle_outline_rounded,
+                  const Icon(HomeEaseIcons.checkCircle,
                       size: 54, color: HomeEaseTheme.statusVerified),
                   const SizedBox(height: 12),
                   Text(
@@ -379,13 +380,12 @@ class _VerificationDeskState extends State<VerificationDesk> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: HomeEaseTheme.card,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
         border: Border.all(
           color: isPending
               ? HomeEaseTheme.brand.withValues(alpha: 0.4)
               : HomeEaseTheme.outline.withValues(alpha: 0.5),
         ),
-        boxShadow: HomeEaseTheme.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -433,7 +433,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                           decoration: BoxDecoration(
                             color: LocalizationService.getCategoryColor(worker.role)
                                 .withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                           ),
                           child: Text(
                             worker.role,
@@ -483,7 +483,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                           ? const Color(0xFFF59E0B).withValues(alpha: 0.15)
                           : HomeEaseTheme.statusConflict
                               .withValues(alpha: 0.15)),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                 ),
                 child: Text(
                   worker.verificationStatus,
@@ -508,7 +508,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: HomeEaseTheme.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
               border: Border.all(
                   color: HomeEaseTheme.outline.withValues(alpha: 0.4)),
             ),
@@ -519,7 +519,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.badge_rounded,
+                    const Icon(HomeEaseIcons.badge,
                         size: 16, color: HomeEaseTheme.brand),
                     const SizedBox(width: 6),
                     Text(
@@ -534,7 +534,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.work_history_rounded,
+                    const Icon(HomeEaseIcons.workHistory,
                         size: 16, color: HomeEaseTheme.muted),
                     const SizedBox(width: 6),
                     Text(
@@ -547,7 +547,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.payments_rounded,
+                    const Icon(HomeEaseIcons.payments,
                         size: 16, color: HomeEaseTheme.statusVerified),
                     const SizedBox(width: 6),
                     Text(
@@ -562,7 +562,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.event_available_rounded,
+                    const Icon(HomeEaseIcons.eventAvailable,
                         size: 16, color: HomeEaseTheme.brand),
                     const SizedBox(width: 6),
                     Text(
@@ -609,7 +609,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
                 color: HomeEaseTheme.statusConflict.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
               ),
               child: Text(
                 'Rejection Note: ${worker.rejectionReason}',
@@ -626,13 +626,13 @@ class _VerificationDeskState extends State<VerificationDesk> {
             const SizedBox(height: 12),
             InkWell(
               onTap: () => _showDocumentPreview(context, worker),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.verified_user_rounded,
+                      const Icon(HomeEaseIcons.verifiedUser,
                           size: 15, color: HomeEaseTheme.statusVerified),
                       const SizedBox(width: 6),
                       Text(
@@ -668,7 +668,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                 label: LocalizationService.tr('viewIdDoc'),
                 child: InkWell(
                   onTap: () => _showDocumentPreview(context, worker),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                   child: Container(
                     constraints:
                         const BoxConstraints(minHeight: 48, minWidth: 140),
@@ -676,12 +676,12 @@ class _VerificationDeskState extends State<VerificationDesk> {
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.outline.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.description_rounded,
+                        const Icon(HomeEaseIcons.description,
                             size: 18, color: HomeEaseTheme.brand),
                         const SizedBox(width: 6),
                         Text(
@@ -703,7 +703,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                 label: LocalizationService.tr('approveVerification'),
                 child: InkWell(
                   onTap: (isVerified || isBusy) ? null : () => _handleApprove(worker),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                   child: Container(
                     constraints:
                         const BoxConstraints(minHeight: 48, minWidth: 140),
@@ -713,12 +713,12 @@ class _VerificationDeskState extends State<VerificationDesk> {
                       color: isVerified
                           ? HomeEaseTheme.outline.withValues(alpha: 0.3)
                           : HomeEaseTheme.statusVerified,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.check_circle_rounded,
+                        const Icon(HomeEaseIcons.checkCircle,
                             size: 18, color: Colors.white),
                         const SizedBox(width: 6),
                         Text(
@@ -740,7 +740,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                 label: LocalizationService.tr('rejectVerification'),
                 child: InkWell(
                   onTap: isBusy ? null : () => _handleReject(context, worker),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                   child: Container(
                     constraints:
                         const BoxConstraints(minHeight: 48, minWidth: 100),
@@ -749,7 +749,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.statusConflict
                           .withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                       border: Border.all(
                           color: HomeEaseTheme.statusConflict
                               .withValues(alpha: 0.4)),
@@ -757,7 +757,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.cancel_rounded,
+                        const Icon(HomeEaseIcons.cancel,
                             size: 18, color: HomeEaseTheme.statusConflict),
                         const SizedBox(width: 6),
                         Text(

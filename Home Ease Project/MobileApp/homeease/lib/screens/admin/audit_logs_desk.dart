@@ -4,6 +4,7 @@ import '../../services/audit_log_service.dart';
 import '../../services/localization_service.dart';
 import '../../theme/home_ease_theme.dart';
 import 'admin_filter_chip.dart';
+import '../../theme/home_ease_icons.dart';
 
 class AuditLogsDesk extends StatefulWidget {
   const AuditLogsDesk({
@@ -94,7 +95,7 @@ class _AuditLogsDeskState extends State<AuditLogsDesk> {
                   alignment: Alignment.center,
                   child: Column(
                     children: [
-                      const Icon(Icons.list_alt_rounded,
+                      const Icon(HomeEaseIcons.listAlt,
                           size: 54, color: HomeEaseTheme.muted),
                       const SizedBox(height: 12),
                       Text(LocalizationService.tr('noAuditLogsFound'),
@@ -130,28 +131,28 @@ class _AuditLogsDeskState extends State<AuditLogsDesk> {
   }
 
   Widget _buildAuditLogCard(AuditLogEntry log) {
-    IconData icon = Icons.info_outline_rounded;
+    IconData icon = HomeEaseIcons.info;
     Color color = HomeEaseTheme.brand;
 
     switch (log.actionType.toLowerCase()) {
       case 'auth':
-        icon = Icons.lock_open_rounded;
+        icon = HomeEaseIcons.lockOpen;
         color = const Color(0xFF0284C7);
         break;
       case 'verification':
-        icon = Icons.verified_user_rounded;
+        icon = HomeEaseIcons.verifiedUser;
         color = HomeEaseTheme.statusVerified;
         break;
       case 'dispute':
-        icon = Icons.gavel_rounded;
+        icon = HomeEaseIcons.gavel;
         color = const Color(0xFFD97706);
         break;
       case 'payment':
-        icon = Icons.account_balance_wallet_rounded;
+        icon = HomeEaseIcons.accountBalanceWallet;
         color = HomeEaseTheme.statusVerified;
         break;
       case 'system':
-        icon = Icons.dns_rounded;
+        icon = HomeEaseIcons.dns;
         color = HomeEaseTheme.muted;
         break;
     }
@@ -163,7 +164,7 @@ class _AuditLogsDeskState extends State<AuditLogsDesk> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: HomeEaseTheme.card,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
         border:
             Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.4)),
       ),

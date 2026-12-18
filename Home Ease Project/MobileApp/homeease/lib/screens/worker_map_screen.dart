@@ -8,6 +8,7 @@ import '../models/worker_profile.dart';
 import '../services/ai_recommendation_engine.dart';
 import '../services/localization_service.dart';
 import '../theme/home_ease_theme.dart';
+import '../theme/home_ease_icons.dart';
 
 /// Built-in exportable fake tile provider returning 1x1 transparent PNG bytes.
 /// Ensures 100% offline test execution with zero HTTP requests.
@@ -131,61 +132,61 @@ class WorkerMapScreen extends StatefulWidget {
     MapTradeFilter(
       category: 'All',
       labelUr: 'تمام',
-      icon: Icons.explore_rounded,
+      icon: HomeEaseIcons.explore,
       accentColor: HomeEaseTheme.brand,
     ),
     MapTradeFilter(
       category: 'Cook',
       labelUr: 'باورچی',
-      icon: Icons.restaurant_rounded,
+      icon: HomeEaseIcons.restaurant,
       accentColor: Color(0xFFE11D48),
     ),
     MapTradeFilter(
       category: 'Cleaner',
       labelUr: 'صفائی',
-      icon: Icons.cleaning_services_rounded,
+      icon: HomeEaseIcons.cleaningServices,
       accentColor: Color(0xFF0284C7),
     ),
     MapTradeFilter(
       category: 'Nanny',
       labelUr: 'آیا',
-      icon: Icons.child_care_rounded,
+      icon: HomeEaseIcons.childCare,
       accentColor: Color(0xFF8B5CF6),
     ),
     MapTradeFilter(
       category: 'Caregiver',
       labelUr: 'تیماردار',
-      icon: Icons.health_and_safety_rounded,
+      icon: HomeEaseIcons.healthAndSafety,
       accentColor: Color(0xFF10B981),
     ),
     MapTradeFilter(
       category: 'Maid',
       labelUr: 'ملازمہ',
-      icon: Icons.home_repair_service_rounded,
+      icon: HomeEaseIcons.homeRepairService,
       accentColor: Color(0xFFF59E0B),
     ),
     MapTradeFilter(
       category: 'Electrician',
       labelUr: 'الیکٹریشن',
-      icon: Icons.bolt_rounded,
+      icon: HomeEaseIcons.bolt,
       accentColor: Color(0xFFF97316),
     ),
     MapTradeFilter(
       category: 'Plumber',
       labelUr: 'پلمبر',
-      icon: Icons.plumbing_rounded,
+      icon: HomeEaseIcons.plumbing,
       accentColor: Color(0xFF06B6D4),
     ),
     MapTradeFilter(
       category: 'Painter',
       labelUr: 'پینٹر',
-      icon: Icons.format_paint_rounded,
+      icon: HomeEaseIcons.formatPaint,
       accentColor: Color(0xFF7C3AED),
     ),
     MapTradeFilter(
       category: 'Carpenter',
       labelUr: 'بڑھئی',
-      icon: Icons.handyman_rounded,
+      icon: HomeEaseIcons.handyman,
       accentColor: HomeEaseTheme.statusPending,
     ),
   ];
@@ -475,10 +476,10 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                     foregroundColor: HomeEaseTheme.brand,
                     elevation: 4,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                       side: BorderSide(color: HomeEaseTheme.outline.withValues(alpha: 0.8)),
                     ),
-                    child: const Icon(Icons.my_location_rounded, size: 24),
+                    child: const Icon(HomeEaseIcons.myLocation, size: 24),
                   ),
                 ),
               ),
@@ -503,7 +504,7 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
     return Container(
       decoration: BoxDecoration(
         color: HomeEaseTheme.brand,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(HomeEaseTheme.radiusSheet)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.18),
@@ -528,16 +529,16 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                     label: isUrdu ? 'واپس جائیں' : 'Back',
                     child: InkWell(
                       onTap: widget.onBack,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                       child: Container(
                         width: 48,
                         height: 48,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                         ),
-                        child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 22),
+                        child: const Icon(HomeEaseIcons.arrowBack, color: Colors.white, size: 22),
                       ),
                     ),
                   ),
@@ -574,7 +575,7 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.20),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                       border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
                     ),
                     child: Text(
@@ -610,14 +611,14 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                       label: label,
                       child: InkWell(
                         onTap: () => _onLocalitySelected(locality),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                         child: Container(
                           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                           padding: const EdgeInsets.symmetric(horizontal: 14),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                             border: Border.all(
                               color: isSelected
                                   ? Colors.white
@@ -630,8 +631,8 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                             children: [
                               Icon(
                                 locality.id == 'All'
-                                    ? Icons.explore_rounded
-                                    : Icons.location_on_rounded,
+                                    ? HomeEaseIcons.explore
+                                    : HomeEaseIcons.locationOn,
                                 size: 16,
                                 color: isSelected ? HomeEaseTheme.brand : Colors.white,
                               ),
@@ -678,7 +679,7 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                                 label: label,
                                 child: InkWell(
                                   onTap: () => _onCategorySelected(filter.category),
-                                  borderRadius: BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                                   child: Container(
                                     constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                                     padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -687,7 +688,7 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                                       color: isSelected
                                           ? Colors.white
                                           : Colors.white.withValues(alpha: 0.14),
-                                      borderRadius: BorderRadius.circular(16),
+                                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                                       border: Border.all(
                                         color: isSelected
                                             ? Colors.white
@@ -748,7 +749,7 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: HomeEaseTheme.surface,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.16),
@@ -798,7 +799,7 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
-                            Icons.verified_rounded,
+                            HomeEaseIcons.verified,
                             color: Color(0xFF10B981),
                             size: 16,
                           ),
@@ -835,7 +836,7 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                             decoration: BoxDecoration(
                               color: tradeMeta.accentColor.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -861,7 +862,7 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.star_rounded, size: 15, color: Color(0xFFF59E0B)),
+                              const Icon(HomeEaseIcons.star, fill: 1, size: 15, color: Color(0xFFF59E0B)),
                               const SizedBox(width: 3),
                               Text(
                                 '${worker.rating.toStringAsFixed(1)} (${worker.reviewsCount})',
@@ -889,13 +890,13 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                         _selectedWorker = null;
                       });
                     },
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                     child: Container(
                       width: 48,
                       height: 48,
                       alignment: Alignment.center,
                       child: const Icon(
-                        Icons.close_rounded,
+                        HomeEaseIcons.close,
                         color: HomeEaseTheme.muted,
                         size: 20,
                       ),
@@ -913,7 +914,7 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                 Expanded(
                   child: Row(
                     children: [
-                      const Icon(Icons.near_me_rounded, size: 14, color: HomeEaseTheme.brand),
+                      const Icon(HomeEaseIcons.nearMe, size: 14, color: HomeEaseTheme.brand),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
@@ -958,13 +959,13 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                     ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.calendar_month_rounded, size: 18),
+                      const Icon(HomeEaseIcons.calendarMonth, size: 18),
                       const SizedBox(width: 8),
                       Text(
                         isUrdu ? 'ابھی بک کریں' : 'Book Now',
@@ -1044,7 +1045,7 @@ class _WorkerMapPin extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF59E0B),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.18),
@@ -1055,7 +1056,7 @@ class _WorkerMapPin extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.star_rounded, size: 9, color: Colors.white),
+                    const Icon(HomeEaseIcons.star, fill: 1, size: 9, color: Colors.white),
                     const SizedBox(width: 1),
                     Text(
                       worker.rating.toStringAsFixed(1),

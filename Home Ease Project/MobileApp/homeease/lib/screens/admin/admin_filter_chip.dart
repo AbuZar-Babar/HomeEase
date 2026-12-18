@@ -24,14 +24,14 @@ class AdminFilterChip extends StatelessWidget {
           HapticFeedback.selectionClick();
           onTap();
         },
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
         child: Container(
           constraints: const BoxConstraints(minHeight: 48, minWidth: 64),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.surface,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
             border: Border.all(
               color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.outline.withValues(alpha: 0.5),
             ),

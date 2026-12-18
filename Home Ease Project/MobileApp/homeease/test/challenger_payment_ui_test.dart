@@ -10,6 +10,7 @@ import 'package:homeease/services/localization_service.dart';
 import 'package:homeease/widgets/digital_receipt_dialog.dart';
 import 'package:homeease/widgets/home_ease_widgets.dart';
 import 'package:homeease/widgets/payment_gateway_sheet.dart';
+import 'package:homeease/theme/home_ease_icons.dart';
 
 // ============================================================================
 // Platform Mocks for Isolated Challenge Testing
@@ -497,8 +498,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Now close bottom sheet via close button
-      if (find.byIcon(Icons.close_rounded).evaluate().isNotEmpty) {
-        await tester.tap(find.byIcon(Icons.close_rounded));
+      if (find.byIcon(HomeEaseIcons.close).evaluate().isNotEmpty) {
+        await tester.tap(find.byIcon(HomeEaseIcons.close));
         await tester.pumpAndSettle();
       }
 

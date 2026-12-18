@@ -5,6 +5,7 @@ import '../services/localization_service.dart';
 import '../theme/home_ease_theme.dart';
 import '../widgets/home_ease_widgets.dart';
 import '../widgets/home_mascot.dart';
+import '../theme/home_ease_icons.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.onFinished});
@@ -25,7 +26,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       titleUrdu: 'ایبٹ آباد میں تصدیق شدہ ورکرز',
       description: 'Discover trusted, CNIC-verified domestic cooks, maids, and caretakers in your immediate neighborhood.',
       descriptionUrdu: 'اپنے قریبی علاقوں میں بااعتماد، نادرا تصدیق شدہ باورچی، ملازمین اور آیا آسانی سے تلاش کریں۔',
-      icon: Icons.location_on_rounded,
+      icon: HomeEaseIcons.locationOn,
       tag: 'Abbottabad Network',
     ),
     OnboardData(
@@ -33,7 +34,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       titleUrdu: 'اے آئی مطابقت اور مکمل تصدیق',
       description: 'Content-based AI recommendations match verified skills and distance with 100% transparent pricing.',
       descriptionUrdu: 'ہماری جدید اے آئی ٹیکنالوجی فاصلے اور مہارت کی بنیاد پر بہترین ورکرز تجویز کرتی ہے۔',
-      icon: Icons.verified_user_rounded,
+      icon: HomeEaseIcons.verifiedUser,
       tag: 'NADRA Verified',
     ),
     OnboardData(
@@ -41,7 +42,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       titleUrdu: 'بغیر کسی الجھن کے آسان بکنگ',
       description: 'Zero schedule overlaps, digital service agreements, and secure 4-digit arrival OTP verification.',
       descriptionUrdu: 'وقت کے تصادم سے پاک شیڈول، باہمی معاہدہ اور آمد پر 4 ہندسوں کا سیکیورٹی پن۔',
-      icon: Icons.calendar_month_rounded,
+      icon: HomeEaseIcons.calendarMonth,
       tag: 'Zero Conflict',
     ),
   ];
@@ -144,7 +145,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   child: Container(
                     decoration: BoxDecoration(
                       color: _cardColor,
-                      borderRadius: BorderRadius.circular(32),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSheet),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: LayoutBuilder(
@@ -262,7 +263,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       width: double.infinity,
                       child: HomeEaseButton(
                         label: isLast ? (isUrdu ? 'شروع کریں' : 'Get Started') : (isUrdu ? 'اگلا' : 'Continue'),
-                        icon: isUrdu ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded,
+                        icon: HomeEaseIcons.arrowForward,
                         onPressed: () {
                           if (!isLast) {
                             _pageController.nextPage(

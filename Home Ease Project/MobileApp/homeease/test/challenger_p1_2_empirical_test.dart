@@ -15,6 +15,7 @@ import 'package:homeease/services/hardware_interoperability.dart';
 import 'package:homeease/services/localization_service.dart';
 import 'package:homeease/services/worker_repository.dart';
 import 'package:homeease/widgets/in_app_chat_sheet.dart';
+import 'package:homeease/theme/home_ease_icons.dart';
 
 // ============================================================================
 // Platform Mocks for Isolated Hardware Testing
@@ -433,7 +434,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final phoneButton = find.widgetWithIcon(IconButton, Icons.phone_rounded);
+      final phoneButton = find.widgetWithIcon(IconButton, HomeEaseIcons.phone);
       expect(phoneButton, findsOneWidget);
       final size = tester.getSize(phoneButton);
       expect(size.width, greaterThanOrEqualTo(48.0));

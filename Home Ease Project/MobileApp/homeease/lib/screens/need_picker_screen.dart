@@ -7,6 +7,7 @@ import '../theme/home_ease_theme.dart';
 import '../widgets/home_ease_widgets.dart';
 import '../widgets/home_mascot.dart';
 import '../widgets/rich_serif_title.dart';
+import '../theme/home_ease_icons.dart';
 
 /// One choice in the picker.
 class NeedOption {
@@ -188,7 +189,7 @@ class _NeedPickerScreenState extends State<NeedPickerScreen> {
                               child: SizedBox.square(
                                 dimension: 48,
                                 child: Icon(
-                                  isUrdu ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded,
+                                  HomeEaseIcons.arrowBack,
                                   color: HomeEaseTheme.onDark,
                                   size: 20,
                                 ),
@@ -219,7 +220,7 @@ class _NeedPickerScreenState extends State<NeedPickerScreen> {
                     key: const ValueKey('need-picker-card'),
                     decoration: BoxDecoration(
                       color: _cardColor,
-                      borderRadius: BorderRadius.circular(32),
+                      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSheet),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: Column(
@@ -311,7 +312,7 @@ class _NeedPickerScreenState extends State<NeedPickerScreen> {
                   width: double.infinity,
                   child: HomeEaseButton(
                     label: isUrdu ? 'میرا میچ تلاش کریں' : 'Find my match',
-                    icon: Icons.arrow_forward_rounded,
+                    icon: HomeEaseIcons.arrowForward,
                     onPressed: () {
                       HapticFeedback.mediumImpact();
                       widget.onFindMatch(option.category);

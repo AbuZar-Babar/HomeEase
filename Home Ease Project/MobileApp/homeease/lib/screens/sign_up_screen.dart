@@ -13,6 +13,7 @@ import '../widgets/home_ease_widgets.dart';
 import '../services/hardware_interoperability.dart';
 import '../theme/home_ease_theme.dart';
 import '../widgets/animated_scale_button.dart';
+import '../theme/home_ease_icons.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({
@@ -113,7 +114,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       isScrollControlled: true,
       backgroundColor: HomeEaseTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusSheet)),
       ),
       builder: (ctx) {
         return StatefulBuilder(
@@ -127,7 +128,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.pin_drop_rounded,
+                        const Icon(HomeEaseIcons.pinDrop,
                             color: HomeEaseTheme.brand, size: 22),
                         const SizedBox(width: 8),
                         const Expanded(
@@ -142,7 +143,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ),
                         IconButton(
                           onPressed: () => Navigator.of(ctx).pop(),
-                          icon: const Icon(Icons.close_rounded),
+                          icon: const Icon(HomeEaseIcons.close),
                         ),
                       ],
                     ),
@@ -155,7 +156,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     const SizedBox(height: 12),
                     Expanded(
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                         child: FlutterMap(
                           options: MapOptions(
                             initialCenter: picked,
@@ -178,7 +179,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                   width: 44,
                                   height: 44,
                                   child: const Icon(
-                                    Icons.location_on_rounded,
+                                    HomeEaseIcons.locationOn,
                                     color: HomeEaseTheme.brand,
                                     size: 40,
                                   ),
@@ -195,13 +196,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       height: 48,
                       child: ElevatedButton.icon(
                         onPressed: () => Navigator.of(ctx).pop(picked),
-                        icon: const Icon(Icons.check_rounded),
+                        icon: const Icon(HomeEaseIcons.check),
                         label: const Text('Confirm Pin Location'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: HomeEaseTheme.brand,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                           ),
                         ),
                       ),
@@ -251,7 +252,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       context: context,
       backgroundColor: HomeEaseTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusCard)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -272,7 +273,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ListTile(
                 leading: const CircleAvatar(
                   backgroundColor: HomeEaseTheme.mintSoft,
-                  child: Icon(Icons.camera_alt_rounded, color: HomeEaseTheme.brand),
+                  child: Icon(HomeEaseIcons.cameraAlt, color: HomeEaseTheme.brand),
                 ),
                 title: const Text('Take Photo with Camera'),
                 onTap: () {
@@ -283,7 +284,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ListTile(
                 leading: const CircleAvatar(
                   backgroundColor: HomeEaseTheme.mintSoft,
-                  child: Icon(Icons.photo_library_rounded, color: HomeEaseTheme.brand),
+                  child: Icon(HomeEaseIcons.photoLibrary, color: HomeEaseTheme.brand),
                 ),
                 title: const Text('Choose from Gallery'),
                 onTap: () {
@@ -295,7 +296,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ListTile(
                   leading: CircleAvatar(
                     backgroundColor: HomeEaseTheme.statusConflict.withValues(alpha: 0.12),
-                    child: const Icon(Icons.delete_outline_rounded, color: HomeEaseTheme.statusConflict),
+                    child: const Icon(HomeEaseIcons.delete, color: HomeEaseTheme.statusConflict),
                   ),
                   title: const Text(
                     'Remove Selected Photo',
@@ -349,14 +350,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
         SnackBar(
           content: const Row(
             children: [
-              Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
+              Icon(HomeEaseIcons.checkCircle, color: Colors.white, size: 20),
               SizedBox(width: 10),
               Text('CNIC verification document uploaded.'),
             ],
           ),
           backgroundColor: HomeEaseTheme.statusVerified,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
         ),
       );
     } catch (e) {
@@ -372,7 +373,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           content: Text('CNIC upload failed: $e'),
           backgroundColor: HomeEaseTheme.statusConflict,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
         ),
       );
     }
@@ -384,7 +385,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       context: context,
       backgroundColor: HomeEaseTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(HomeEaseTheme.radiusCard)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -410,7 +411,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ListTile(
                 leading: const CircleAvatar(
                   backgroundColor: HomeEaseTheme.primaryLight,
-                  child: Icon(Icons.camera_alt_rounded, color: HomeEaseTheme.brand),
+                  child: Icon(HomeEaseIcons.cameraAlt, color: HomeEaseTheme.brand),
                 ),
                 title: const Text('Take Photo (Camera)', style: TextStyle(fontWeight: FontWeight.w600)),
                 onTap: () {
@@ -421,7 +422,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ListTile(
                 leading: const CircleAvatar(
                   backgroundColor: HomeEaseTheme.primaryLight,
-                  child: Icon(Icons.photo_library_rounded, color: HomeEaseTheme.brand),
+                  child: Icon(HomeEaseIcons.photoLibrary, color: HomeEaseTheme.brand),
                 ),
                 title: const Text('Choose from Gallery', style: TextStyle(fontWeight: FontWeight.w600)),
                 onTap: () {
@@ -450,7 +451,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           content: const Text('Please wait for CNIC photo upload to finish.'),
           backgroundColor: HomeEaseTheme.statusPending,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
         ),
       );
       return;
@@ -462,14 +463,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
         SnackBar(
           content: const Row(
             children: [
-              Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
+              Icon(HomeEaseIcons.warning, color: Colors.white, size: 20),
               SizedBox(width: 10),
               Expanded(child: Text('Please fill in all basic account details.')),
             ],
           ),
           backgroundColor: HomeEaseTheme.statusConflict,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
         ),
       );
       return;
@@ -481,14 +482,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
         SnackBar(
           content: const Row(
             children: [
-              Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
+              Icon(HomeEaseIcons.warning, color: Colors.white, size: 20),
               SizedBox(width: 10),
               Expanded(child: Text('Password must be at least 6 characters.')),
             ],
           ),
           backgroundColor: HomeEaseTheme.statusConflict,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
         ),
       );
       return;
@@ -508,7 +509,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           SnackBar(
             content: const Row(
               children: [
-                Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
+                Icon(HomeEaseIcons.warning, color: Colors.white, size: 20),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -519,7 +520,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             ),
             backgroundColor: HomeEaseTheme.statusConflict,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
           ),
         );
         return;
@@ -608,7 +609,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 12),
                           child: IconButton(
-                            icon: const Icon(Icons.arrow_back_rounded, size: 22),
+                            icon: const Icon(HomeEaseIcons.arrowBack, size: 22),
                             color: HomeEaseTheme.brand,
                             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                             onPressed: widget.onBack,
@@ -658,7 +659,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
           ),
           child: Image.asset(
             'assets/images/homeease_logo.png',
@@ -712,7 +713,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: HomeEaseTheme.card,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
         border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
       ),
       child: Row(
@@ -721,7 +722,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             child: _buildRoleTabItem(
               title: 'Household',
               subtitle: 'Request services',
-              icon: Icons.home_rounded,
+              icon: HomeEaseIcons.home,
               isSelected: _selectedRole == 'Household',
               onTap: () {
                 if (_selectedRole != 'Household') {
@@ -739,7 +740,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             child: _buildRoleTabItem(
               title: 'Worker',
               subtitle: 'Offer services',
-              icon: Icons.handyman_rounded,
+              icon: HomeEaseIcons.handyman,
               isSelected: _selectedRole == 'Worker',
               onTap: () {
                 if (_selectedRole != 'Worker') {
@@ -767,14 +768,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
     return AnimatedScaleTap(
       onTap: onTap,
       scaleFactor: 0.96,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),
         curve: Curves.easeOutCubic,
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         decoration: BoxDecoration(
           color: isSelected ? HomeEaseTheme.brand : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
           boxShadow: isSelected ? HomeEaseTheme.brandGlow : [],
         ),
         child: Row(
@@ -825,9 +826,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: HomeEaseTheme.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
         border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
-        boxShadow: HomeEaseTheme.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -881,7 +881,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             HomeEaseButton(
               label: 'Back',
               isPrimary: false,
-              icon: Icons.arrow_back_rounded,
+              icon: HomeEaseIcons.arrowBack,
               onPressed: () => _goSignupStep(0),
             ),
             const SizedBox(height: 10),
@@ -895,13 +895,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ? _continueToWorkDetails
                     : _handleSubmit,
             scaleFactor: 0.97,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
             child: Container(
               height: 54,
               width: double.infinity,
               decoration: BoxDecoration(
                 color: HomeEaseTheme.coral,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                 boxShadow: HomeEaseTheme.brandGlow,
               ),
               child: Center(
@@ -929,7 +929,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
+                          const Icon(HomeEaseIcons.arrowForward, color: Colors.white, size: 18),
                         ],
                       ),
               ),
@@ -965,7 +965,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ? Image.memory(_avatarPreviewBytes!, fit: BoxFit.cover)
                         : (!kIsWeb && _avatarLocalPath != null && _avatarLocalPath!.isNotEmpty && File(_avatarLocalPath!).existsSync())
                             ? Image.file(File(_avatarLocalPath!), fit: BoxFit.cover)
-                            : const Icon(Icons.person_rounded, color: HomeEaseTheme.brand, size: 30),
+                            : const Icon(HomeEaseIcons.person, color: HomeEaseTheme.brand, size: 30),
                   ),
                   Positioned(
                     bottom: -2,
@@ -978,7 +978,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white, width: 1.5),
                       ),
-                      child: const Icon(Icons.camera_alt_rounded, size: 12, color: Colors.white),
+                      child: const Icon(HomeEaseIcons.cameraAlt, size: 12, color: Colors.white),
                     ),
                   ),
                 ],
@@ -1016,7 +1016,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           controller: _nameController,
           label: 'Full Name',
           hint: 'e.g. Fatima Ali',
-          icon: Icons.person_outline_rounded,
+          icon: HomeEaseIcons.person,
           action: TextInputAction.next,
         ),
         const SizedBox(height: 14),
@@ -1026,7 +1026,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           controller: _emailController,
           label: 'Email Address',
           hint: 'name@example.com',
-          icon: Icons.alternate_email_rounded,
+          icon: HomeEaseIcons.alternateEmail,
           keyboardType: TextInputType.emailAddress,
           action: TextInputAction.next,
         ),
@@ -1037,7 +1037,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           controller: _phoneController,
           label: 'Phone Number',
           hint: '+92 300 1234567',
-          icon: Icons.phone_outlined,
+          icon: HomeEaseIcons.phone,
           keyboardType: TextInputType.phone,
           action: TextInputAction.next,
         ),
@@ -1078,14 +1078,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
+              const Icon(HomeEaseIcons.warning, color: Colors.white, size: 20),
               const SizedBox(width: 10),
               Expanded(child: Text(problem)),
             ],
           ),
           backgroundColor: HomeEaseTheme.statusConflict,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall)),
         ),
       );
       return;
@@ -1100,7 +1100,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
         Row(
           children: const [
-            Icon(Icons.workspace_premium_rounded, size: 18, color: HomeEaseTheme.brand),
+            Icon(HomeEaseIcons.workspacePremium, size: 18, color: HomeEaseTheme.brand),
             SizedBox(width: 8),
             Text(
               'Professional Profile',
@@ -1127,23 +1127,23 @@ class _SignUpScreenState extends State<SignUpScreen> {
         DropdownButtonFormField<String>(
           initialValue: _selectedCategory,
           dropdownColor: HomeEaseTheme.surface,
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: HomeEaseTheme.brand),
+          icon: const Icon(HomeEaseIcons.keyboardArrowDown, color: HomeEaseTheme.brand),
           style: const TextStyle(fontSize: 14.5, color: HomeEaseTheme.text, fontWeight: FontWeight.w600),
           decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.handyman_outlined, size: 20, color: HomeEaseTheme.brand),
+            prefixIcon: const Icon(HomeEaseIcons.handyman, size: 20, color: HomeEaseTheme.brand),
             filled: true,
             fillColor: HomeEaseTheme.card.withValues(alpha: 0.5),
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
               borderSide: BorderSide(color: HomeEaseTheme.outline),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
               borderSide: BorderSide(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
               borderSide: const BorderSide(color: HomeEaseTheme.brand, width: 2),
             ),
           ),
@@ -1171,7 +1171,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   controller: _rateController,
                   label: 'Expected Rate (PKR)',
                   hint: 'e.g. 2500 / visit',
-                  icon: Icons.payments_outlined,
+                  icon: HomeEaseIcons.payments,
                   action: TextInputAction.next,
                 ),
               ),
@@ -1181,7 +1181,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   controller: _experienceController,
                   label: 'Experience',
                   hint: 'e.g. 4 years',
-                  icon: Icons.work_history_outlined,
+                  icon: HomeEaseIcons.workHistory,
                   action: TextInputAction.next,
                 ),
               ),
@@ -1192,7 +1192,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             controller: _rateController,
             label: 'Expected Rate (PKR)',
             hint: 'e.g. 2500 / visit',
-            icon: Icons.payments_outlined,
+            icon: HomeEaseIcons.payments,
             action: TextInputAction.next,
           ),
           const SizedBox(height: 14),
@@ -1200,7 +1200,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             controller: _experienceController,
             label: 'Experience',
             hint: 'e.g. 4 years',
-            icon: Icons.work_history_outlined,
+            icon: HomeEaseIcons.workHistory,
             action: TextInputAction.next,
           ),
         ],
@@ -1214,7 +1214,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           controller: _cnicController,
           label: 'NADRA CNIC Number',
           hint: 'e.g. 13101-1234567-1',
-          icon: Icons.badge_outlined,
+          icon: HomeEaseIcons.badge,
           keyboardType: TextInputType.number,
           action: TextInputAction.next,
         ),
@@ -1230,7 +1230,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 controller: _localityController,
                 label: 'Service Location / Area',
                 hint: 'e.g. Jinnahabad, Mandian, or custom area',
-                icon: Icons.location_on_outlined,
+                icon: HomeEaseIcons.locationOn,
                 action: TextInputAction.next,
               ),
             ),
@@ -1241,8 +1241,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 onPressed: _openLocationMapPicker,
                 icon: Icon(
                   _selectedLatitude != null
-                      ? Icons.check_circle_rounded
-                      : Icons.map_outlined,
+                      ? HomeEaseIcons.checkCircle
+                      : HomeEaseIcons.map,
                   size: 18,
                   color: _selectedLatitude != null
                       ? HomeEaseTheme.statusVerified
@@ -1264,7 +1264,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         : HomeEaseTheme.brand,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
                   ),
                 ),
               ),
@@ -1279,7 +1279,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           controller: _bioController,
           label: 'Brief Bio / Description',
           hint: 'Describe your skills, punctuality, and specialties...',
-          icon: Icons.notes_rounded,
+          icon: HomeEaseIcons.notes,
           maxLines: 2,
           action: TextInputAction.next,
         ),
@@ -1300,18 +1300,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
           initialValue: _payoutProvider,
           dropdownColor: HomeEaseTheme.surface,
           decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.account_balance_wallet_outlined,
+            prefixIcon: const Icon(HomeEaseIcons.accountBalanceWallet,
                 size: 20, color: HomeEaseTheme.brand),
             filled: true,
             fillColor: HomeEaseTheme.card.withValues(alpha: 0.5),
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
               borderSide: BorderSide(color: HomeEaseTheme.outline),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
               borderSide:
                   BorderSide(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
             ),
@@ -1328,7 +1328,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           controller: _payoutNumberController,
           label: 'Wallet Mobile / IBAN',
           hint: 'e.g. 03001234567 or PK...',
-          icon: Icons.numbers_rounded,
+          icon: HomeEaseIcons.numbers,
           action: TextInputAction.next,
         ),
         const SizedBox(height: 10),
@@ -1336,7 +1336,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           controller: _payoutTitleController,
           label: 'Account Title',
           hint: 'Account holder full name',
-          icon: Icons.account_circle_outlined,
+          icon: HomeEaseIcons.accountCircle,
           action: TextInputAction.done,
         ),
 
@@ -1355,7 +1355,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         AnimatedScaleTap(
           onTap: _attachCnicDocument,
           scaleFactor: 0.98,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
           child: Container(
             height: 76,
             width: double.infinity,
@@ -1364,7 +1364,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               color: _cnicDocumentPath != null
                   ? HomeEaseTheme.primaryLight.withValues(alpha: 0.5)
                   : HomeEaseTheme.card.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
               border: Border.all(
                 color: _cnicDocumentPath != null
                     ? HomeEaseTheme.brand
@@ -1377,7 +1377,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     children: [
                       if (_cnicPreviewBytes != null)
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                           child: Image.memory(
                             _cnicPreviewBytes!,
                             width: 48,
@@ -1389,7 +1389,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           !kIsWeb &&
                           File(_cnicLocalPreviewPath!).existsSync())
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
                           child: Image.file(
                             File(_cnicLocalPreviewPath!),
                             width: 48,
@@ -1410,7 +1410,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                   height: 22,
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
-                              : const Icon(Icons.check_circle_rounded, color: HomeEaseTheme.statusVerified, size: 22),
+                              : const Icon(HomeEaseIcons.checkCircle, color: HomeEaseTheme.statusVerified, size: 22),
                         ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -1435,7 +1435,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close_rounded, size: 20, color: HomeEaseTheme.muted),
+                        icon: const Icon(HomeEaseIcons.close, size: 20, color: HomeEaseTheme.muted),
                         onPressed: () {
                           setState(() {
                             _cnicDocumentPath = null;
@@ -1454,7 +1454,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           color: HomeEaseTheme.primaryLight,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.cloud_upload_outlined, color: HomeEaseTheme.brand, size: 22),
+                        child: const Icon(HomeEaseIcons.cloudUpload, color: HomeEaseTheme.brand, size: 22),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -1521,15 +1521,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
             fillColor: HomeEaseTheme.card.withValues(alpha: 0.5),
             contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: maxLines > 1 ? 14 : 14),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
               borderSide: BorderSide(color: HomeEaseTheme.outline),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
               borderSide: BorderSide(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
               borderSide: const BorderSide(color: HomeEaseTheme.brand, width: 2),
             ),
           ),
@@ -1559,10 +1559,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
           decoration: InputDecoration(
             hintText: 'At least 6 characters',
             hintStyle: const TextStyle(color: HomeEaseTheme.muted, fontSize: 14),
-            prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20, color: HomeEaseTheme.brand),
+            prefixIcon: const Icon(HomeEaseIcons.lock, size: 20, color: HomeEaseTheme.brand),
             suffixIcon: IconButton(
               icon: Icon(
-                _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                _obscurePassword ? HomeEaseIcons.visibility : HomeEaseIcons.visibilityOff,
                 size: 20,
                 color: HomeEaseTheme.muted,
               ),
@@ -1575,15 +1575,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
             fillColor: HomeEaseTheme.card.withValues(alpha: 0.5),
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
               borderSide: BorderSide(color: HomeEaseTheme.outline),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
               borderSide: BorderSide(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
               borderSide: const BorderSide(color: HomeEaseTheme.brand, width: 2),
             ),
           ),
