@@ -7,6 +7,9 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../theme/home_ease_motion.dart';
+import '../widgets/flow_widgets.dart';
+import '../widgets/home_ease_widgets.dart';
 import '../services/hardware_interoperability.dart';
 import '../theme/home_ease_theme.dart';
 import '../widgets/animated_scale_button.dart';
@@ -30,6 +33,10 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
+  /// Workers sign up in two steps: 0 = account, 1 = work details.
+  int _signupStep = 0;
+  bool _signupForward = true;
+
   late String _selectedRole;
   bool _isLoading = false;
   bool _obscurePassword = true;
@@ -75,6 +82,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   void initState() {
     super.initState();
     _selectedRole = widget.initialRole.isNotEmpty ? widget.initialRole : 'Household';
+    _signupStep = 0;
   }
 
   @override
@@ -718,7 +726,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
               onTap: () {
                 if (_selectedRole != 'Household') {
                   HapticFeedback.selectionClick();
-                  setState(() => _selectedRole = 'Household');
+                  setState(() {
+                    _selectedRole = 'Household';
+                    _signupStep = 0;
+                  });
                 }
               },
             ),
@@ -733,7 +744,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
               onTap: () {
                 if (_selectedRole != 'Worker') {
                   HapticFeedback.selectionClick();
-                  setState(() => _selectedRole = 'Worker');
+                  setState(() {
+                    _selectedRole = 'Worker';
+                    _signupStep = 0;
+                  });
                 }
               },
             ),
@@ -830,120 +844,56 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ),
           const SizedBox(height: 14),
 
-          // Optional Profile Photo Picker
-          Row(
-            children: [
-              GestureDetector(
-                onTap: _showProfilePhotoSheet,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        color: HomeEaseTheme.mintSoft,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: HomeEaseTheme.brand.withValues(alpha: 0.35), width: 1.5),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: (_avatarPreviewBytes != null && _avatarPreviewBytes!.isNotEmpty)
-                          ? Image.memory(_avatarPreviewBytes!, fit: BoxFit.cover)
-                          : (!kIsWeb && _avatarLocalPath != null && _avatarLocalPath!.isNotEmpty && File(_avatarLocalPath!).existsSync())
-                              ? Image.file(File(_avatarLocalPath!), fit: BoxFit.cover)
-                              : const Icon(Icons.person_rounded, color: HomeEaseTheme.brand, size: 30),
-                    ),
-                    Positioned(
-                      bottom: -2,
-                      right: -2,
-                      child: Container(
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          color: HomeEaseTheme.brand,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 1.5),
-                        ),
-                        child: const Icon(Icons.camera_alt_rounded, size: 12, color: Colors.white),
-                      ),
-                    ),
-                  ],
+          if (isWorker) ...[
+            StepProgress(
+              current: _signupStep,
+              total: 2,
+              labels: const ['Your account', 'Work details'],
+            ),
+            const SizedBox(height: 18),
+          ],
+          AnimatedSwitcher(
+            duration: HomeEaseMotion.duration(context, const Duration(milliseconds: 300)),
+            switchInCurve: HomeEaseTheme.curveEmphasized,
+            layoutBuilder: (current, previous) => Stack(
+              alignment: Alignment.topCenter,
+              children: [...previous, if (current != null) current],
+            ),
+            transitionBuilder: (child, animation) {
+              final incoming = child.key == ValueKey('signup-step-${isWorker ? _signupStep : 0}');
+              final dx = (_signupForward ? 0.12 : -0.12) * (incoming ? 1 : -1);
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(begin: Offset(dx, 0), end: Offset.zero).animate(animation),
+                  child: child,
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Profile Photo (Optional)',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: HomeEaseTheme.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      _avatarLocalPath != null
-                          ? 'Photo selected — tap to change or remove'
-                          : 'Add a clear photo so households & workers recognize you',
-                      style: const TextStyle(fontSize: 11.5, color: HomeEaseTheme.muted),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Full Name
-          _buildTextField(
-            controller: _nameController,
-            label: 'Full Name',
-            hint: 'e.g. Fatima Ali',
-            icon: Icons.person_outline_rounded,
-            action: TextInputAction.next,
-          ),
-          const SizedBox(height: 14),
-
-          // Email
-          _buildTextField(
-            controller: _emailController,
-            label: 'Email Address',
-            hint: 'name@example.com',
-            icon: Icons.alternate_email_rounded,
-            keyboardType: TextInputType.emailAddress,
-            action: TextInputAction.next,
-          ),
-          const SizedBox(height: 14),
-
-          // Phone Number
-          _buildTextField(
-            controller: _phoneController,
-            label: 'Phone Number',
-            hint: '+92 300 1234567',
-            icon: Icons.phone_outlined,
-            keyboardType: TextInputType.phone,
-            action: TextInputAction.next,
-          ),
-          const SizedBox(height: 14),
-
-          // Password
-          _buildPasswordField(),
-
-          // Worker Details Section (Smooth Animated Expansion)
-          AnimatedSize(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOutCubic,
-            child: isWorker ? _buildWorkerDetailsSection(isWide) : const SizedBox.shrink(),
+              );
+            },
+            child: (isWorker && _signupStep == 1)
+                ? KeyedSubtree(key: const ValueKey('signup-step-1'), child: _buildWorkerDetailsSection(isWide))
+                : KeyedSubtree(key: const ValueKey('signup-step-0'), child: _buildBasicFields()),
           ),
 
           const SizedBox(height: 24),
 
+          if (isWorker && _signupStep == 1) ...[
+            HomeEaseButton(
+              label: 'Back',
+              isPrimary: false,
+              icon: Icons.arrow_back_rounded,
+              onPressed: () => _goSignupStep(0),
+            ),
+            const SizedBox(height: 10),
+          ],
+
           // Submit CTA Button
           AnimatedScaleTap(
-            onTap: _isLoading ? null : _handleSubmit,
+            onTap: _isLoading
+                ? null
+                : (isWorker && _signupStep == 0)
+                    ? _continueToWorkDetails
+                    : _handleSubmit,
             scaleFactor: 0.97,
             borderRadius: BorderRadius.circular(18),
             child: Container(
@@ -968,7 +918,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            isWorker ? 'Register as Worker' : 'Create Household Account',
+                            isWorker
+                                ? (_signupStep == 0 ? 'Next: Work details' : 'Register as Worker')
+                                : 'Create Household Account',
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 15,
@@ -988,13 +940,163 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 
+  Widget _buildBasicFields() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Optional Profile Photo Picker
+        Row(
+          children: [
+            GestureDetector(
+              onTap: _showProfilePhotoSheet,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      color: HomeEaseTheme.mintSoft,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: HomeEaseTheme.brand.withValues(alpha: 0.35), width: 1.5),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: (_avatarPreviewBytes != null && _avatarPreviewBytes!.isNotEmpty)
+                        ? Image.memory(_avatarPreviewBytes!, fit: BoxFit.cover)
+                        : (!kIsWeb && _avatarLocalPath != null && _avatarLocalPath!.isNotEmpty && File(_avatarLocalPath!).existsSync())
+                            ? Image.file(File(_avatarLocalPath!), fit: BoxFit.cover)
+                            : const Icon(Icons.person_rounded, color: HomeEaseTheme.brand, size: 30),
+                  ),
+                  Positioned(
+                    bottom: -2,
+                    right: -2,
+                    child: Container(
+                      width: 22,
+                      height: 22,
+                      decoration: BoxDecoration(
+                        color: HomeEaseTheme.brand,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 1.5),
+                      ),
+                      child: const Icon(Icons.camera_alt_rounded, size: 12, color: Colors.white),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Profile Photo (Optional)',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: HomeEaseTheme.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _avatarLocalPath != null
+                        ? 'Photo selected — tap to change or remove'
+                        : 'Add a clear photo so households & workers recognize you',
+                    style: const TextStyle(fontSize: 11.5, color: HomeEaseTheme.muted),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Full Name
+        _buildTextField(
+          controller: _nameController,
+          label: 'Full Name',
+          hint: 'e.g. Fatima Ali',
+          icon: Icons.person_outline_rounded,
+          action: TextInputAction.next,
+        ),
+        const SizedBox(height: 14),
+
+        // Email
+        _buildTextField(
+          controller: _emailController,
+          label: 'Email Address',
+          hint: 'name@example.com',
+          icon: Icons.alternate_email_rounded,
+          keyboardType: TextInputType.emailAddress,
+          action: TextInputAction.next,
+        ),
+        const SizedBox(height: 14),
+
+        // Phone Number
+        _buildTextField(
+          controller: _phoneController,
+          label: 'Phone Number',
+          hint: '+92 300 1234567',
+          icon: Icons.phone_outlined,
+          keyboardType: TextInputType.phone,
+          action: TextInputAction.next,
+        ),
+        const SizedBox(height: 14),
+
+        // Password
+        _buildPasswordField(),
+
+      ],
+    );
+  }
+
+  void _goSignupStep(int step) {
+    HapticFeedback.selectionClick();
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _signupForward = step > _signupStep;
+      _signupStep = step;
+    });
+  }
+
+  /// Checks the account fields with the same rules as submit, then moves a
+  /// worker on to the work-details step.
+  void _continueToWorkDetails() {
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim();
+    final phone = _phoneController.text.trim();
+    final password = _passController.text;
+    String? problem;
+    if (name.isEmpty || email.isEmpty || phone.isEmpty || password.isEmpty) {
+      problem = 'Please fill in all basic account details.';
+    } else if (password.length < 6) {
+      problem = 'Password must be at least 6 characters.';
+    }
+    if (problem != null) {
+      HapticFeedback.heavyImpact();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
+              const SizedBox(width: 10),
+              Expanded(child: Text(problem)),
+            ],
+          ),
+          backgroundColor: HomeEaseTheme.statusConflict,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+      return;
+    }
+    _goSignupStep(1);
+  }
+
   Widget _buildWorkerDetailsSection(bool isWide) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 22),
-        const Divider(height: 1, color: HomeEaseTheme.cardDark),
-        const SizedBox(height: 18),
 
         Row(
           children: const [
