@@ -408,7 +408,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
                         style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
-                            color: HomeEaseTheme.brand),
+                            color: HomeEaseTheme.textPrimary),
                       ),
               ),
               const SizedBox(width: 14),

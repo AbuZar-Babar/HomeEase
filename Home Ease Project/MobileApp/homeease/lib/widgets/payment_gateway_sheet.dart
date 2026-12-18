@@ -515,7 +515,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                 const SizedBox(height: 18),
                 const LinearProgressIndicator(
                   valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF635BFF)),
-                  backgroundColor: Color(0xFFE2E8F0),
+                  backgroundColor: HomeEaseTheme.hairline,
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -670,7 +670,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
           top: 16,
         ),
         decoration: const BoxDecoration(
-          color: HomeEaseTheme.white,
+          color: HomeEaseTheme.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           boxShadow: [
             BoxShadow(
@@ -719,7 +719,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                           style: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
-                            color: HomeEaseTheme.brand,
+                            color: HomeEaseTheme.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -756,7 +756,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                     const SizedBox(width: 10),
                     _buildModePill(PaymentMode.stripe, 'Card (Stripe)', Icons.credit_card_rounded, const Color(0xFF635BFF)),
                     const SizedBox(width: 10),
-                    _buildModePill(PaymentMode.cod, 'Cash (COD)', Icons.handshake_rounded, const Color(0xFF0F594E)),
+                    _buildModePill(PaymentMode.cod, 'Cash (COD)', Icons.handshake_rounded, HomeEaseTheme.pine),
                   ],
                 ),
               ),

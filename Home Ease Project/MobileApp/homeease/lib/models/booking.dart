@@ -45,9 +45,26 @@ class Booking {
     return diff > 0 ? diff : 2.0;
   }
 
-  /// Secure 4-digit arrival verification OTP derived deterministically from booking identity.
+  /// Offline/demo 4-digit arrival code derived from booking identity.
+  ///
+  /// Only used when no Supabase backend is connected. With a backend, the real
+  /// code is generated and checked server-side (see
+  /// `BookingRepository.fetchArrivalOtp` / `verifyArrivalOtp`), because any
+  /// device-side derivation can be recomputed by the worker's app.
+  ///
+  /// Uses an explicit polynomial hash rather than `String.hashCode`, whose
+  /// value differs between web (dart2js) and native builds. Intermediate
+  /// values stay far below 2^53 so web doubles compute the same result.
   String get arrivalOtp {
-    final seed = id.isNotEmpty ? id.hashCode.abs() : createdAt.millisecondsSinceEpoch.abs();
+    int seed;
+    if (id.isNotEmpty) {
+      seed = 0;
+      for (final unit in id.codeUnits) {
+        seed = (seed * 31 + unit) % 1000003;
+      }
+    } else {
+      seed = createdAt.millisecondsSinceEpoch.abs();
+    }
     final code = (seed % 9000) + 1000;
     return code.toString();
   }

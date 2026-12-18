@@ -61,6 +61,9 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
   late String _currentPaymentStatus;
   Booking? _updatedBooking;
   PaymentResult? _lastPaymentResult;
+  String? _arrivalOtp;
+  bool _isLoadingOtp = false;
+  bool _isVerifyingOtp = false;
 
   @override
   void initState() {
@@ -71,6 +74,31 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
     if (widget.booking.transactionId != null && widget.booking.transactionId!.isNotEmpty) {
       _txController.text = widget.booking.transactionId!;
     }
+    if (!widget.isWorker) {
+      _loadArrivalOtp(fromInit: true);
+    }
+  }
+
+  /// Loads the household's arrival code (server-side when a backend is connected).
+  Future<void> _loadArrivalOtp({bool fromInit = false}) async {
+    final repo = BookingRepository();
+    if (repo.client == null) {
+      // Offline/demo: local code, available synchronously.
+      _arrivalOtp = widget.booking.arrivalOtp;
+      return;
+    }
+    if (fromInit) {
+      // setState is not allowed inside initState; the first build sees this.
+      _isLoadingOtp = true;
+    } else {
+      setState(() => _isLoadingOtp = true);
+    }
+    final code = await repo.fetchArrivalOtp(widget.booking);
+    if (!mounted) return;
+    setState(() {
+      _arrivalOtp = code;
+      _isLoadingOtp = false;
+    });
   }
 
   @override
@@ -122,7 +150,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: HomeEaseTheme.brand,
+                  color: HomeEaseTheme.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -333,22 +361,66 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
     );
   }
 
-  void _verifyArrivalOtp() {
+  Future<void> _verifyArrivalOtp() async {
+    if (_isVerifyingOtp) return;
     final entered = _otpController.text.trim();
-    if (entered == widget.booking.arrivalOtp) {
-      HapticFeedback.lightImpact();
-      setState(() {
-        _currentStatus = 'In Progress';
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(LocalizationService.tr('otpVerified'))),
+    final messenger = ScaffoldMessenger.of(context);
+    final isUrdu = LocalizationService.isUrdu;
+    setState(() => _isVerifyingOtp = true);
+    ArrivalOtpResult result;
+    try {
+      result = await BookingRepository().verifyArrivalOtp(widget.booking, entered);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isVerifyingOtp = false);
+      messenger.showSnackBar(
+        SnackBar(
+          backgroundColor: HomeEaseTheme.statusConflict,
+          content: Text(isUrdu ? 'کوڈ کی تصدیق نہیں ہو سکی۔ دوبارہ کوشش کریں۔' : '$e'),
+        ),
       );
-      widget.onVerifyArrival?.call();
-    } else {
-      HapticFeedback.heavyImpact();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(LocalizationService.tr('otpMismatch'))),
-      );
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _isVerifyingOtp = false);
+
+    switch (result) {
+      case ArrivalOtpResult.verified:
+        HapticFeedback.lightImpact();
+        setState(() {
+          _currentStatus = 'In Progress';
+        });
+        messenger.showSnackBar(
+          SnackBar(content: Text(LocalizationService.tr('otpVerified'))),
+        );
+        widget.onVerifyArrival?.call();
+        break;
+      case ArrivalOtpResult.mismatch:
+        HapticFeedback.heavyImpact();
+        messenger.showSnackBar(
+          SnackBar(content: Text(LocalizationService.tr('otpMismatch'))),
+        );
+        break;
+      case ArrivalOtpResult.locked:
+        HapticFeedback.heavyImpact();
+        messenger.showSnackBar(
+          SnackBar(
+            backgroundColor: HomeEaseTheme.statusConflict,
+            content: Text(isUrdu
+                ? 'بہت زیادہ غلط کوششیں۔ گھریلو صارف سے کہیں کہ وہ کوڈ دوبارہ کھولیں۔'
+                : 'Too many wrong attempts. Ask the household to reopen their code, then try again.'),
+          ),
+        );
+        break;
+      case ArrivalOtpResult.notReady:
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(isUrdu
+                ? 'گھریلو صارف نے ابھی تک کوڈ نہیں کھولا یا بکنگ قبول شدہ نہیں ہے۔'
+                : 'The household has not opened their arrival code yet, or this booking is not accepted.'),
+          ),
+        );
+        break;
     }
   }
 
@@ -361,7 +433,9 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
     );
 
     if (result != null && result.success && mounted) {
-      _lastPaymentResult = result;
+      final messenger = ScaffoldMessenger.of(context);
+      // Single source of truth for saving the payment; the parent callback
+      // only syncs its local list and must not write to the database again.
       try {
         await BookingRepository().completeBookingPayment(
           bookingId: widget.booking.id,
@@ -370,7 +444,19 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
         );
       } catch (e) {
         debugPrint('BookingRepository.completeBookingPayment error: $e');
+        if (mounted) {
+          messenger.showSnackBar(
+            SnackBar(
+              backgroundColor: HomeEaseTheme.statusConflict,
+              content: Text(LocalizationService.isUrdu
+                  ? 'ادائیگی محفوظ نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔ (${result.txId})'
+                  : 'Payment ${result.txId} could not be saved. Please try again. ($e)'),
+            ),
+          );
+        }
+        return;
       }
+      _lastPaymentResult = result;
 
       if (mounted) {
         setState(() {
@@ -634,7 +720,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: HomeEaseTheme.brand,
+                      color: HomeEaseTheme.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -731,22 +817,30 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: HomeEaseTheme.surface,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: HomeEaseTheme.brand, width: 1.5),
                             ),
                             child: Text(
-                              booking.arrivalOtp,
+                              _arrivalOtp ?? (_isLoadingOtp ? '····' : '----'),
                               style: const TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 4,
-                                color: HomeEaseTheme.brand,
+                                color: HomeEaseTheme.textPrimary,
                               ),
                             ),
                           ),
                         ],
                       ),
+                      if (_arrivalOtp == null && !_isLoadingOtp) ...[
+                        const SizedBox(height: 8),
+                        TextButton.icon(
+                          onPressed: () => _loadArrivalOtp(),
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          label: Text(isUrdu ? 'کوڈ لوڈ نہیں ہو سکا — دوبارہ کوشش کریں' : 'Could not load code — retry'),
+                        ),
+                      ],
                       const SizedBox(height: 10),
                       Text(
                         LocalizationService.tr('arrivalInstructions'),
@@ -760,10 +854,10 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                 // Escrow Hold Banner for Household (When payment has been marked sent)
                 if (_currentPaymentStatus == 'payment_sent') ...[
                   HomeEaseCard(
-                    color: const Color(0xFFFEF3C7), // Amber 100
+                    color: HomeEaseTheme.surfaceHigh, // Amber 100
                     child: Row(
                       children: [
-                        const Icon(Icons.lock_clock_rounded, color: Color(0xFFB45309), size: 32),
+                        const Icon(Icons.lock_clock_rounded, color: HomeEaseTheme.statusPending, size: 32),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -773,7 +867,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                 isUrdu ? 'ایسکرو ہولڈ فعال ہے (ادائیگی بھیج دی گئی)' : 'Escrow Hold Active (Payment Sent)',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF92400E),
+                                  color: HomeEaseTheme.statusPending,
                                   fontSize: 14,
                                 ),
                               ),
@@ -782,7 +876,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                 isUrdu
                                     ? 'آپ کی رسید جمع ہو چکی ہے۔ ورکر کے اپنے اکاؤنٹ میں رقم کی تصدیق کا انتظار ہے۔'
                                     : 'Payment receipt uploaded. Funds are held in escrow until worker confirms receipt.',
-                                style: const TextStyle(fontSize: 11.5, color: Color(0xFFB45309)),
+                                style: const TextStyle(fontSize: 11.5, color: HomeEaseTheme.statusPending),
                               ),
                             ],
                           ),
@@ -1167,7 +1261,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton.icon(
-                          onPressed: _verifyArrivalOtp,
+                          onPressed: _isVerifyingOtp ? null : _verifyArrivalOtp,
                           icon: const Icon(Icons.play_arrow_rounded, size: 20),
                           label: Text(
                             LocalizationService.tr('verifyArrival'),
@@ -1203,7 +1297,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                               color: const Color(0xFFF0B90B).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.verified_user_rounded, color: Color(0xFFB48500), size: 20),
+                            child: const Icon(Icons.verified_user_rounded, color: HomeEaseTheme.statusPending, size: 20),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -1233,13 +1327,13 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFEF3C7),
+                            color: HomeEaseTheme.surfaceHigh,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: const Color(0xFFF59E0B)),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.shield_rounded, color: Color(0xFFB45309), size: 22),
+                              const Icon(Icons.shield_rounded, color: HomeEaseTheme.statusPending, size: 22),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Column(
@@ -1250,7 +1344,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                       style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.bold,
-                                        color: Color(0xFF92400E),
+                                        color: HomeEaseTheme.statusPending,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
@@ -1258,7 +1352,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                       isUrdu
                                           ? 'براہ کرم اپنے اکاؤنٹ میں رقم کی تصدیق کریں۔ تسلی ہونے پر "ادائیگی موصول ہو گئی" دبائیں۔'
                                           : 'Check your account before releasing escrow. If funds are not received, tap "Payment Not Received".',
-                                      style: const TextStyle(fontSize: 11, color: Color(0xFFB45309)),
+                                      style: const TextStyle(fontSize: 11, color: HomeEaseTheme.statusPending),
                                     ),
                                   ],
                                 ),
@@ -1311,7 +1405,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                                 child: Container(
                                   padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(
-                                    color: HomeEaseTheme.white,
+                                    color: HomeEaseTheme.surface,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(color: HomeEaseTheme.brand.withValues(alpha: 0.3)),
                                   ),
@@ -1360,7 +1454,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                               Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: Colors.grey.shade100,
+                                  color: HomeEaseTheme.surfaceHigh,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Row(

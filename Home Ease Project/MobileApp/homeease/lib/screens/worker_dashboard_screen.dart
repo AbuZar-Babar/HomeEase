@@ -457,7 +457,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                 style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
-                  color: HomeEaseTheme.brand,
+                  color: HomeEaseTheme.textPrimary,
                 ),
               ),
               const SizedBox(height: 10),
@@ -588,7 +588,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
-                    color: HomeEaseTheme.brand,
+                    color: HomeEaseTheme.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -634,6 +634,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                           urlTemplate:
                               'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                           userAgentPackageName: 'com.homeease.app',
+                          tileBuilder: darkModeTileBuilder,
                         ),
                         MarkerLayer(
                           markers: [
@@ -908,7 +909,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: HomeEaseCard(
-                  color: const Color(0xFFFFFBEB), // Amber 50
+                  color: HomeEaseTheme.surfaceHigh, // Amber 50
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
@@ -946,7 +947,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: HomeEaseCard(
-                  color: const Color(0xFFECFDF5), // Emerald 50
+                  color: HomeEaseTheme.surfaceHigh, // Emerald 50
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
@@ -1267,15 +1268,19 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                     size: 22,
                                   ),
                                   const SizedBox(width: 8),
-                                  Text(
-                                    isUrdu ? LocalizationService.tr(booking.serviceCategoryId.toLowerCase()) : booking.serviceCategoryId,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                      color: HomeEaseTheme.textPrimary,
+                                  Expanded(
+                                    child: Text(
+                                      isUrdu ? LocalizationService.tr(booking.serviceCategoryId.toLowerCase()) : booking.serviceCategoryId,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15,
+                                        color: HomeEaseTheme.textPrimary,
+                                      ),
                                     ),
                                   ),
-                                  const Spacer(),
+                                  const SizedBox(width: 8),
                                   Text(
                                     '${booking.bookingDate.day}/${booking.bookingDate.month}/${booking.bookingDate.year}',
                                     style: const TextStyle(fontWeight: FontWeight.bold, color: HomeEaseTheme.textPrimary, fontSize: 12),
@@ -1334,9 +1339,13 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                           children: [
                                             const Icon(Icons.check_rounded, color: Colors.white, size: 20),
                                             const SizedBox(width: 8),
-                                            Text(
-                                              isUrdu ? 'قبول کریں' : 'Accept',
-                                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                                            Flexible(
+                                              child: Text(
+                                                isUrdu ? 'قبول کریں' : 'Accept',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -1350,7 +1359,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                       child: Container(
                                         height: 50,
                                         decoration: BoxDecoration(
-                                          color: HomeEaseTheme.white,
+                                          color: HomeEaseTheme.surface,
                                           borderRadius: BorderRadius.circular(14),
                                           border: Border.all(color: HomeEaseTheme.statusConflict, width: 1.5),
                                         ),
@@ -1360,9 +1369,13 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                           children: [
                                             const Icon(Icons.close_rounded, color: HomeEaseTheme.statusConflict, size: 20),
                                             const SizedBox(width: 8),
-                                            Text(
-                                              isUrdu ? 'مسترد کریں' : 'Decline',
-                                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: HomeEaseTheme.statusConflict),
+                                            Flexible(
+                                              child: Text(
+                                                isUrdu ? 'مسترد کریں' : 'Decline',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: HomeEaseTheme.statusConflict),
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -1459,7 +1472,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFFEF3C7),
+                                    color: HomeEaseTheme.surfaceHigh,
                                     borderRadius: BorderRadius.circular(14),
                                     border: Border.all(color: const Color(0xFFF59E0B)),
                                   ),
@@ -1468,12 +1481,12 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                     children: [
                                       Row(
                                         children: [
-                                          const Icon(Icons.lock_clock_rounded, color: Color(0xFFB45309), size: 18),
+                                          const Icon(Icons.lock_clock_rounded, color: HomeEaseTheme.statusPending, size: 18),
                                           const SizedBox(width: 6),
                                           Expanded(
                                             child: Text(
                                               isUrdu ? 'ایسکرو ہولڈ: گھریلو صارف نے رقم بھیج دی ہے' : 'Escrow Hold: Payment Sent by Household',
-                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: Color(0xFF92400E)),
+                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: HomeEaseTheme.statusPending),
                                             ),
                                           ),
                                         ],
@@ -1490,7 +1503,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                         child: Container(
                                           padding: const EdgeInsets.all(8),
                                           decoration: BoxDecoration(
-                                            color: Colors.white,
+                                            color: HomeEaseTheme.surface,
                                             borderRadius: BorderRadius.circular(10),
                                             border: Border.all(color: Colors.amber.shade300),
                                           ),

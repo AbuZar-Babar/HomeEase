@@ -173,3 +173,40 @@ class AnimatedPrimaryButton extends StatelessWidget {
     );
   }
 }
+
+/// Shrinks its child slightly while a pointer is down, without taking the
+/// tap: the child (e.g. a button) still handles it. Skipped when the platform
+/// asks for reduced motion.
+class PressScale extends StatefulWidget {
+  const PressScale({super.key, required this.child, this.scale = 0.97});
+
+  final Widget child;
+  final double scale;
+
+  @override
+  State<PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<PressScale> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (_down != v) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return Listener(
+      onPointerDown: (_) => _set(true),
+      onPointerUp: (_) => _set(false),
+      onPointerCancel: (_) => _set(false),
+      child: AnimatedScale(
+        scale: (_down && !reduce) ? widget.scale : 1.0,
+        duration: HomeEaseTheme.animFast,
+        curve: HomeEaseTheme.curveDefault,
+        child: widget.child,
+      ),
+    );
+  }
+}

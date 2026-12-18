@@ -103,7 +103,7 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: HomeEaseCard(
-                  color: const Color(0xFFECFDF5), // Emerald 50
+                  color: HomeEaseTheme.surfaceHigh, // Emerald 50
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
@@ -135,7 +135,7 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: HomeEaseCard(
-                  color: const Color(0xFFFFFBEB), // Amber 50
+                  color: HomeEaseTheme.surfaceHigh, // Amber 50
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [

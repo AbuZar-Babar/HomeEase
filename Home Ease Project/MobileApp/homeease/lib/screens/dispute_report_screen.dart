@@ -95,7 +95,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: HomeEaseTheme.brand,
+                  color: HomeEaseTheme.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),

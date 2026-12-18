@@ -161,6 +161,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               urlTemplate:
                                   'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                               userAgentPackageName: 'com.homeease.app',
+                              tileBuilder: darkModeTileBuilder,
                             ),
                             MarkerLayer(
                               markers: [
@@ -256,7 +257,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
-                  color: HomeEaseTheme.brand,
+                  color: HomeEaseTheme.textPrimary,
                 ),
               ),
               const SizedBox(height: 10),
@@ -389,7 +390,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: HomeEaseTheme.brand,
+                  color: HomeEaseTheme.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -644,10 +645,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget _buildHeaderHero(bool isWorker, bool isSmall) {
     return Column(
       children: [
-        Image.asset(
-          'assets/images/homeease_logo.png',
-          height: isSmall ? 44 : 52,
-          fit: BoxFit.contain,
+        // Brand logo on a white plate so the dark-green wordmark reads on the dark theme.
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Image.asset(
+            'assets/images/homeease_logo.png',
+            height: isSmall ? 36 : 44,
+            fit: BoxFit.contain,
+          ),
         )
             .animate()
             .scale(duration: 450.ms, curve: Curves.easeOutBack)
@@ -941,12 +950,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               height: 54,
               width: double.infinity,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [
-                    HomeEaseTheme.brand,
-                    Color(0xFF0D9488),
-                  ],
-                ),
+                color: HomeEaseTheme.coral,
                 borderRadius: BorderRadius.circular(18),
                 boxShadow: HomeEaseTheme.brandGlow,
               ),

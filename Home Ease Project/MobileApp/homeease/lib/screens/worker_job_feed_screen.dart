@@ -388,7 +388,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                       ),
                       selected: isSelected,
                       selectedColor: HomeEaseTheme.brand,
-                      backgroundColor: HomeEaseTheme.white,
+                      backgroundColor: HomeEaseTheme.surface,
                       side: BorderSide(
                         color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.outline,
                       ),
@@ -469,7 +469,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                 return Container(
                   margin: const EdgeInsets.only(bottom: 14),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: HomeEaseTheme.surface,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: HomeEaseTheme.outline),
                     boxShadow: HomeEaseTheme.cardShadow,
@@ -654,7 +654,7 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                                         child: Container(
                                           height: 46,
                                           decoration: BoxDecoration(
-                                            color: HomeEaseTheme.white,
+                                            color: HomeEaseTheme.surface,
                                             borderRadius: BorderRadius.circular(14),
                                             border: Border.all(color: HomeEaseTheme.brand),
                                           ),

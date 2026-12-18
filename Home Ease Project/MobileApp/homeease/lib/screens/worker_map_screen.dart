@@ -186,7 +186,7 @@ class WorkerMapScreen extends StatefulWidget {
       category: 'Carpenter',
       labelUr: 'بڑھئی',
       icon: Icons.handyman_rounded,
-      accentColor: Color(0xFFB45309),
+      accentColor: HomeEaseTheme.statusPending,
     ),
   ];
 
@@ -403,7 +403,7 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
     return Directionality(
       textDirection: LocalizationService.direction,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF1F5F9),
+        backgroundColor: HomeEaseTheme.surfaceHigh,
         body: Stack(
           children: [
             // 1. OpenStreetMap Engine Layer
@@ -430,6 +430,7 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                   TileLayer(
                     urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'com.homeease.app',
+                    tileBuilder: darkModeTileBuilder,
                     tileProvider: _resolveTileProvider(),
                   ),
                   if (_selectedWorker != null)
@@ -470,7 +471,7 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                   child: FloatingActionButton(
                     heroTag: 'map_recenter_fab',
                     onPressed: _onRecenter,
-                    backgroundColor: Colors.white,
+                    backgroundColor: HomeEaseTheme.surface,
                     foregroundColor: HomeEaseTheme.brand,
                     elevation: 4,
                     shape: RoundedRectangleBorder(
@@ -746,7 +747,7 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: HomeEaseTheme.surface,
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
@@ -793,7 +794,7 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                         child: Container(
                           padding: const EdgeInsets.all(2),
                           decoration: const BoxDecoration(
-                            color: Colors.white,
+                            color: HomeEaseTheme.surface,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -1013,7 +1014,7 @@ class _WorkerMapPin extends StatelessWidget {
               width: isSelected ? 48 : 42,
               height: isSelected ? 48 : 42,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: HomeEaseTheme.surface,
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: isSelected ? const Color(0xFFF59E0B) : pinColor,

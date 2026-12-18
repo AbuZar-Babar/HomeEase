@@ -225,6 +225,11 @@ class DisputeRepository {
             );
           } catch (err) {
             debugPrint('DisputeRepository sync booking error: $err');
+            // The ruling was saved but the booking was not updated: tell the
+            // admin instead of reporting a clean success.
+            throw BookingSyncException(
+              'Dispute ruling saved, but the booking could not be updated: $err',
+            );
           }
           return updated;
         }

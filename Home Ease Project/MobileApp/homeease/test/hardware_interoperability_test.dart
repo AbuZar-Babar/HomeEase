@@ -233,7 +233,7 @@ void main() {
       expect(onCallCalled, isTrue);
     });
 
-    testWidgets('InAppChatSheet phone button falls back to dialPhone if onCallPressed is null', (tester) async {
+    testWidgets('InAppChatSheet phone button does not dial an unrelated number when the recipient has no phone', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -253,7 +253,8 @@ void main() {
       await tester.tap(phoneButton);
       await tester.pumpAndSettle();
 
-      expect(mockUrlLauncher.launchedUrl, 'tel:+923129845120');
+      expect(mockUrlLauncher.launchedUrl, isNull);
+      expect(find.text('Phone number is not available for this user.'), findsOneWidget);
     });
   });
 

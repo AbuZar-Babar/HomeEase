@@ -2,23 +2,35 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/home_ease_theme.dart';
+import 'animated_scale_button.dart';
 
+/// Pill button. Primary = coral fill; secondary = outlined; [light] = white
+/// fill with dark text (used on coloured hero cards, as in "Find my match").
 class HomeEaseButton extends StatelessWidget {
   const HomeEaseButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.isPrimary = true,
+    this.light = false,
     this.icon,
   });
 
   final String label;
   final VoidCallback onPressed;
   final bool isPrimary;
+  final bool light;
   final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
+    final Color bg = light
+        ? HomeEaseTheme.white
+        : (isPrimary ? HomeEaseTheme.coral : Colors.transparent);
+    final Color fg = light
+        ? HomeEaseTheme.ink
+        : (isPrimary ? HomeEaseTheme.white : HomeEaseTheme.onDark);
+
     return ConstrainedBox(
       constraints: const BoxConstraints(
         minWidth: double.infinity,
@@ -27,45 +39,44 @@ class HomeEaseButton extends StatelessWidget {
       child: Semantics(
         button: true,
         label: label,
-        child: FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: isPrimary
-                ? HomeEaseTheme.brand
-                : HomeEaseTheme.cardDark,
-            foregroundColor: isPrimary
-                ? HomeEaseTheme.white
-                : HomeEaseTheme.textPrimary,
-            elevation: isPrimary ? 1.5 : 0,
-            shadowColor: isPrimary ? HomeEaseTheme.brand.withValues(alpha: 0.3) : Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: isPrimary
-                  ? BorderSide.none
-                  : const BorderSide(color: HomeEaseTheme.outline, width: 1),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          ),
-          onPressed: () {
-            HapticFeedback.lightImpact();
-            onPressed();
-          },
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                ExcludeSemantics(child: Icon(icon, size: 18)),
-                const SizedBox(width: 8),
-              ],
-              Text(
-                label,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
-                  letterSpacing: 0.2,
-                ),
+        child: PressScale(
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: bg,
+              foregroundColor: fg,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
+                side: (isPrimary || light)
+                    ? BorderSide.none
+                    : const BorderSide(color: HomeEaseTheme.hairline, width: 1),
               ),
-            ],
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+            ),
+            onPressed: () {
+              HapticFeedback.lightImpact();
+              onPressed();
+            },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  ExcludeSemantics(child: Icon(icon, size: 18)),
+                  const SizedBox(width: 8),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -95,25 +106,30 @@ class HomeEaseTextAction extends StatelessWidget {
           onTap();
         },
         style: TextButton.styleFrom(
-          foregroundColor: HomeEaseTheme.brand,
+          foregroundColor: HomeEaseTheme.onDark,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-          textStyle: const TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 14,
-            letterSpacing: 0.1,
-          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
         ),
-        child: Text(label),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(label),
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_right_rounded, size: 18),
+          ],
+        ),
       ),
     );
   }
 }
 
+/// Tonal card. Light colours passed by older call sites (white, pale tints)
+/// are mapped to the dark surface so every card reads correctly on dark.
 class HomeEaseCard extends StatelessWidget {
   const HomeEaseCard({
     super.key,
     required this.child,
-    this.color = HomeEaseTheme.white,
+    this.color = HomeEaseTheme.surface,
     this.padding = const EdgeInsets.all(18),
   });
 
@@ -123,51 +139,38 @@ class HomeEaseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isWhite = color == HomeEaseTheme.white || color == Colors.white;
     return Container(
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: HomeEaseTheme.outline.withValues(alpha: 0.8),
-          width: 1,
-        ),
-        boxShadow: isWhite
-            ? [
-                BoxShadow(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.04),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
-                ),
-                BoxShadow(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.02),
-                  blurRadius: 4,
-                  offset: const Offset(0, 1),
-                ),
-              ]
-            : null,
+        color: HomeEaseTheme.onSurfaceFill(color),
+        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
       ),
       child: child,
     );
   }
 }
 
+/// Section heading in the editorial serif, with an optional "See all ›" action.
 class SectionLabel extends StatelessWidget {
-  const SectionLabel(this.text, {super.key});
+  const SectionLabel(this.text, {super.key, this.actionLabel, this.onAction});
 
   final String text;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    final title = Text(
       text,
-      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: HomeEaseTheme.textPrimary,
-            letterSpacing: -0.2,
-          ),
+      style: HomeEaseTheme.serif(size: 19),
+    );
+    if (actionLabel == null || onAction == null) return title;
+    return Row(
+      children: [
+        Expanded(child: title),
+        HomeEaseTextAction(label: actionLabel!, onTap: onAction!),
+      ],
     );
   }
 }
@@ -198,16 +201,8 @@ class WorkerAvatar extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFFE6FFFA), Color(0xFFCCFBF1)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          color: HomeEaseTheme.surfaceHigh,
           borderRadius: radius,
-          border: Border.all(
-            color: HomeEaseTheme.brandSoft.withValues(alpha: 0.35),
-            width: 1.4,
-          ),
         ),
         child: ClipRRect(
           borderRadius: radius,
@@ -230,17 +225,16 @@ class WorkerAvatar extends StatelessWidget {
       return Center(
         child: Text(
           initials!.trim().toUpperCase(),
-          style: TextStyle(
-            color: HomeEaseTheme.brand,
-            fontWeight: FontWeight.w800,
-            fontSize: size * 0.36,
+          style: HomeEaseTheme.serif(
+            size: size * 0.38,
+            weight: FontWeight.w600,
           ),
         ),
       );
     }
     return Icon(
       Icons.home_repair_service_rounded,
-      color: HomeEaseTheme.brand,
+      color: HomeEaseTheme.onDarkMuted,
       size: size * 0.46,
     );
   }
@@ -257,9 +251,8 @@ class LabelValueChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: HomeEaseTheme.card,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.8)),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: HomeEaseTheme.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -276,8 +269,7 @@ class LabelValueChip extends StatelessWidget {
             value,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: HomeEaseTheme.text,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.1,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

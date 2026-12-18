@@ -198,11 +198,18 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget _buildHeaderHero(bool isSmall) {
     return Column(
       children: [
-        // Brand Logo Header
-        Image.asset(
-          'assets/images/homeease_logo.png',
-          height: isSmall ? 48 : 58,
-          fit: BoxFit.contain,
+        // Brand logo on a white plate so the dark-green wordmark reads on the dark theme.
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Image.asset(
+            'assets/images/homeease_logo.png',
+            height: isSmall ? 40 : 48,
+            fit: BoxFit.contain,
+          ),
         )
             .animate()
             .scale(duration: 500.ms, curve: Curves.easeOutBack)
@@ -213,12 +220,7 @@ class _SignInScreenState extends State<SignInScreen> {
         Text(
           'Welcome back',
           textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: isSmall ? 24 : 28,
-            fontWeight: FontWeight.w800,
-            color: HomeEaseTheme.text,
-            letterSpacing: -0.5,
-          ),
+          style: HomeEaseTheme.serif(size: isSmall ? 28 : 32, weight: FontWeight.w600),
         )
             .animate()
             .fadeIn(duration: 400.ms, delay: 80.ms)
@@ -354,12 +356,16 @@ class _SignInScreenState extends State<SignInScreen> {
               children: [
                 const Icon(Icons.shield_rounded, size: 18, color: HomeEaseTheme.brand),
                 const SizedBox(width: 8),
-                const Text(
-                  'Demo Admin Login',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: HomeEaseTheme.brand,
+                const Flexible(
+                  child: Text(
+                    'Demo Admin Login',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: HomeEaseTheme.brand,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -563,12 +569,7 @@ class _SignInScreenState extends State<SignInScreen> {
               height: 54,
               width: double.infinity,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [
-                    HomeEaseTheme.brand,
-                    Color(0xFF0D9488),
-                  ],
-                ),
+                color: HomeEaseTheme.coral,
                 borderRadius: BorderRadius.circular(18),
                 boxShadow: HomeEaseTheme.brandGlow,
               ),

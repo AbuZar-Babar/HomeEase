@@ -13,7 +13,7 @@ class HomeEaseApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: HomeEaseTheme.theme,
       darkTheme: HomeEaseTheme.darkTheme,
-      themeMode: ThemeMode.light,
+      themeMode: ThemeMode.dark,
       builder: (context, child) {
         return MediaQuery.withClampedTextScaling(
           maxScaleFactor: 2.0, // Allows WCAG 200% text enlargement without clipping

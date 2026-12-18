@@ -139,21 +139,15 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
         ),
       );
     } catch (e) {
+      // The change was not saved: leave the booking as it was and say so.
       if (!mounted) return;
-      final fallback = booking.copyWith(status: newStatus);
-      setState(() {
-        final idx = _liveBookings.indexWhere((b) => IdMapping.matchesBooking(b.id, booking.id));
-        if (idx != -1) {
-          _liveBookings[idx] = fallback;
-        }
-      });
-      widget.onStatusChanged?.call(fallback);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
+          backgroundColor: HomeEaseTheme.statusConflict,
           content: Text(
             LocalizationService.isUrdu
-                ? 'حیثیت $newStatus پر تبدیل ہو گئی۔'
-                : 'Status updated to $newStatus.',
+                ? 'حیثیت تبدیل نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔'
+                : 'Could not update status to $newStatus: $e',
           ),
         ),
       );
@@ -424,23 +418,26 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                         ],
                       ),
                       const Divider(height: 22, color: HomeEaseTheme.outline),
-                      Row(
+                      Wrap(
+                        spacing: 18,
+                        runSpacing: 6,
                         children: [
-                          const Icon(
-                            Icons.calendar_today_rounded,
-                            size: 16,
-                            color: HomeEaseTheme.muted,
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.calendar_today_rounded, size: 16, color: HomeEaseTheme.muted),
+                              const SizedBox(width: 8),
+                              Text(dateStr, style: Theme.of(context).textTheme.bodySmall),
+                            ],
                           ),
-                          const SizedBox(width: 8),
-                          Text(dateStr, style: Theme.of(context).textTheme.bodySmall),
-                          const SizedBox(width: 18),
-                          const Icon(
-                            Icons.access_time_rounded,
-                            size: 16,
-                            color: HomeEaseTheme.muted,
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.access_time_rounded, size: 16, color: HomeEaseTheme.muted),
+                              const SizedBox(width: 8),
+                              Text(timeStr, style: Theme.of(context).textTheme.bodySmall),
+                            ],
                           ),
-                          const SizedBox(width: 8),
-                          Text(timeStr, style: Theme.of(context).textTheme.bodySmall),
                         ],
                       ),
                       const SizedBox(height: 8),
@@ -462,7 +459,8 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                           ),
                         ],
                       ),
-                      if (statusLower == 'accepted' || statusLower == 'in_progress') ...[
+                      if ((statusLower == 'accepted' || statusLower == 'in_progress') &&
+                          widget.roleBadge?.toLowerCase() != 'worker') ...[
                         const SizedBox(height: 10),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -475,12 +473,16 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                             children: [
                               const Icon(Icons.security_rounded, size: 16, color: HomeEaseTheme.brand),
                               const SizedBox(width: 8),
-                              Text(
-                                isUrdu ? 'سروس شروع OTP: ' : 'Start OTP: ',
-                                style: const TextStyle(fontSize: 11, color: HomeEaseTheme.textSecondary, fontWeight: FontWeight.w600),
+                              Flexible(
+                                child: Text(
+                                  isUrdu ? 'سروس شروع OTP: ' : 'Start OTP: ',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 11, color: HomeEaseTheme.textSecondary, fontWeight: FontWeight.w600),
+                                ),
                               ),
-                              Text(
-                                booking.arrivalOtp,
+                              _ArrivalOtpText(
+                                booking: booking,
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w900,
@@ -488,10 +490,15 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                                   color: HomeEaseTheme.brand,
                                 ),
                               ),
-                              const Spacer(),
-                              Text(
-                                isUrdu ? 'آمد پر شیئر کریں' : 'Share on arrival',
-                                style: const TextStyle(fontSize: 10, color: HomeEaseTheme.statusVerified, fontWeight: FontWeight.w600),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  isUrdu ? 'آمد پر شیئر کریں' : 'Share on arrival',
+                                  textAlign: TextAlign.end,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 10, color: HomeEaseTheme.statusVerified, fontWeight: FontWeight.w600),
+                                ),
                               ),
                             ],
                           ),
@@ -502,18 +509,23 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            isUrdu ? 'طے شدہ رقم' : 'Agreed Amount',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: HomeEaseTheme.textSecondary,
+                          Flexible(
+                            child: Text(
+                              isUrdu ? 'طے شدہ رقم' : 'Agreed Amount',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: HomeEaseTheme.textSecondary,
+                              ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Text(
                             'PKR ${booking.agreedAmount.toStringAsFixed(0)}',
                             style: const TextStyle(
-                              color: HomeEaseTheme.brand,
+                              color: HomeEaseTheme.textPrimary,
                               fontWeight: FontWeight.w800,
                               fontSize: 17,
                             ),
@@ -821,5 +833,39 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
         ],
       ),
     );
+  }
+}
+
+/// Shows a booking's arrival code, loaded from the server when a backend is
+/// connected (only the household may read it) or computed locally offline.
+class _ArrivalOtpText extends StatefulWidget {
+  const _ArrivalOtpText({required this.booking, required this.style});
+
+  final Booking booking;
+  final TextStyle style;
+
+  @override
+  State<_ArrivalOtpText> createState() => _ArrivalOtpTextState();
+}
+
+class _ArrivalOtpTextState extends State<_ArrivalOtpText> {
+  String? _code;
+
+  @override
+  void initState() {
+    super.initState();
+    final repo = BookingRepository();
+    if (repo.client == null) {
+      _code = widget.booking.arrivalOtp;
+    } else {
+      repo.fetchArrivalOtp(widget.booking).then((code) {
+        if (mounted) setState(() => _code = code ?? '----');
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(_code ?? '····', style: widget.style);
   }
 }
