@@ -827,6 +827,10 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
+      // The manual receipt form is collapsed by default; open it first.
+      await tester.ensureVisible(find.byKey(const Key('receipt_section_toggle')));
+      await tester.tap(find.byKey(const Key('receipt_section_toggle')));
+      await tester.pumpAndSettle();
       // Household can see "Submit Payment Receipt"
       expect(find.text('Submit Payment Receipt'), findsWidgets);
       expect(find.widgetWithText(HomeEaseButton, 'Submit Payment Receipt'), findsOneWidget);

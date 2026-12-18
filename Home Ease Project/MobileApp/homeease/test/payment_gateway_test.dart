@@ -819,6 +819,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      // The manual receipt form is collapsed by default; open it first.
+      await tester.ensureVisible(find.byKey(const Key('receipt_section_toggle')));
+      await tester.tap(find.byKey(const Key('receipt_section_toggle')));
+      await tester.pumpAndSettle();
       // Verify backwards-compatibility elements required by existing tests
       expect(find.text('Submit Payment Receipt'), findsNWidgets(2)); // Card title + button
       expect(find.text('Arrival Verification OTP'), findsOneWidget);

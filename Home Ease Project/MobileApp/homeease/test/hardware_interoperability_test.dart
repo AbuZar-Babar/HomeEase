@@ -281,6 +281,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      // The manual receipt form is collapsed by default; open it first.
+      await tester.ensureVisible(find.byKey(const Key('receipt_section_toggle')));
+      await tester.tap(find.byKey(const Key('receipt_section_toggle')));
+      await tester.pumpAndSettle();
 
       // Tap to attach receipt
       final attachBox = find.text('Tap to attach receipt screenshot');
@@ -340,6 +344,10 @@ void main() {
           ),
         ),
       );
+      await tester.pumpAndSettle();
+      // The manual receipt form is collapsed by default; open it first.
+      await tester.ensureVisible(find.byKey(const Key('receipt_section_toggle')));
+      await tester.tap(find.byKey(const Key('receipt_section_toggle')));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Tap to attach receipt screenshot'));
@@ -459,6 +467,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('معاہدے کی شرائط'), findsOneWidget);
+      // The manual receipt form is collapsed by default; open it first.
+      await tester.ensureVisible(find.byKey(const Key('receipt_section_toggle')));
+      await tester.tap(find.byKey(const Key('receipt_section_toggle')));
+      await tester.pumpAndSettle();
       expect(find.text('رسید کی تصویر منسلک کرنے کے لیے ٹیپ کریں'), findsOneWidget);
     });
 
