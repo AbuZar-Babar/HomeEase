@@ -90,7 +90,7 @@ class AnalyticsDesk extends StatelessWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               final crossAxisCount =
-                  isWide ? 4 : (constraints.maxWidth > 500 ? 2 : 1);
+                  isWide ? 4 : (constraints.maxWidth >= 320 ? 2 : 1);
               final itemWidth =
                   (constraints.maxWidth - ((crossAxisCount - 1) * 16)) /
                       crossAxisCount;
@@ -102,6 +102,7 @@ class AnalyticsDesk extends StatelessWidget {
                   // KPI 1: Gross PKR Volume
                   StatTile(
                     width: itemWidth,
+                    compact: crossAxisCount == 2 && !isWide,
                     label: LocalizationService.tr('grossPkrVolume'),
                     value: 'PKR ${grossPkrVolume.toInt()}',
                     caption: LocalizationService.isUrdu
@@ -114,6 +115,7 @@ class AnalyticsDesk extends StatelessWidget {
                   // KPI 2: Total Bookings
                   StatTile(
                     width: itemWidth,
+                    compact: crossAxisCount == 2 && !isWide,
                     label: LocalizationService.tr('totalBookings'),
                     value: '${bookings.length}',
                     caption: LocalizationService.isUrdu
@@ -126,6 +128,7 @@ class AnalyticsDesk extends StatelessWidget {
                   // KPI 3: Active Disputes
                   StatTile(
                     width: itemWidth,
+                    compact: crossAxisCount == 2 && !isWide,
                     label: LocalizationService.tr('activeDisputes'),
                     value: '$activeDisputesCount',
                     caption: LocalizationService.tr('requiresArbitration'),
@@ -138,6 +141,7 @@ class AnalyticsDesk extends StatelessWidget {
                   // KPI 4: Verified Workers
                   StatTile(
                     width: itemWidth,
+                    compact: crossAxisCount == 2 && !isWide,
                     label: LocalizationService.tr('verifiedWorkers'),
                     value: '$verifiedWorkers / $totalWorkers ($verifiedPercent%)',
                     caption: LocalizationService.isUrdu

@@ -15,6 +15,7 @@ class HomeEaseButton extends StatelessWidget {
     this.isPrimary = true,
     this.light = false,
     this.icon,
+    this.dense = false,
   });
 
   final String label;
@@ -22,6 +23,9 @@ class HomeEaseButton extends StatelessWidget {
   final bool isPrimary;
   final bool light;
   final IconData? icon;
+
+  /// Tighter side padding and text, for two buttons sharing a narrow row.
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +58,7 @@ class HomeEaseButton extends StatelessWidget {
                     ? BorderSide.none
                     : const BorderSide(color: HomeEaseTheme.hairline, width: 1),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+              padding: EdgeInsets.symmetric(horizontal: dense ? 12 : 22, vertical: 14),
             ),
             onPressed: onPressed == null
                 ? null
@@ -74,9 +78,9 @@ class HomeEaseButton extends StatelessWidget {
                   child: Text(
                     label,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      fontSize: 16,
+                      fontSize: dense ? 15 : 16,
                     ),
                   ),
                 ),

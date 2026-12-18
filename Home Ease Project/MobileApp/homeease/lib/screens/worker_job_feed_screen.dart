@@ -511,19 +511,21 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                         Row(
                           children: [
                             Expanded(
-                              flex: 3,
+                              flex: 1,
                               child: HomeEaseButton(
                                 label: isUrdu ? '1-ٹیپ اپلائی' : '1-Tap Apply',
                                 icon: HomeEaseIcons.bolt,
+                                dense: true,
                                 onPressed: _isApplying ? null : () => _applyOneTap(job),
                               ),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
-                              flex: 2,
+                              flex: 1,
                               child: HomeEaseButton(
                                 label: isUrdu ? 'اپنی قیمت' : 'Custom Bid',
                                 isPrimary: false,
+                                dense: true,
                                 onPressed: _isApplying ? null : () => _showApplyDialog(job),
                               ),
                             ),

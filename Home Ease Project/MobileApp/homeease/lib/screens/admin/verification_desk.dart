@@ -403,6 +403,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
               ),
               const SizedBox(width: 14),
               Expanded(
+                flex: 2,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -465,12 +466,15 @@ class _VerificationDeskState extends State<VerificationDesk> {
               // Status Badge
               const SizedBox(width: 8),
               Flexible(
-                child: StatusPill(
-                  label: worker.verificationStatus,
-                  dense: true,
-                  color: isVerified
-                      ? HomeEaseTheme.statusVerified
-                      : (isPending ? HomeEaseTheme.statusPending : HomeEaseTheme.statusConflict),
+                child: Align(
+                  alignment: AlignmentDirectional.topEnd,
+                  child: StatusPill(
+                    label: worker.verificationStatus,
+                    dense: true,
+                    color: isVerified
+                        ? HomeEaseTheme.statusVerified
+                        : (isPending ? HomeEaseTheme.statusPending : HomeEaseTheme.statusConflict),
+                  ),
                 ),
               ),
             ],

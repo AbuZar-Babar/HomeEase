@@ -775,10 +775,17 @@ class _GigCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${job.area} • PKR ${job.budget.toStringAsFixed(0)} • $dateLabel',
+                      job.area,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 12.5, color: HomeEaseTheme.onDarkMuted),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'PKR ${job.budget.toStringAsFixed(0)} • $dateLabel',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: HomeEaseTheme.onDark),
                     ),
                   ],
                 ),
@@ -862,7 +869,7 @@ class _ApplicantRow extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: HomeEaseTheme.onDark),
                 ),
                 Text(
-                  '${LocalizationService.tr('bidAmount')}: PKR ${app.proposedRate.toStringAsFixed(0)}',
+                  '${LocalizationService.tr('bidAmount')} ${app.proposedRate.toStringAsFixed(0)}',
                   style: const TextStyle(fontSize: 12, color: HomeEaseTheme.coral, fontWeight: FontWeight.w700),
                 ),
                 if (app.notes.isNotEmpty)

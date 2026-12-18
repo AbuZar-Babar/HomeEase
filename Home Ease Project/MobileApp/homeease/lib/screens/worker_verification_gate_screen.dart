@@ -93,7 +93,10 @@ class _WorkerVerificationGateScreenState
               Expanded(
                 child: Text(
                   text,
-                  style: const TextStyle(fontSize: 13, color: HomeEaseTheme.onDarkMuted, fontWeight: FontWeight.w500),
+                  style: const TextStyle(
+                      fontSize: 13,
+                      color: HomeEaseTheme.onDarkMuted,
+                      fontWeight: FontWeight.w500),
                 ),
               ),
             ],
@@ -129,7 +132,8 @@ class _WorkerVerificationGateScreenState
                                 shape: BoxShape.circle,
                               ),
                             ),
-                            HomeMascot.kind(MascotKind.cleaning, size: 128, idle: false),
+                            HomeMascot.kind(MascotKind.cleaning,
+                                size: 128, idle: false),
                             PositionedDirectional(
                               end: 8,
                               bottom: 8,
@@ -139,9 +143,14 @@ class _WorkerVerificationGateScreenState
                                 decoration: BoxDecoration(
                                   color: accentColor,
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: HomeEaseTheme.background, width: 3),
+                                  border: Border.all(
+                                      color: HomeEaseTheme.background,
+                                      width: 3),
                                 ),
-                                child: Icon(iconData, size: 22, color: HomeEaseTheme.ink, fill: 1),
+                                child: Icon(iconData,
+                                    size: 22,
+                                    color: HomeEaseTheme.ink,
+                                    fill: 1),
                               ),
                             ),
                           ],
@@ -152,13 +161,17 @@ class _WorkerVerificationGateScreenState
                     Text(
                       titleText,
                       textAlign: TextAlign.center,
-                      style: HomeEaseTheme.serif(size: 26, weight: FontWeight.w600),
+                      style: HomeEaseTheme.serif(
+                          size: 26, weight: FontWeight.w600),
                     ),
                     const SizedBox(height: 10),
                     Text(
                       bodyText,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 14, height: 1.5, color: HomeEaseTheme.onDarkMuted),
+                      style: const TextStyle(
+                          fontSize: 14,
+                          height: 1.5,
+                          color: HomeEaseTheme.onDarkMuted),
                     ),
                     const SizedBox(height: 22),
                     if (!rejected) ...[
@@ -175,40 +188,46 @@ class _WorkerVerificationGateScreenState
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: HomeEaseTheme.surface,
-                        borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
+                        borderRadius:
+                            BorderRadius.circular(HomeEaseTheme.radiusCard),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  (widget.workerName != null && widget.workerName!.isNotEmpty)
-                                      ? widget.workerName!
-                                      : (isUrdu ? 'آپ کی پروفائل' : 'Your profile'),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: HomeEaseTheme.onDark),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: StatusPill(
-                                  label: rejected
-                                      ? (isUrdu ? 'حیثیت: مسترد شدہ' : 'Status: Rejected')
-                                      : (isUrdu ? 'حیثیت: زیرِ جائزہ' : 'Status: Pending Admin Review'),
-                                  color: accentColor,
-                                  icon: rejected ? HomeEaseIcons.gppBad : HomeEaseIcons.verifiedUser,
-                                  dense: true,
-                                ),
-                              ),
-                            ],
+                          Text(
+                            (widget.workerName != null &&
+                                    widget.workerName!.isNotEmpty)
+                                ? widget.workerName!
+                                : (isUrdu ? 'آپ کی پروفائل' : 'Your profile'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: HomeEaseTheme.onDark),
+                          ),
+                          const SizedBox(height: 8),
+                          StatusPill(
+                            label: rejected
+                                ? (isUrdu
+                                    ? 'حیثیت: مسترد شدہ'
+                                    : 'Status: Rejected')
+                                : (isUrdu
+                                    ? 'حیثیت: زیرِ جائزہ'
+                                    : 'Status: Pending Admin Review'),
+                            color: accentColor,
+                            icon: rejected
+                                ? HomeEaseIcons.gppBad
+                                : HomeEaseIcons.verifiedUser,
+                            dense: true,
                           ),
                           if (widget.cnic != null && widget.cnic!.isNotEmpty)
-                            infoRow(HomeEaseIcons.badge, 'CNIC: ${widget.cnic}'),
-                          if (widget.location != null && widget.location!.isNotEmpty)
-                            infoRow(HomeEaseIcons.locationOn, 'Location: ${widget.location}'),
+                            infoRow(
+                                HomeEaseIcons.badge, 'CNIC: ${widget.cnic}'),
+                          if (widget.location != null &&
+                              widget.location!.isNotEmpty)
+                            infoRow(HomeEaseIcons.locationOn,
+                                'Location: ${widget.location}'),
                           if (rejected &&
                               widget.rejectionReason != null &&
                               widget.rejectionReason!.trim().isNotEmpty) ...[
@@ -216,19 +235,23 @@ class _WorkerVerificationGateScreenState
                             InfoBanner(
                               icon: HomeEaseIcons.info,
                               color: HomeEaseTheme.statusConflict,
-                              message: '${isUrdu ? "وجہ:" : "Admin Note:"} ${widget.rejectionReason!.trim()}',
+                              message:
+                                  '${isUrdu ? "وجہ:" : "Admin Note:"} ${widget.rejectionReason!.trim()}',
                             ),
                           ],
-                          if (widget.cnicDocUrl != null && widget.cnicDocUrl!.startsWith('http')) ...[
+                          if (widget.cnicDocUrl != null &&
+                              widget.cnicDocUrl!.startsWith('http')) ...[
                             const SizedBox(height: 12),
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
+                              borderRadius: BorderRadius.circular(
+                                  HomeEaseTheme.radiusTile),
                               child: Image.network(
                                 widget.cnicDocUrl!,
                                 height: 120,
                                 width: double.infinity,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                                errorBuilder: (_, __, ___) =>
+                                    const SizedBox.shrink(),
                               ),
                             ),
                           ],
@@ -239,7 +262,9 @@ class _WorkerVerificationGateScreenState
                     HomeEaseButton(
                       label: _isChecking
                           ? (isUrdu ? 'جانچ جاری ہے...' : 'Checking Status...')
-                          : (isUrdu ? 'منظوری کی حیثیت چیک کریں' : 'Check Approval Status'),
+                          : (isUrdu
+                              ? 'منظوری کی حیثیت چیک کریں'
+                              : 'Check Approval Status'),
                       icon: HomeEaseIcons.refresh,
                       onPressed: _isChecking ? null : _handleCheckStatus,
                     ),
