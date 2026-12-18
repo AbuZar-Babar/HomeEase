@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/worker_profile.dart';
 import '../services/audit_log_service.dart';
@@ -49,6 +50,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   List<Booking> _allBookings = [];
   List<WorkerProfile> _allWorkers = [];
   List<Dispute> _allDisputes = [];
+  Map<String, String> _profileNamesById = {};
 
   final AuditLogService _auditService = AuditLogService();
 
@@ -73,11 +75,27 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         auditLogsFuture,
       ]);
 
+      final profileNames = <String, String>{};
+      try {
+        final sb = Supabase.instance.client;
+        final profileRows = await sb.from('profiles').select('id, full_name');
+        for (final row in profileRows as List<dynamic>) {
+          if (row is Map<String, dynamic>) {
+            final id = row['id']?.toString() ?? '';
+            final name = row['full_name']?.toString() ?? '';
+            if (id.isNotEmpty && name.trim().isNotEmpty) {
+              profileNames[id] = name.trim();
+            }
+          }
+        }
+      } catch (_) {}
+
       if (mounted) {
         setState(() {
           _allBookings = results[0] as List<Booking>;
           _allWorkers = results[1] as List<WorkerProfile>;
           _allDisputes = results[2] as List<Dispute>;
+          _profileNamesById = profileNames;
           _isLoading = false;
         });
       }
@@ -834,6 +852,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           disputes: _allDisputes,
           isWide: isWide,
           userNamesById: {
+            ..._profileNamesById,
             for (final w in _allWorkers) w.id: w.name,
           },
           onRefresh: _loadAllData,

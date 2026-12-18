@@ -64,7 +64,7 @@ class HardwareInteroperability {
       if (file == null) return null;
       Uint8List? bytes;
       try {
-        if (kIsWeb) {
+        if (kIsWeb || file.path.startsWith('content://')) {
           bytes = await file.readAsBytes();
         } else {
           final ioFile = File(file.path);
@@ -111,6 +111,55 @@ class HardwareInteroperability {
   static Future<String?> pickImageFromCamera({ImagePicker? customPicker}) =>
       pickImage(source: ImageSource.camera, customPicker: customPicker);
 
+  /// Detects MIME type and canonical file extension from image magic bytes or path.
+  static ({String extension, String contentType}) _detectImageType(
+    Uint8List bytes,
+    String filePath,
+  ) {
+    if (bytes.length >= 4 &&
+        bytes[0] == 0x89 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x4E &&
+        bytes[3] == 0x47) {
+      return (extension: '.png', contentType: 'image/png');
+    }
+    if (bytes.length >= 3 &&
+        bytes[0] == 0xFF &&
+        bytes[1] == 0xD8 &&
+        bytes[2] == 0xFF) {
+      return (extension: '.jpg', contentType: 'image/jpeg');
+    }
+    if (bytes.length >= 12 &&
+        bytes[0] == 0x52 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46 &&
+        bytes[3] == 0x46 &&
+        bytes[8] == 0x57 &&
+        bytes[9] == 0x45 &&
+        bytes[10] == 0x42 &&
+        bytes[11] == 0x50) {
+      return (extension: '.webp', contentType: 'image/webp');
+    }
+    if (bytes.length >= 3 &&
+        bytes[0] == 0x47 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46) {
+      return (extension: '.gif', contentType: 'image/gif');
+    }
+
+    final lower = filePath.toLowerCase();
+    if (lower.endsWith('.png')) {
+      return (extension: '.png', contentType: 'image/png');
+    }
+    if (lower.endsWith('.webp')) {
+      return (extension: '.webp', contentType: 'image/webp');
+    }
+    if (lower.endsWith('.gif')) {
+      return (extension: '.gif', contentType: 'image/gif');
+    }
+    return (extension: '.jpg', contentType: 'image/jpeg');
+  }
+
   /// Uploads a photo to a Supabase Storage bucket using raw bytes (or File fallback on native).
   /// Returns the public HTTPS URL on success, or '' when [strictRemote] is true and upload fails.
   static Future<String> uploadPhotoToStorage({
@@ -149,14 +198,26 @@ class HardwareInteroperability {
         return strictRemote ? '' : filePath;
       }
 
-      final rawName = Uri.tryParse(filePath)?.pathSegments.lastOrNull ?? 'upload.jpg';
-      final safeName = rawName.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
+      final detected = _detectImageType(payload, filePath);
+      final rawName = Uri.tryParse(filePath)?.pathSegments.lastOrNull ?? 'upload${detected.extension}';
+      var safeName = rawName.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
+      final lowerSafe = safeName.toLowerCase();
+      if (!lowerSafe.endsWith('.jpg') &&
+          !lowerSafe.endsWith('.jpeg') &&
+          !lowerSafe.endsWith('.png') &&
+          !lowerSafe.endsWith('.webp') &&
+          !lowerSafe.endsWith('.gif')) {
+        safeName = '$safeName${detected.extension}';
+      }
       final fileName = '${DateTime.now().millisecondsSinceEpoch}_$safeName';
 
       await client.storage.from(bucket).uploadBinary(
             fileName,
             payload,
-            fileOptions: const FileOptions(upsert: true),
+            fileOptions: FileOptions(
+              upsert: true,
+              contentType: detected.contentType,
+            ),
           );
 
       final publicUrl = client.storage.from(bucket).getPublicUrl(fileName);

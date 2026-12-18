@@ -33,7 +33,9 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
   final TextEditingController _descController = TextEditingController();
   int _selectedCategoryIndex = 0;
   String? _evidenceDocumentPath;
+  Uint8List? _evidencePreviewBytes;
   bool _isUploadingEvidence = false;
+  bool _isSubmitting = false;
 
   final List<Map<String, dynamic>> _disputeCategories = [
     {
@@ -167,6 +169,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
 
     setState(() {
       _evidenceDocumentPath = picked.path;
+      _evidencePreviewBytes = picked.bytes;
       _isUploadingEvidence = true;
     });
 
@@ -177,24 +180,40 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
         bytes: picked.bytes,
         strictRemote: true,
       );
-      if (mounted) {
+      if (!mounted) return;
+      if (uploadedPath.isEmpty) {
         setState(() {
-          _evidenceDocumentPath = uploadedPath;
+          _evidenceDocumentPath = null;
+          _evidencePreviewBytes = null;
           _isUploadingEvidence = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(LocalizationService.isUrdu
-                ? 'شواہد کی تصویر اپ لوڈ ہو گئی۔'
-                : 'Evidence photo uploaded successfully.'),
-            duration: const Duration(seconds: 2),
+                ? 'تصویر اپ لوڈ نہیں ہو سکی۔ براہ کرم انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔'
+                : 'Evidence upload failed. Please check your connection and try again.'),
+            backgroundColor: HomeEaseTheme.statusConflict,
           ),
         );
+        return;
       }
+      setState(() {
+        _evidenceDocumentPath = uploadedPath;
+        _isUploadingEvidence = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(LocalizationService.isUrdu
+              ? 'شواہد کی تصویر اپ لوڈ ہو گئی۔'
+              : 'Evidence photo uploaded successfully.'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
     } catch (e) {
       if (mounted) {
         setState(() {
           _evidenceDocumentPath = null;
+          _evidencePreviewBytes = null;
           _isUploadingEvidence = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
@@ -233,10 +252,19 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.check_circle_rounded, color: HomeEaseTheme.statusVerified, size: 16),
+                    if (_isUploadingEvidence)
+                      const SizedBox(
+                        width: 15,
+                        height: 15,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: HomeEaseTheme.brand),
+                      )
+                    else
+                      const Icon(Icons.check_circle_rounded, color: HomeEaseTheme.statusVerified, size: 16),
                     const SizedBox(width: 4),
                     Text(
-                      isUrdu ? 'شواہد منسلک ہو گئے' : 'Evidence Attached',
+                      _isUploadingEvidence
+                          ? (isUrdu ? 'اپ لوڈ ہو رہا ہے...' : 'Uploading Evidence...')
+                          : (isUrdu ? 'شواہد منسلک ہو گئے' : 'Evidence Attached'),
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
@@ -267,6 +295,13 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
   }
 
   Widget _buildImageWidget(String path) {
+    if (_evidencePreviewBytes != null) {
+      return Image.memory(
+        _evidencePreviewBytes!,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _fallbackThumb(),
+      );
+    }
     if (kIsWeb || path.startsWith('http://') || path.startsWith('https://')) {
       return Image.network(
         path,
@@ -540,7 +575,11 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                     ? _buildThumbnailPreview(
                         _evidenceDocumentPath!,
                         () {
-                          setState(() => _evidenceDocumentPath = null);
+                          if (_isUploadingEvidence) return;
+                          setState(() {
+                            _evidenceDocumentPath = null;
+                            _evidencePreviewBytes = null;
+                          });
                         },
                         isUrdu: isUrdu,
                       )
@@ -575,21 +614,32 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                 const SizedBox(height: 20),
                 HomeEaseButton(
                   label: _isUploadingEvidence
-                      ? 'Uploading evidence...'
-                      : (isUrdu ? 'تنازعہ جمع کروائیں' : 'Submit for Arbitration'),
-                  onPressed: () {
-                    if (_isUploadingEvidence) return;
+                      ? (isUrdu ? 'شواہد اپ لوڈ ہو رہے ہیں...' : 'Uploading evidence...')
+                      : _isSubmitting
+                          ? (isUrdu ? 'تنازعہ جمع ہو رہا ہے...' : 'Submitting dispute...')
+                          : (isUrdu ? 'تنازعہ جمع کروائیں' : 'Submit for Arbitration'),
+                  onPressed: () async {
+                    if (_isUploadingEvidence || _isSubmitting) return;
                     if (_descController.text.trim().isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Please enter an explanation of the issue.')),
+                        SnackBar(
+                          content: Text(isUrdu
+                              ? 'براہ کرم مسئلے کی تفصیل درج کریں۔'
+                              : 'Please enter an explanation of the issue.'),
+                        ),
                       );
                       return;
                     }
-                    widget.onSubmit(
-                      selectedCategory,
-                      _descController.text.trim(),
-                      _evidenceDocumentPath ?? '',
-                    );
+                    setState(() => _isSubmitting = true);
+                    try {
+                      await Future.sync(() => widget.onSubmit(
+                            selectedCategory,
+                            _descController.text.trim(),
+                            _evidenceDocumentPath ?? '',
+                          ));
+                    } finally {
+                      if (mounted) setState(() => _isSubmitting = false);
+                    }
                   },
                 ),
               ],

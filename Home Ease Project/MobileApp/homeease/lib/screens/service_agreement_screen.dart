@@ -5,10 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../models/worker_profile.dart';
+import '../services/audit_log_service.dart';
 import '../services/booking_repository.dart';
 import '../services/dispute_repository.dart';
 import '../services/hardware_interoperability.dart';
 import '../services/localization_service.dart';
+import '../services/notification_service.dart';
 import '../theme/home_ease_theme.dart';
 import '../widgets/app_scaffold.dart';
 import '../widgets/digital_receipt_dialog.dart';
@@ -26,6 +28,7 @@ class ServiceAgreementScreen extends StatefulWidget {
     required this.onSubmitReceipt,
     required this.onConfirmPayment,
     required this.onRaiseDispute,
+    this.onPaymentDisputeSubmitted,
     this.onVerifyArrival,
     this.onPaymentCompleted,
     this.simulationDuration = const Duration(seconds: 2),
@@ -38,6 +41,7 @@ class ServiceAgreementScreen extends StatefulWidget {
   final Function(String txId, String receiptPath) onSubmitReceipt;
   final VoidCallback onConfirmPayment;
   final VoidCallback onRaiseDispute;
+  final VoidCallback? onPaymentDisputeSubmitted;
   final VoidCallback? onVerifyArrival;
   final void Function(PaymentResult result)? onPaymentCompleted;
   final Duration simulationDuration;
@@ -552,6 +556,33 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
         _currentStatus = 'Disputed';
       });
 
+      final shortId = activeBooking.id.length > 8
+          ? activeBooking.id.substring(0, 8)
+          : activeBooking.id;
+      AuditLogService().logEvent(
+        actionType: 'dispute',
+        title: 'Payment Dispute Filed by Worker',
+        description: 'Worker reported payment not received for booking #$shortId.',
+        actor: 'Worker (${widget.worker.name})',
+        severity: 'warning',
+      );
+      await NotificationService().addNotification(
+        NotificationModel(
+          id: 'notif_disp_pay_${DateTime.now().millisecondsSinceEpoch}',
+          userId: activeBooking.householdId,
+          title: 'Payment Dispute Opened',
+          titleUrdu: 'ادائیگی کا تنازعہ درج کیا گیا ہے',
+          message:
+              'Worker reported payment was not received for booking #$shortId. Admin is reviewing.',
+          messageUrdu:
+              'ورکر نے بکنگ #$shortId کی ادائیگی موصول نہ ہونے کی شکایت درج کی ہے۔ ایڈمن جائزہ لے رہا ہے۔',
+          type: 'Dispute',
+          isRead: false,
+          createdAt: DateTime.now(),
+        ),
+      );
+
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(LocalizationService.isUrdu
@@ -561,7 +592,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
         ),
       );
 
-      widget.onRaiseDispute();
+      (widget.onPaymentDisputeSubmitted ?? widget.onRaiseDispute)();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -913,6 +944,25 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    key: const Key('household_report_dispute_button'),
+                    onPressed: widget.onRaiseDispute,
+                    icon: const Icon(Icons.report_problem_outlined, size: 18),
+                    label: Text(
+                      LocalizationService.tr('dispute'),
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: HomeEaseTheme.statusConflict,
+                      side: BorderSide(color: HomeEaseTheme.statusConflict.withValues(alpha: 0.45)),
+                      minimumSize: const Size(double.infinity, 48),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                  ),
+                ),
               ] else if (isCompleted) ...[
                 HomeEaseCard(
                   color: HomeEaseTheme.statusVerified.withValues(alpha: 0.1),
@@ -950,6 +1000,25 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                         label: LocalizationService.tr('viewReceipt'),
                         icon: Icons.receipt_long_rounded,
                         onPressed: _viewDigitalReceipt,
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          key: const Key('household_completed_dispute_button'),
+                          onPressed: widget.onRaiseDispute,
+                          icon: const Icon(Icons.report_problem_outlined, size: 18),
+                          label: Text(
+                            LocalizationService.tr('dispute'),
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: HomeEaseTheme.statusConflict,
+                            side: BorderSide(color: HomeEaseTheme.statusConflict.withValues(alpha: 0.45)),
+                            minimumSize: const Size(double.infinity, 48),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -1345,34 +1414,76 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 10),
+                      Center(
+                        child: TextButton.icon(
+                          key: const Key('worker_report_dispute_with_photo_button'),
+                          onPressed: widget.onRaiseDispute,
+                          icon: const Icon(Icons.add_a_photo_outlined, size: 16),
+                          label: Text(
+                            isUrdu
+                                ? 'تصویر کے ساتھ تفصیلی تنازعہ درج کریں'
+                                : 'File Detailed Dispute with Photo Evidence',
+                            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                          ),
+                          style: TextButton.styleFrom(
+                            foregroundColor: HomeEaseTheme.statusConflict,
+                            minimumSize: const Size(0, 48),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ] else if (isCompleted) ...[
                 HomeEaseCard(
                   color: HomeEaseTheme.statusVerified.withValues(alpha: 0.1),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.check_circle_rounded, color: HomeEaseTheme.statusVerified, size: 36),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              isUrdu ? 'ادائیگی مکمل ہو گئی' : 'Payment Confirmed',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                                color: HomeEaseTheme.statusVerified,
-                              ),
+                      Row(
+                        children: [
+                          const Icon(Icons.check_circle_rounded, color: HomeEaseTheme.statusVerified, size: 36),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  isUrdu ? 'ادائیگی مکمل ہو گئی' : 'Payment Confirmed',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color: HomeEaseTheme.statusVerified,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  isUrdu ? 'یہ سروس مکمل ہو گئی ہے اور رقم کی تصدیق ہو چکی ہے۔' : 'This service is completed and payment has been confirmed.',
+                                  style: const TextStyle(fontSize: 12, color: HomeEaseTheme.textSecondary),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              isUrdu ? 'یہ سروس مکمل ہو گئی ہے اور رقم کی تصدیق ہو چکی ہے۔' : 'This service is completed and payment has been confirmed.',
-                              style: const TextStyle(fontSize: 12, color: HomeEaseTheme.textSecondary),
-                            ),
-                          ],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          key: const Key('worker_completed_dispute_button'),
+                          onPressed: widget.onRaiseDispute,
+                          icon: const Icon(Icons.report_problem_outlined, size: 18),
+                          label: Text(
+                            LocalizationService.tr('dispute'),
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: HomeEaseTheme.statusConflict,
+                            side: BorderSide(color: HomeEaseTheme.statusConflict.withValues(alpha: 0.45)),
+                            minimumSize: const Size(double.infinity, 48),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          ),
                         ),
                       ),
                     ],

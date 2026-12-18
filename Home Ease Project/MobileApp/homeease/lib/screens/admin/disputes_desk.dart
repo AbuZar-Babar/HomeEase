@@ -86,7 +86,7 @@ class _DisputesDeskState extends State<DisputesDesk> {
     );
   }
 
-  Widget _buildEvidenceContent(String? rawPath) {
+  Widget _buildEvidenceContent(String? rawPath, {BoxFit fit = BoxFit.cover}) {
     final path = (rawPath ?? '').trim();
     final displayLabel =
         path.isNotEmpty ? path : 'No evidence photo attached by complainant';
@@ -94,9 +94,18 @@ class _DisputesDeskState extends State<DisputesDesk> {
     if (path.startsWith('http://') || path.startsWith('https://')) {
       return Image.network(
         path,
-        width: 320,
-        height: 160,
-        fit: BoxFit.cover,
+        width: 340,
+        height: 240,
+        fit: fit,
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return const Center(
+            child: CircularProgressIndicator(
+              strokeWidth: 2.5,
+              color: HomeEaseTheme.brand,
+            ),
+          );
+        },
         errorBuilder: (_, __, ___) => _buildEvidencePlaceholder(displayLabel),
       );
     }
@@ -104,9 +113,9 @@ class _DisputesDeskState extends State<DisputesDesk> {
     if (!kIsWeb && path.isNotEmpty && File(path).existsSync()) {
       return Image.file(
         File(path),
-        width: 320,
-        height: 160,
-        fit: BoxFit.cover,
+        width: 340,
+        height: 240,
+        fit: fit,
         errorBuilder: (_, __, ___) => _buildEvidencePlaceholder(displayLabel),
       );
     }
@@ -142,31 +151,50 @@ class _DisputesDeskState extends State<DisputesDesk> {
                 ),
               ],
             ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  height: 160,
-                  width: 320,
-                  decoration: BoxDecoration(
-                    color: HomeEaseTheme.outline.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                        color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    height: 240,
+                    width: 340,
+                    decoration: BoxDecoration(
+                      color: HomeEaseTheme.outline.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                          color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(13),
+                      child: _buildEvidenceContent(
+                        dispute.evidencePath,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(13),
-                    child: _buildEvidenceContent(dispute.evidencePath),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Category: ${dispute.category}',
+                    style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: HomeEaseTheme.brand),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Description: ${dispute.description}',
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w500),
-                ),
-              ],
+                  const SizedBox(height: 4),
+                  Text(
+                    'Complainant: ${_resolvePartyLabel(dispute.complainantId)}  •  Respondent: ${_resolvePartyLabel(dispute.respondentId)}',
+                    style: const TextStyle(
+                        fontSize: 11.5, color: HomeEaseTheme.textSecondary),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Description: ${dispute.description}',
+                    style: const TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
             ),
             actions: [
               TextButton(
@@ -429,6 +457,28 @@ class _DisputesDeskState extends State<DisputesDesk> {
                 fontWeight: FontWeight.w500,
                 color: HomeEaseTheme.text),
           ),
+
+          if ((dispute.evidencePath ?? '').trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.photo_camera_rounded,
+                    size: 15, color: HomeEaseTheme.statusVerified),
+                const SizedBox(width: 5),
+                Text(
+                  LocalizationService.isUrdu
+                      ? 'شواہد کی تصویر منسلک ہے'
+                      : 'Photo Evidence Attached',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: HomeEaseTheme.statusVerified,
+                  ),
+                ),
+              ],
+            ),
+          ],
 
           if (dispute.resolutionNotes != null &&
               dispute.resolutionNotes!.isNotEmpty) ...[

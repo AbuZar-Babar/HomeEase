@@ -30,6 +30,7 @@ import '../screens/worker_map_screen.dart';
 import '../screens/admin_dashboard_screen.dart';
 import '../widgets/notification_modal_sheet.dart';
 import '../services/audit_log_service.dart';
+import '../theme/home_ease_theme.dart';
 import '../widgets/app_scaffold.dart';
 
 class HomeEaseFlow extends StatefulWidget {
@@ -847,6 +848,12 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
           onRaiseDispute: () {
             _goTo(AppStage.disputeReport);
           },
+          onPaymentDisputeSubmitted: () async {
+            await _loadLiveBookings();
+            if (mounted) {
+              _goTo(AppStage.workerDashboard);
+            }
+          },
         );
         
       case AppStage.disputeReport:
@@ -854,11 +861,23 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
           booking: _selectedBooking,
           onBack: _goBack,
           onSubmit: (category, desc, proof) async {
+            final currentUser = SupabaseAuthService().currentUser;
+            final isWorkerComplainant = (_currentUserRole.toLowerCase() == 'worker') ||
+                (currentUser?.role.toLowerCase() == 'worker') ||
+                (currentUser != null &&
+                    IdMapping.matchesWorker(_selectedBooking.workerId, currentUser.id));
+            final complainantId = isWorkerComplainant
+                ? (currentUser?.id ?? _selectedBooking.workerId)
+                : (currentUser?.id ?? _selectedBooking.employerId);
+            final respondentId = isWorkerComplainant
+                ? _selectedBooking.employerId
+                : _selectedBooking.workerId;
+
             try {
               final createdDispute = await DisputeRepository().createDispute(
                 bookingId: _selectedBooking.id,
-                complainantId: _selectedBooking.employerId,
-                respondentId: _selectedBooking.workerId,
+                complainantId: complainantId,
+                respondentId: respondentId,
                 category: category,
                 description: desc,
                 evidencePath: proof,
@@ -876,6 +895,56 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
                 }
               } catch (_) {}
 
+              final shortBookingId = _selectedBooking.id.length > 8
+                  ? _selectedBooking.id.substring(0, 8)
+                  : _selectedBooking.id;
+              final actorLabel = isWorkerComplainant
+                  ? 'Worker (${currentUser?.fullName ?? complainantId})'
+                  : 'Household (${currentUser?.fullName ?? complainantId})';
+
+              AuditLogService().logEvent(
+                actionType: 'dispute',
+                title: 'Dispute Filed ($category)',
+                description:
+                    'Dispute #${createdDispute.id.length > 8 ? createdDispute.id.substring(0, 8) : createdDispute.id} opened for booking #$shortBookingId.',
+                actor: actorLabel,
+                severity: 'warning',
+              );
+
+              if (respondentId.isNotEmpty) {
+                await NotificationService().addNotification(
+                  NotificationModel(
+                    id: 'notif_disp_resp_${DateTime.now().millisecondsSinceEpoch}',
+                    userId: respondentId,
+                    title: 'Dispute Filed Against Booking',
+                    titleUrdu: 'بکنگ کے خلاف تنازعہ درج کیا گیا ہے',
+                    message:
+                        'A "$category" dispute was filed for booking #$shortBookingId and sent to Admin for review.',
+                    messageUrdu:
+                        'بکنگ #$shortBookingId کے لیے "$category" کا تنازعہ درج کر کے ایڈمن کو بھیج دیا گیا ہے۔',
+                    type: 'Dispute',
+                    isRead: false,
+                    createdAt: DateTime.now(),
+                  ),
+                );
+              }
+
+              await NotificationService().addNotification(
+                NotificationModel(
+                  id: 'notif_disp_comp_${DateTime.now().millisecondsSinceEpoch}',
+                  userId: complainantId,
+                  title: 'Dispute Filed',
+                  titleUrdu: 'تنازعہ درج کر لیا گیا',
+                  message:
+                      'A dispute for "$category" has been recorded under status "open" and submitted for administrative arbitration.',
+                  messageUrdu:
+                      'تنازعہ برائے "$category" کامیابی کے ساتھ "open" حیثیت میں درج کر لیا گیا۔',
+                  type: 'Dispute',
+                  isRead: false,
+                  createdAt: DateTime.now(),
+                ),
+              );
+
               if (mounted) {
                 setState(() {
                   _disputes.removeWhere((d) => d.id == createdDispute.id);
@@ -883,7 +952,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
                   _notifications.add(
                     NotificationModel(
                       id: 'notif_${DateTime.now().millisecondsSinceEpoch}',
-                      userId: _selectedBooking.employerId,
+                      userId: complainantId,
                       title: 'Dispute Filed',
                       message: LocalizationService.isUrdu
                           ? 'تنازعہ برائے "$category" کامیابی کے ساتھ "open" حیثیت میں درج کر لیا گیا۔'
@@ -911,14 +980,16 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
+                    backgroundColor: HomeEaseTheme.statusConflict,
                     content: Text(
                       LocalizationService.isUrdu
-                          ? 'تنازعہ درج کرنے میں خرابی پیش آگئی۔'
+                          ? 'تنازعہ درج کرنے میں خرابی پیش آگئی: $e'
                           : 'Failed to record dispute: $e',
                     ),
                   ),
                 );
               }
+              return;
             }
 
             _goTo(AppStage.bookingsHistory);

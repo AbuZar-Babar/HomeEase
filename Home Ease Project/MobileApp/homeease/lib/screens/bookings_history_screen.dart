@@ -632,22 +632,47 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                             ),
                           ],
                         ),
+                        if (widget.roleBadge?.toLowerCase() != 'worker') ...[
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: () => widget.onSelectBooking(booking),
+                              icon: const Icon(Icons.verified_user_rounded, size: 18),
+                              label: Text(
+                                LocalizationService.tr('settlePayment'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                foregroundColor: Colors.white,
+                                backgroundColor: HomeEaseTheme.brand,
+                                elevation: 0,
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                                minimumSize: const Size(0, 48),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 8),
                         SizedBox(
                           width: double.infinity,
-                          child: ElevatedButton.icon(
-                            onPressed: () => widget.onSelectBooking(booking),
-                            icon: const Icon(Icons.verified_user_rounded, size: 18),
+                          child: OutlinedButton.icon(
+                            onPressed: () => widget.onRaiseDispute(booking),
+                            icon: const Icon(Icons.report_problem_outlined, size: 16),
                             label: Text(
-                              LocalizationService.tr('settlePayment'),
+                              isUrdu ? 'تنازعہ درج کریں' : 'Dispute',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                             ),
-                            style: ElevatedButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              backgroundColor: HomeEaseTheme.brand,
-                              elevation: 0,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: HomeEaseTheme.statusConflict,
+                              side: BorderSide(color: HomeEaseTheme.statusConflict.withValues(alpha: 0.4)),
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                               minimumSize: const Size(0, 48),
                               shape: RoundedRectangleBorder(
@@ -660,26 +685,47 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                         Row(
                           children: [
                             Expanded(
-                              child: ElevatedButton.icon(
-                                onPressed: () => widget.onRateBooking(booking),
-                                icon: const Icon(Icons.star_rounded, size: 16),
-                                label: Text(
-                                  isUrdu ? 'درجہ بندی' : 'Rate',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  foregroundColor: HomeEaseTheme.brand,
-                                  backgroundColor: HomeEaseTheme.accentLight,
-                                  elevation: 0,
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                                  minimumSize: const Size(0, 48),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                              ),
+                              child: widget.roleBadge?.toLowerCase() == 'worker'
+                                  ? OutlinedButton.icon(
+                                      onPressed: () => widget.onSelectBooking(booking),
+                                      icon: const Icon(Icons.description_outlined, size: 16),
+                                      label: Text(
+                                        isUrdu ? 'معاہدہ دیکھیں' : 'View Agreement',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                                      ),
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: HomeEaseTheme.brand,
+                                        backgroundColor: HomeEaseTheme.card,
+                                        side: const BorderSide(color: HomeEaseTheme.outline),
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                                        minimumSize: const Size(0, 48),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                    )
+                                  : ElevatedButton.icon(
+                                      onPressed: () => widget.onRateBooking(booking),
+                                      icon: const Icon(Icons.star_rounded, size: 16),
+                                      label: Text(
+                                        isUrdu ? 'درجہ بندی' : 'Rate',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                                      ),
+                                      style: ElevatedButton.styleFrom(
+                                        foregroundColor: HomeEaseTheme.brand,
+                                        backgroundColor: HomeEaseTheme.accentLight,
+                                        elevation: 0,
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                                        minimumSize: const Size(0, 48),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                    ),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
@@ -706,6 +752,39 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                           ],
                         ),
                       ] else ...[
+                        if (statusLower == 'disputed' || statusLower == 'conflict') ...[
+                          Container(
+                            width: double.infinity,
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: HomeEaseTheme.statusConflict.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: HomeEaseTheme.statusConflict.withValues(alpha: 0.3),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.gavel_rounded,
+                                    size: 16, color: HomeEaseTheme.statusConflict),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    isUrdu
+                                        ? 'تنازعہ درج ہے — ایڈمن جائزہ لے رہا ہے'
+                                        : 'Dispute Open — Under Admin Review',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: HomeEaseTheme.statusConflict,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                         SizedBox(
                           width: double.infinity,
                           child: OutlinedButton.icon(
