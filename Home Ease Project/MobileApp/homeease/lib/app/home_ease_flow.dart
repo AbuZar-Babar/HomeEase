@@ -1,3 +1,4 @@
+import '../theme/home_ease_motion.dart';
 import 'package:flutter/material.dart';
 
 import '../services/supabase_auth_service.dart';
@@ -71,6 +72,18 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
   List<String> _availabilitySlots = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 
   final List<AppStage> _stageHistory = [];
+  NavDirection _navDirection = NavDirection.lateral;
+
+  static const Set<AppStage> _tabStages = {
+    AppStage.homeSearch,
+    AppStage.postJob,
+    AppStage.bookingsHistory,
+    AppStage.messagesInbox,
+    AppStage.workerDashboard,
+    AppStage.workerJobFeed,
+    AppStage.workerAvailability,
+    AppStage.adminDashboard,
+  };
 
   @override
   void initState() {
@@ -99,6 +112,9 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
   }
 
   void _goTo(AppStage stage, {bool clearHistory = false}) {
+    _navDirection = (clearHistory || (_tabStages.contains(stage) && _tabStages.contains(_stage)))
+        ? NavDirection.lateral
+        : NavDirection.forward;
     if (clearHistory) {
       _stageHistory.clear();
     } else if (_stage != stage) {
@@ -149,6 +165,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
   }
 
   void _goBack() {
+    _navDirection = NavDirection.back;
     if (_stageHistory.isNotEmpty) {
       final prev = _stageHistory.removeLast();
       setState(() {
@@ -168,6 +185,7 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
   }
 
   void _selectWorker(WorkerProfile worker, AppStage stage) {
+    _navDirection = NavDirection.forward;
     if (_stage != stage) {
       _stageHistory.add(_stage);
     }
@@ -434,19 +452,14 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
         }
       },
       child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 220),
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
+        duration: HomeEaseMotion.duration(context, const Duration(milliseconds: 260)),
         transitionBuilder: (child, animation) {
-          return FadeTransition(
-            opacity: animation,
-            child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, 0.015),
-                end: Offset.zero,
-              ).animate(animation),
-              child: child,
-            ),
+          return HomeEaseMotion.pageTransition(
+            child: child,
+            animation: animation,
+            direction: _navDirection,
+            isIncoming: child.key == ValueKey(_stage),
+            textDirection: Directionality.of(context),
           );
         },
         child: KeyedSubtree(

@@ -17,7 +17,7 @@ class HomeEaseButton extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final bool isPrimary;
   final bool light;
   final IconData? icon;
@@ -44,6 +44,8 @@ class HomeEaseButton extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: bg,
               foregroundColor: fg,
+              disabledBackgroundColor: HomeEaseTheme.surfaceHigh,
+              disabledForegroundColor: HomeEaseTheme.onDarkMuted,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
@@ -53,10 +55,12 @@ class HomeEaseButton extends StatelessWidget {
               ),
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
             ),
-            onPressed: () {
-              HapticFeedback.lightImpact();
-              onPressed();
-            },
+            onPressed: onPressed == null
+                ? null
+                : () {
+                    HapticFeedback.lightImpact();
+                    onPressed!();
+                  },
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
