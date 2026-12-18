@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../widgets/flow_widgets.dart';
+import '../widgets/home_mascot.dart';
+import '../theme/home_ease_motion.dart';
 import '../models/worker_profile.dart';
 import '../services/ai_recommendation_engine.dart';
 import '../services/localization_service.dart';
@@ -386,7 +389,8 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
             if (workers.isEmpty)
               _buildEmptyState(isUrdu)
             else
-              ...workers.map((worker) {
+              ...workers.indexed.map((entry) {
+                final (index, worker) = entry;
                 final rec = AIRecommendationEngine.scoreWorker(
                   worker: worker,
                   targetCategory: _selectedCategory != 'All' ? _selectedCategory : worker.role,
@@ -395,7 +399,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                 final matchPercent = (rec.score * 100).toInt();
                 final rateLabel = worker.hourlyRate > 0 ? 'PKR ${worker.hourlyRate.toInt()} / hr' : 'Rate not set';
 
-                return Padding(
+                return HomeEaseMotion.entrance(context, Padding(
                   padding: const EdgeInsets.only(bottom: 14),
                   child: Semantics(
                     button: true,
@@ -643,7 +647,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                   ),
                 ),
               ),
-            );
+            ), index);
           }),
           ],
         ),
@@ -652,35 +656,23 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
   }
 
   Widget _buildEmptyState(bool isUrdu) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
-                color: HomeEaseTheme.surfaceHigh,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.person_search_outlined, size: 48, color: HomeEaseTheme.muted),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              isUrdu ? 'کوئی ورکر نہیں ملا' : 'No matching professionals',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: HomeEaseTheme.textPrimary),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              isUrdu
-                  ? 'اپنے فلٹرز کو تبدیل کر کے دوبارہ کوشش کریں۔'
-                  : 'Try selecting a different category or locality in Abbottabad.',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, color: HomeEaseTheme.muted),
-            ),
-          ],
-        ),
-      ),
+    final hasFilters = _selectedCategory != 'All' ||
+        _selectedArea != 'All Areas' ||
+        _searchController.text.trim().isNotEmpty;
+    return EmptyState(
+      mascot: MascotKind.cleaning,
+      title: isUrdu ? 'کوئی ورکر نہیں ملا' : 'No matching professionals',
+      message: isUrdu
+          ? 'اپنے فلٹرز کو تبدیل کر کے دوبارہ کوشش کریں۔'
+          : 'Try selecting a different category or locality in Abbottabad.',
+      actionLabel: hasFilters ? (isUrdu ? 'فلٹرز صاف کریں' : 'Reset filters') : null,
+      onAction: hasFilters
+          ? () => setState(() {
+                _selectedCategory = 'All';
+                _selectedArea = 'All Areas';
+                _searchController.clear();
+              })
+          : null,
     );
   }
 }

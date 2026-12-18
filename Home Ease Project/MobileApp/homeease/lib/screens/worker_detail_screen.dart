@@ -215,6 +215,97 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
     );
   }
 
+  Widget _buildActionBar(bool isUrdu) {
+    return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: OutlinedButton.icon(
+                    onPressed: _showDirectContactModal,
+                    icon: const Icon(Icons.phone_outlined, size: 18),
+                    label: Text(isUrdu ? 'رابطہ' : 'Contact'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: HomeEaseTheme.brand,
+                      side: const BorderSide(color: HomeEaseTheme.brand, width: 1.5),
+                      minimumSize: const Size(0, 52),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                AnimatedScaleTap(
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    InAppChatSheet.show(
+                      context,
+                      recipientId: widget.worker.id,
+                      recipientName: widget.worker.name,
+                      recipientRole: widget.worker.role,
+                      recipientPhone: widget.worker.phone,
+                      serviceContext: widget.worker.role,
+                      onCallPressed: (widget.worker.phone ?? '').trim().isNotEmpty
+                          ? () => HardwareInteroperability.dialPhone(widget.worker.phone!.trim())
+                          : null,
+                    );
+                  },
+                  child: Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: HomeEaseTheme.mintSoft,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFF99F6E4)),
+                    ),
+                    child: const Icon(Icons.chat_bubble_outline_rounded, color: HomeEaseTheme.brand, size: 22),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 3,
+                  child: AnimatedScaleTap(
+                    onTap: widget.onBookNow,
+                    child: Container(
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: HomeEaseTheme.brand,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: HomeEaseTheme.brand.withValues(alpha: 0.3),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      alignment: Alignment.center,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.calendar_month_rounded, color: Colors.white, size: 18),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              isUrdu ? 'بکنگ کا وقت چنیں' : 'Book Appointment',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isUrdu = LocalizationService.isUrdu;
@@ -226,6 +317,20 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
           ? 'تصدیق شدہ تفصیلات اور تجربہ'
           : 'Verified credentials and performance record',
       onBack: widget.onBack,
+      // Book / contact stay pinned at the bottom while the profile scrolls.
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: HomeEaseTheme.background,
+          border: Border(top: BorderSide(color: HomeEaseTheme.hairline)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+            child: _buildActionBar(isUrdu),
+          ),
+        ),
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -700,98 +805,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
             ),
           ),
 
-          const SizedBox(height: 24),
-
-          // 6. Sticky Bottom Action Bar
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: OutlinedButton.icon(
-                    onPressed: _showDirectContactModal,
-                    icon: const Icon(Icons.phone_outlined, size: 18),
-                    label: Text(isUrdu ? 'رابطہ' : 'Contact'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: HomeEaseTheme.brand,
-                      side: const BorderSide(color: HomeEaseTheme.brand, width: 1.5),
-                      minimumSize: const Size(0, 52),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                AnimatedScaleTap(
-                  onTap: () {
-                    HapticFeedback.lightImpact();
-                    InAppChatSheet.show(
-                      context,
-                      recipientId: widget.worker.id,
-                      recipientName: widget.worker.name,
-                      recipientRole: widget.worker.role,
-                      recipientPhone: widget.worker.phone,
-                      serviceContext: widget.worker.role,
-                      onCallPressed: (widget.worker.phone ?? '').trim().isNotEmpty
-                          ? () => HardwareInteroperability.dialPhone(widget.worker.phone!.trim())
-                          : null,
-                    );
-                  },
-                  child: Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: HomeEaseTheme.mintSoft,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFF99F6E4)),
-                    ),
-                    child: const Icon(Icons.chat_bubble_outline_rounded, color: HomeEaseTheme.brand, size: 22),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 3,
-                  child: AnimatedScaleTap(
-                    onTap: widget.onBookNow,
-                    child: Container(
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: HomeEaseTheme.brand,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: HomeEaseTheme.brand.withValues(alpha: 0.3),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      alignment: Alignment.center,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.calendar_month_rounded, color: Colors.white, size: 18),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              isUrdu ? 'بکنگ کا وقت چنیں' : 'Book Appointment',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
         ],
       ),
     );
