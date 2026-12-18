@@ -8,6 +8,8 @@ import '../theme/home_ease_theme.dart';
 import '../widgets/app_scaffold.dart';
 import '../widgets/animated_scale_button.dart';
 import '../widgets/shimmer_loading.dart';
+import '../widgets/flow_widgets.dart';
+import '../widgets/home_mascot.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 class WorkerJobFeedScreen extends StatefulWidget {
@@ -424,38 +426,12 @@ class _WorkerJobFeedScreenState extends State<WorkerJobFeedScreen> {
                 ],
               )
             else if (filteredJobs.isEmpty)
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 36),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.work_off_outlined,
-                        size: 54,
-                        color: HomeEaseTheme.textSecondary.withValues(alpha: 0.5),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        LocalizationService.tr('noJobsFound'),
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: HomeEaseTheme.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      ElevatedButton.icon(
-                        onPressed: _fetchLiveJobsAndApplications,
-                        icon: const Icon(Icons.refresh, size: 16),
-                        label: const Text('Refresh'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: HomeEaseTheme.brand,
-                          foregroundColor: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              EmptyState(
+                mascot: MascotKind.cleaning,
+                title: LocalizationService.isUrdu ? 'ابھی کوئی کام نہیں' : 'No jobs right now',
+                message: LocalizationService.tr('noJobsFound'),
+                actionLabel: 'Refresh',
+                onAction: _fetchLiveJobsAndApplications,
               )
             else
               ...filteredJobs.asMap().entries.map((entry) {

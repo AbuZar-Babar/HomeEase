@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../widgets/flow_widgets.dart';
+import '../widgets/home_mascot.dart';
 import '../models/worker_profile.dart';
 import '../services/audit_log_service.dart';
 import '../services/booking_repository.dart';
@@ -942,458 +944,9 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                     ],
                   ),
                 ),
-              )
-            else
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: HomeEaseCard(
-                  color: HomeEaseTheme.surfaceHigh, // Emerald 50
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.verified_user_rounded, color: HomeEaseTheme.statusVerified, size: 28),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              isUrdu ? 'تصدیق شدہ ورکر بیج' : 'Verified Profile Badge',
-                              style: const TextStyle(fontWeight: FontWeight.bold, color: HomeEaseTheme.statusVerified, fontSize: 14),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              isUrdu
-                                  ? 'آپ کی پروفائل مکمل تصدیق شدہ ہے۔ آپ گھریلو تلاش کے نتائج میں نظر آ رہے ہیں۔'
-                                  : 'Your profile is fully verified. You are visible in household search results.',
-                              style: const TextStyle(fontSize: 11, color: HomeEaseTheme.textSecondary),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ),
 
-            if (widget.currentWorker != null) ...[
-              HomeEaseCard(
-                color: HomeEaseTheme.white,
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Builder(
-                          builder: (context) {
-                            final avatarUrl = widget.currentWorker!.avatarUrl ??
-                                SupabaseAuthService().currentUser?.avatarUrl;
-                            final hasPhoto =
-                                avatarUrl != null && avatarUrl.trim().isNotEmpty;
-                            return GestureDetector(
-                              onTap: _isUploadingAvatar
-                                  ? null
-                                  : () => _showWorkerPhotoSheet(hasPhoto),
-                              child: Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  _isUploadingAvatar
-                                      ? const SizedBox(
-                                          width: 44,
-                                          height: 44,
-                                          child: Center(
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: HomeEaseTheme.brand,
-                                            ),
-                                          ),
-                                        )
-                                      : WorkerAvatar(
-                                          circular: true,
-                                          size: 44,
-                                          imageUrl: avatarUrl,
-                                          initials: widget.currentWorker!.name.isNotEmpty
-                                              ? widget.currentWorker!.name[0]
-                                              : 'W',
-                                        ),
-                                  Positioned(
-                                    bottom: -2,
-                                    right: -2,
-                                    child: Container(
-                                      width: 18,
-                                      height: 18,
-                                      decoration: BoxDecoration(
-                                        color: HomeEaseTheme.brand,
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                            color: Colors.white, width: 1.5),
-                                      ),
-                                      child: const Icon(
-                                        Icons.camera_alt_rounded,
-                                        size: 10,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            widget.currentWorker!.name,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14.5,
-                              color: HomeEaseTheme.textPrimary,
-                            ),
-                          ),
-                        ),
-                        TextButton.icon(
-                          onPressed: () =>
-                              _openEditProfileSheet(widget.currentWorker!),
-                          icon: const Icon(Icons.edit_location_alt_outlined,
-                              size: 16),
-                          label: Text(
-                            isUrdu ? 'ترمیم کریں' : 'Edit Profile',
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${widget.currentWorker!.role} • ${widget.currentWorker!.rateStr} • ${widget.currentWorker!.experience}',
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: HomeEaseTheme.textSecondary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        const Icon(Icons.location_on_outlined,
-                            size: 15, color: HomeEaseTheme.muted),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            widget.currentWorker!.location,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: HomeEaseTheme.muted,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if ((widget.currentWorker!.payoutAccountNumber ?? '')
-                        .isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        'Payout: ${widget.currentWorker!.payoutProvider ?? "Wallet"} • ${widget.currentWorker!.payoutAccountNumber}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: HomeEaseTheme.statusVerified,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-            ],
-
-            // Milestone Performance Summary Card
-            HomeEaseCard(
-              color: HomeEaseTheme.white,
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: HomeEaseTheme.brand.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(Icons.insights_rounded, color: HomeEaseTheme.brand, size: 22),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              LocalizationService.tr('performanceSummary'),
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: HomeEaseTheme.textPrimary,
-                              ),
-                            ),
-                            Text(
-                              isUrdu ? 'تکمیل شدہ ملازمتوں کی مالی کارکردگی' : 'Financial yield from completed gigs',
-                              style: const TextStyle(fontSize: 11, color: HomeEaseTheme.textSecondary),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: HomeEaseTheme.mintSoft,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFF99F6E4)),
-                        ),
-                        child: Text(
-                          'PKR ${grossEarnings.toStringAsFixed(0)}',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w900,
-                            color: HomeEaseTheme.brand,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  const Divider(height: 1, color: HomeEaseTheme.outline),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _MetricTile(
-                          label: LocalizationService.tr('grossEarnings'),
-                          value: 'PKR ${grossEarnings.toStringAsFixed(0)}',
-                          icon: Icons.payments_outlined,
-                          color: HomeEaseTheme.brand,
-                        ),
-                      ),
-                      Container(width: 1, height: 38, color: HomeEaseTheme.outline),
-                      Expanded(
-                        child: _MetricTile(
-                          label: LocalizationService.tr('completedTasks'),
-                          value: '$completedTasks',
-                          icon: Icons.task_alt_rounded,
-                          color: HomeEaseTheme.statusVerified,
-                        ),
-                      ),
-                      Container(width: 1, height: 38, color: HomeEaseTheme.outline),
-                      Expanded(
-                        child: _MetricTile(
-                          label: LocalizationService.tr('averageYield'),
-                          value: 'PKR ${averageYield.toStringAsFixed(0)}',
-                          icon: Icons.trending_up_rounded,
-                          color: const Color(0xFF0284C7),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Summary Stats Row
-            Row(
-              children: [
-                Expanded(
-                  child: _SummaryCard(
-                    title: '${pendingRequests.length}',
-                    subtitle: isUrdu ? 'نئی درخواستیں' : 'Pending Requests',
-                    color: HomeEaseTheme.card,
-                    icon: Icons.pending_actions_rounded,
-                    iconColor: HomeEaseTheme.statusPending,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _SummaryCard(
-                    title: '${acceptedJobs.length}',
-                    subtitle: isUrdu ? 'فعال ملازمتیں' : 'Confirmed Tasks',
-                    color: HomeEaseTheme.card,
-                    icon: Icons.check_circle_outline_rounded,
-                    iconColor: HomeEaseTheme.statusVerified,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-
-            // Incoming Requests Card (High Affordance, 48x48+ dp touch targets)
-            HomeEaseCard(
-              color: HomeEaseTheme.white,
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SectionLabel(LocalizationService.tr('incomingRequests')),
-                  const SizedBox(height: 12),
-                  if (pendingRequests.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 20),
-                      child: Center(
-                        child: Text(
-                          isUrdu ? 'اس وقت کوئی نئی بکنگ درخواست نہیں ہے۔' : 'No pending booking requests.',
-                          style: const TextStyle(color: HomeEaseTheme.muted),
-                        ),
-                      ),
-                    )
-                  else
-                    ...pendingRequests.map(
-                      (booking) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: HomeEaseTheme.card,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: HomeEaseTheme.outline),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(
-                                    LocalizationService.getCategoryIcon(booking.serviceCategoryId),
-                                    color: HomeEaseTheme.brand,
-                                    size: 22,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      isUrdu ? LocalizationService.tr(booking.serviceCategoryId.toLowerCase()) : booking.serviceCategoryId,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 15,
-                                        color: HomeEaseTheme.textPrimary,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    '${booking.bookingDate.day}/${booking.bookingDate.month}/${booking.bookingDate.year}',
-                                    style: const TextStyle(fontWeight: FontWeight.bold, color: HomeEaseTheme.textPrimary, fontSize: 12),
-                                  ),
-                                ],
-                              ),
-                               const SizedBox(height: 8),
-                              Text(
-                                isUrdu
-                                    ? 'وقت: ${booking.startTime.format(context)} - ${booking.endTime.format(context)}'
-                                    : 'Time: ${booking.startTime.format(context)} - ${booking.endTime.format(context)}',
-                                style: const TextStyle(fontSize: 13, color: HomeEaseTheme.textPrimary),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                isUrdu ? 'مقام: ${booking.address}' : 'Location: ${booking.address}',
-                                style: const TextStyle(fontSize: 12, color: HomeEaseTheme.textSecondary),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                isUrdu
-                                    ? 'طے شدہ رقم: PKR ${booking.agreedAmount.toStringAsFixed(0)}'
-                                    : 'Agreed Amount: PKR ${booking.agreedAmount.toStringAsFixed(0)}',
-                                style: const TextStyle(fontWeight: FontWeight.bold, color: HomeEaseTheme.brand, fontSize: 13),
-                              ),
-                              if (booking.notes.isNotEmpty) ...[
-                                const SizedBox(height: 6),
-                                Text(
-                                  isUrdu ? 'ہدایات: "${booking.notes}"' : 'Notes: "${booking.notes}"',
-                                  style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: HomeEaseTheme.textSecondary),
-                                ),
-                              ],
-                              const SizedBox(height: 16),
-                              // High Affordance Accept / Decline Buttons (48dp height minimum)
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: AnimatedScaleTap(
-                                      onTap: () => _acceptBooking(booking),
-                                      child: Container(
-                                        height: 50,
-                                        decoration: BoxDecoration(
-                                          color: HomeEaseTheme.statusVerified,
-                                          borderRadius: BorderRadius.circular(14),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: HomeEaseTheme.statusVerified.withValues(alpha: 0.3),
-                                              blurRadius: 10,
-                                              offset: const Offset(0, 3),
-                                            ),
-                                          ],
-                                        ),
-                                        alignment: Alignment.center,
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            const Icon(Icons.check_rounded, color: Colors.white, size: 20),
-                                            const SizedBox(width: 8),
-                                            Flexible(
-                                              child: Text(
-                                                isUrdu ? 'قبول کریں' : 'Accept',
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: AnimatedScaleTap(
-                                      onTap: () => _rejectBooking(booking),
-                                      child: Container(
-                                        height: 50,
-                                        decoration: BoxDecoration(
-                                          color: HomeEaseTheme.surface,
-                                          borderRadius: BorderRadius.circular(14),
-                                          border: Border.all(color: HomeEaseTheme.statusConflict, width: 1.5),
-                                        ),
-                                        alignment: Alignment.center,
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            const Icon(Icons.close_rounded, color: HomeEaseTheme.statusConflict, size: 20),
-                                            const SizedBox(width: 8),
-                                            Flexible(
-                                              child: Text(
-                                                isUrdu ? 'مسترد کریں' : 'Decline',
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: HomeEaseTheme.statusConflict),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ).animate().fadeIn(duration: 250.ms).slideY(begin: 0.05, end: 0),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-
+            // Today first: the jobs already agreed, then new requests.
             // Active Jobs & Agreements Card
             HomeEaseCard(
               color: HomeEaseTheme.white,
@@ -1404,14 +957,11 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                   SectionLabel(isUrdu ? 'جاری کام اور معاہدے' : 'Active Jobs & Agreements'),
                   const SizedBox(height: 12),
                   if (acceptedJobs.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      child: Center(
-                        child: Text(
-                          isUrdu ? 'اس وقت کوئی فعال کام نہیں ہے۔' : 'No active jobs at the moment.',
-                          style: const TextStyle(color: HomeEaseTheme.muted),
-                        ),
-                      ),
+                    EmptyState(
+                      compact: true,
+                      mascot: MascotKind.repairs,
+                      title: isUrdu ? 'آج کوئی کام نہیں' : 'Nothing scheduled',
+                      message: isUrdu ? 'اس وقت کوئی فعال کام نہیں ہے۔' : 'No active jobs at the moment.',
                     )
                   else
                     ...acceptedJobs.map(
@@ -1736,6 +1286,427 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: 18),
+
+            // Incoming Requests Card (High Affordance, 48x48+ dp touch targets)
+            HomeEaseCard(
+              color: HomeEaseTheme.white,
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SectionLabel(LocalizationService.tr('incomingRequests')),
+                  const SizedBox(height: 12),
+                  if (pendingRequests.isEmpty)
+                    EmptyState(
+                      compact: true,
+                      mascot: MascotKind.cleaning,
+                      title: isUrdu ? 'سب صاف ہے' : 'All caught up',
+                      message: isUrdu ? 'اس وقت کوئی نئی بکنگ درخواست نہیں ہے۔' : 'No pending booking requests.',
+                    )
+                  else
+                    ...pendingRequests.map(
+                      (booking) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: HomeEaseTheme.card,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: HomeEaseTheme.outline),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    LocalizationService.getCategoryIcon(booking.serviceCategoryId),
+                                    color: HomeEaseTheme.brand,
+                                    size: 22,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      isUrdu ? LocalizationService.tr(booking.serviceCategoryId.toLowerCase()) : booking.serviceCategoryId,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15,
+                                        color: HomeEaseTheme.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    '${booking.bookingDate.day}/${booking.bookingDate.month}/${booking.bookingDate.year}',
+                                    style: const TextStyle(fontWeight: FontWeight.bold, color: HomeEaseTheme.textPrimary, fontSize: 12),
+                                  ),
+                                ],
+                              ),
+                               const SizedBox(height: 8),
+                              Text(
+                                isUrdu
+                                    ? 'وقت: ${booking.startTime.format(context)} - ${booking.endTime.format(context)}'
+                                    : 'Time: ${booking.startTime.format(context)} - ${booking.endTime.format(context)}',
+                                style: const TextStyle(fontSize: 13, color: HomeEaseTheme.textPrimary),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                isUrdu ? 'مقام: ${booking.address}' : 'Location: ${booking.address}',
+                                style: const TextStyle(fontSize: 12, color: HomeEaseTheme.textSecondary),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                isUrdu
+                                    ? 'طے شدہ رقم: PKR ${booking.agreedAmount.toStringAsFixed(0)}'
+                                    : 'Agreed Amount: PKR ${booking.agreedAmount.toStringAsFixed(0)}',
+                                style: const TextStyle(fontWeight: FontWeight.bold, color: HomeEaseTheme.brand, fontSize: 13),
+                              ),
+                              if (booking.notes.isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  isUrdu ? 'ہدایات: "${booking.notes}"' : 'Notes: "${booking.notes}"',
+                                  style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: HomeEaseTheme.textSecondary),
+                                ),
+                              ],
+                              const SizedBox(height: 16),
+                              // High Affordance Accept / Decline Buttons (48dp height minimum)
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: AnimatedScaleTap(
+                                      onTap: () => _acceptBooking(booking),
+                                      child: Container(
+                                        height: 50,
+                                        decoration: BoxDecoration(
+                                          color: HomeEaseTheme.statusVerified,
+                                          borderRadius: BorderRadius.circular(14),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: HomeEaseTheme.statusVerified.withValues(alpha: 0.3),
+                                              blurRadius: 10,
+                                              offset: const Offset(0, 3),
+                                            ),
+                                          ],
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            const Icon(Icons.check_rounded, color: Colors.white, size: 20),
+                                            const SizedBox(width: 8),
+                                            Flexible(
+                                              child: Text(
+                                                isUrdu ? 'قبول کریں' : 'Accept',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: AnimatedScaleTap(
+                                      onTap: () => _rejectBooking(booking),
+                                      child: Container(
+                                        height: 50,
+                                        decoration: BoxDecoration(
+                                          color: HomeEaseTheme.surface,
+                                          borderRadius: BorderRadius.circular(14),
+                                          border: Border.all(color: HomeEaseTheme.statusConflict, width: 1.5),
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            const Icon(Icons.close_rounded, color: HomeEaseTheme.statusConflict, size: 20),
+                                            const SizedBox(width: 8),
+                                            Flexible(
+                                              child: Text(
+                                                isUrdu ? 'مسترد کریں' : 'Decline',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: HomeEaseTheme.statusConflict),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ).animate().fadeIn(duration: 250.ms).slideY(begin: 0.05, end: 0),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+
+
+            SectionLabel(isUrdu ? 'آپ کی آمدنی' : 'Your earnings'),
+            const SizedBox(height: 10),
+            // Milestone Performance Summary Card
+            HomeEaseCard(
+              color: HomeEaseTheme.white,
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: HomeEaseTheme.brand.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(Icons.insights_rounded, color: HomeEaseTheme.brand, size: 22),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              LocalizationService.tr('performanceSummary'),
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: HomeEaseTheme.textPrimary,
+                              ),
+                            ),
+                            Text(
+                              isUrdu ? 'تکمیل شدہ ملازمتوں کی مالی کارکردگی' : 'Financial yield from completed gigs',
+                              style: const TextStyle(fontSize: 11, color: HomeEaseTheme.textSecondary),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: HomeEaseTheme.mintSoft,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFF99F6E4)),
+                        ),
+                        child: Text(
+                          'PKR ${grossEarnings.toStringAsFixed(0)}',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w900,
+                            color: HomeEaseTheme.brand,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  const Divider(height: 1, color: HomeEaseTheme.outline),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _MetricTile(
+                          label: LocalizationService.tr('grossEarnings'),
+                          value: 'PKR ${grossEarnings.toStringAsFixed(0)}',
+                          icon: Icons.payments_outlined,
+                          color: HomeEaseTheme.brand,
+                        ),
+                      ),
+                      Container(width: 1, height: 38, color: HomeEaseTheme.outline),
+                      Expanded(
+                        child: _MetricTile(
+                          label: LocalizationService.tr('completedTasks'),
+                          value: '$completedTasks',
+                          icon: Icons.task_alt_rounded,
+                          color: HomeEaseTheme.statusVerified,
+                        ),
+                      ),
+                      Container(width: 1, height: 38, color: HomeEaseTheme.outline),
+                      Expanded(
+                        child: _MetricTile(
+                          label: LocalizationService.tr('averageYield'),
+                          value: 'PKR ${averageYield.toStringAsFixed(0)}',
+                          icon: Icons.trending_up_rounded,
+                          color: const Color(0xFF0284C7),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Summary Stats Row
+            Row(
+              children: [
+                Expanded(
+                  child: _SummaryCard(
+                    title: '${pendingRequests.length}',
+                    subtitle: isUrdu ? 'نئی درخواستیں' : 'Pending Requests',
+                    color: HomeEaseTheme.card,
+                    icon: Icons.pending_actions_rounded,
+                    iconColor: HomeEaseTheme.statusPending,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _SummaryCard(
+                    title: '${acceptedJobs.length}',
+                    subtitle: isUrdu ? 'فعال ملازمتیں' : 'Confirmed Tasks',
+                    color: HomeEaseTheme.card,
+                    icon: Icons.check_circle_outline_rounded,
+                    iconColor: HomeEaseTheme.statusVerified,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+
+
+            if (widget.currentWorker != null) ...[
+              HomeEaseCard(
+                color: HomeEaseTheme.white,
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Builder(
+                          builder: (context) {
+                            final avatarUrl = widget.currentWorker!.avatarUrl ??
+                                SupabaseAuthService().currentUser?.avatarUrl;
+                            final hasPhoto =
+                                avatarUrl != null && avatarUrl.trim().isNotEmpty;
+                            return GestureDetector(
+                              onTap: _isUploadingAvatar
+                                  ? null
+                                  : () => _showWorkerPhotoSheet(hasPhoto),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  _isUploadingAvatar
+                                      ? const SizedBox(
+                                          width: 44,
+                                          height: 44,
+                                          child: Center(
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: HomeEaseTheme.brand,
+                                            ),
+                                          ),
+                                        )
+                                      : WorkerAvatar(
+                                          circular: true,
+                                          size: 44,
+                                          imageUrl: avatarUrl,
+                                          initials: widget.currentWorker!.name.isNotEmpty
+                                              ? widget.currentWorker!.name[0]
+                                              : 'W',
+                                        ),
+                                  Positioned(
+                                    bottom: -2,
+                                    right: -2,
+                                    child: Container(
+                                      width: 18,
+                                      height: 18,
+                                      decoration: BoxDecoration(
+                                        color: HomeEaseTheme.brand,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                            color: Colors.white, width: 1.5),
+                                      ),
+                                      child: const Icon(
+                                        Icons.camera_alt_rounded,
+                                        size: 10,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            widget.currentWorker!.name,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14.5,
+                              color: HomeEaseTheme.textPrimary,
+                            ),
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () =>
+                              _openEditProfileSheet(widget.currentWorker!),
+                          icon: const Icon(Icons.edit_location_alt_outlined,
+                              size: 16),
+                          label: Text(
+                            isUrdu ? 'ترمیم کریں' : 'Edit Profile',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${widget.currentWorker!.role} • ${widget.currentWorker!.rateStr} • ${widget.currentWorker!.experience}',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: HomeEaseTheme.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(Icons.location_on_outlined,
+                            size: 15, color: HomeEaseTheme.muted),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            widget.currentWorker!.location,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: HomeEaseTheme.muted,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if ((widget.currentWorker!.payoutAccountNumber ?? '')
+                        .isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Payout: ${widget.currentWorker!.payoutProvider ?? "Wallet"} • ${widget.currentWorker!.payoutAccountNumber}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: HomeEaseTheme.statusVerified,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
+
           ],
         ),
       ),
