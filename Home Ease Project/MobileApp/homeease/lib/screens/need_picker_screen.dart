@@ -264,7 +264,11 @@ class _NeedPickerScreenState extends State<NeedPickerScreen> {
                         Padding(
                           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                           child: AnimatedSwitcher(
-                            duration: reduce ? Duration.zero : HomeEaseTheme.animNormal,
+                            duration: reduce ? Duration.zero : HomeEaseTheme.animSlow,
+                            // Old text fades out in the first half, new text in the second,
+                            // so the two descriptions never overlap.
+                            switchInCurve: const Interval(0.5, 1.0, curve: Curves.easeOut),
+                            switchOutCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
                             transitionBuilder: (child, anim) => FadeTransition(
                               opacity: anim,
                               child: SlideTransition(
