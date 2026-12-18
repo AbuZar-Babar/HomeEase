@@ -9,6 +9,7 @@ import '../services/ai_recommendation_engine.dart';
 import '../services/localization_service.dart';
 import '../theme/home_ease_theme.dart';
 import '../theme/home_ease_icons.dart';
+import '../models/service_category.dart';
 
 /// Built-in exportable fake tile provider returning 1x1 transparent PNG bytes.
 /// Ensures 100% offline test execution with zero HTTP requests.
@@ -128,8 +129,9 @@ class WorkerMapScreen extends StatefulWidget {
     ),
   ];
 
-  static const List<MapTradeFilter> tradeFilters = [
-    MapTradeFilter(
+  /// Map filters; icons and colours come from the [ServiceCategory] catalogue.
+  static final List<MapTradeFilter> tradeFilters = [
+    const MapTradeFilter(
       category: 'All',
       labelUr: 'تمام',
       icon: HomeEaseIcons.explore,
@@ -138,56 +140,56 @@ class WorkerMapScreen extends StatefulWidget {
     MapTradeFilter(
       category: 'Cook',
       labelUr: 'باورچی',
-      icon: HomeEaseIcons.restaurant,
-      accentColor: Color(0xFFE11D48),
+      icon: ServiceCategory.cook.icon,
+      accentColor: ServiceCategory.cook.color,
     ),
     MapTradeFilter(
       category: 'Cleaner',
       labelUr: 'صفائی',
-      icon: HomeEaseIcons.cleaningServices,
-      accentColor: Color(0xFF0284C7),
+      icon: ServiceCategory.cleaner.icon,
+      accentColor: ServiceCategory.cleaner.color,
     ),
     MapTradeFilter(
       category: 'Nanny',
       labelUr: 'آیا',
-      icon: HomeEaseIcons.childCare,
-      accentColor: Color(0xFF8B5CF6),
+      icon: ServiceCategory.nanny.icon,
+      accentColor: ServiceCategory.nanny.color,
     ),
     MapTradeFilter(
       category: 'Caregiver',
       labelUr: 'تیماردار',
-      icon: HomeEaseIcons.healthAndSafety,
-      accentColor: Color(0xFF10B981),
+      icon: ServiceCategory.caregiver.icon,
+      accentColor: ServiceCategory.caregiver.color,
     ),
     MapTradeFilter(
       category: 'Maid',
       labelUr: 'ملازمہ',
-      icon: HomeEaseIcons.homeRepairService,
-      accentColor: Color(0xFFF59E0B),
+      icon: ServiceCategory.maid.icon,
+      accentColor: ServiceCategory.maid.color,
     ),
     MapTradeFilter(
       category: 'Electrician',
       labelUr: 'الیکٹریشن',
-      icon: HomeEaseIcons.bolt,
-      accentColor: Color(0xFFF97316),
+      icon: ServiceCategory.electrician.icon,
+      accentColor: ServiceCategory.electrician.color,
     ),
     MapTradeFilter(
       category: 'Plumber',
       labelUr: 'پلمبر',
-      icon: HomeEaseIcons.plumbing,
-      accentColor: Color(0xFF06B6D4),
+      icon: ServiceCategory.plumber.icon,
+      accentColor: ServiceCategory.plumber.color,
     ),
     MapTradeFilter(
       category: 'Painter',
       labelUr: 'پینٹر',
-      icon: HomeEaseIcons.formatPaint,
-      accentColor: Color(0xFF7C3AED),
+      icon: ServiceCategory.painter.icon,
+      accentColor: ServiceCategory.painter.color,
     ),
     MapTradeFilter(
       category: 'Carpenter',
       labelUr: 'بڑھئی',
-      icon: HomeEaseIcons.handyman,
-      accentColor: HomeEaseTheme.statusPending,
+      icon: ServiceCategory.carpenter.icon,
+      accentColor: ServiceCategory.carpenter.color,
     ),
   ];
 

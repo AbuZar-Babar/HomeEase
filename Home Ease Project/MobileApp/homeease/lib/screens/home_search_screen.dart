@@ -14,6 +14,8 @@ import '../widgets/home_mascot.dart';
 import '../widgets/flow_widgets.dart';
 import '../widgets/rich_serif_title.dart';
 import '../theme/home_ease_icons.dart';
+import '../models/service_category.dart';
+import '../widgets/ui_kit.dart';
 
 class HomeSearchScreen extends StatefulWidget {
   const HomeSearchScreen({
@@ -1286,64 +1288,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
 
   /// Service Categories Grid (filters dashboard inline)
   Widget _buildCategoryGrid(bool isUrdu) {
-    final allCategories = [
-      _CategoryItem(
-        title: isUrdu ? 'صفائی' : 'Cleaning',
-        icon: HomeEaseIcons.cleaningServices,
-        filterKey: 'Cleaner',
-        color: const Color(0xFF0284C7),
-      ),
-      _CategoryItem(
-        title: isUrdu ? 'کھانا پکانا' : 'Cooking',
-        icon: HomeEaseIcons.restaurant,
-        filterKey: 'Cook',
-        color: HomeEaseTheme.pine,
-      ),
-      _CategoryItem(
-        title: isUrdu ? 'آیا / دیکھ بھال' : 'Childcare',
-        icon: HomeEaseIcons.childCare,
-        filterKey: 'Nanny',
-        color: const Color(0xFFD97706),
-      ),
-      _CategoryItem(
-        title: isUrdu ? 'الیکٹریشن' : 'Electrician',
-        icon: HomeEaseIcons.electricalServices,
-        filterKey: 'Electrician',
-        color: const Color(0xFF7C3AED),
-      ),
-      _CategoryItem(
-        title: isUrdu ? 'پلمبر' : 'Plumber',
-        icon: HomeEaseIcons.plumbing,
-        filterKey: 'Plumber',
-        color: const Color(0xFF0369A1),
-      ),
-      _CategoryItem(
-        title: isUrdu ? 'گھریلو مدد' : 'Maid',
-        icon: HomeEaseIcons.dryCleaning,
-        filterKey: 'Maid',
-        color: const Color(0xFF0D9488),
-      ),
-      _CategoryItem(
-        title: isUrdu ? 'بزرگوں کی دیکھ بھال' : 'Caregiver',
-        icon: HomeEaseIcons.elderly,
-        filterKey: 'Caregiver',
-        color: const Color(0xFFBE185D),
-      ),
-      _CategoryItem(
-        title: isUrdu ? 'پینٹر' : 'Painter',
-        icon: HomeEaseIcons.formatPaint,
-        filterKey: 'Painter',
-        color: HomeEaseTheme.statusPending,
-      ),
-      _CategoryItem(
-        title: isUrdu ? 'بڑھئی' : 'Carpenter',
-        icon: HomeEaseIcons.carpenter,
-        filterKey: 'Carpenter',
-        color: const Color(0xFF4338CA),
-      ),
-    ];
-
-    final categories = allCategories;
+    const categories = ServiceCategory.all;
     final textScale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.4);
 
     return SizedBox(
@@ -1355,78 +1300,18 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
         separatorBuilder: (_, __) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
           final item = categories[index];
-          final isSelected = widget.selectedServices.contains(item.filterKey);
-
-          return Semantics(
-            button: true,
-            selected: isSelected,
-            child: AnimatedScaleTap(
-              onTap: () {
-                HapticFeedback.lightImpact();
-                _onCategoryTapped(item.filterKey);
-              },
-              borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
-              child: AnimatedContainer(
-                duration: HomeEaseTheme.animNormal,
-                curve: HomeEaseTheme.curveEmphasized,
-                width: 96 * textScale,
-                padding: const EdgeInsets.fromLTRB(10, 14, 10, 10),
-                decoration: BoxDecoration(
-                  color: isSelected ? HomeEaseTheme.pine : HomeEaseTheme.surface,
-                  borderRadius: BorderRadius.circular(HomeEaseTheme.radiusTile),
-                  border: Border.all(
-                    color: isSelected ? HomeEaseTheme.coral : Colors.transparent,
-                    width: 1.5,
-                  ),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: isSelected ? HomeEaseTheme.coral : HomeEaseTheme.surfaceHigh,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(item.icon, color: HomeEaseTheme.onDark, size: 21),
-                    ),
-                    Text(
-                      item.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                        color: HomeEaseTheme.onDark,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          return CategoryTile(
+            category: item,
+            isUrdu: isUrdu,
+            width: 96 * textScale,
+            selected: widget.selectedServices.contains(item.key),
+            onTap: () => _onCategoryTapped(item.key),
           );
         },
       ),
     );
   }
 
-  /// Popular Services Photo Carousel
-}
-
-class _CategoryItem {
-  const _CategoryItem({
-    required this.title,
-    required this.icon,
-    required this.filterKey,
-    required this.color,
-  });
-
-  final String title;
-  final IconData icon;
-  final String filterKey;
-  final Color color;
 }
 
 class _AIWorkerCard extends StatelessWidget {

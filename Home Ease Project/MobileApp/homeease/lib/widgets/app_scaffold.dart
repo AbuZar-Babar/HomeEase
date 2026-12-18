@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../services/localization_service.dart';
 import '../theme/home_ease_theme.dart';
-import 'animated_scale_button.dart';
+import 'ui_kit.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/home_ease_icons.dart';
 
@@ -130,82 +130,6 @@ class AppScaffold extends StatelessWidget {
   }
 }
 
-/// Round icon button on a dark tonal fill (48dp target), used by headers.
-class _RoundIconButton extends StatelessWidget {
-  const _RoundIconButton({
-    required this.icon,
-    required this.semanticLabel,
-    required this.onTap,
-    this.badgeCount = 0,
-    this.iconColor = HomeEaseTheme.onDark,
-  });
-
-  final IconData icon;
-  final String semanticLabel;
-  final VoidCallback onTap;
-  final int badgeCount;
-  final Color iconColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: semanticLabel,
-      button: true,
-      excludeSemantics: true,
-      child: PressScale(
-        child: Material(
-          color: HomeEaseTheme.surface,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: () {
-              HapticFeedback.lightImpact();
-              onTap();
-            },
-            child: Container(
-              width: 48,
-              height: 48,
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              child: Stack(
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
-                children: [
-                  Icon(icon, color: iconColor, size: 21),
-                  if (badgeCount > 0)
-                    Positioned(
-                      right: 6,
-                      top: 6,
-                      child: Container(
-                        constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: HomeEaseTheme.coral,
-                          borderRadius: BorderRadius.circular(HomeEaseTheme.radiusSmall),
-                          border: Border.all(color: HomeEaseTheme.surface, width: 1.5),
-                        ),
-                        child: Center(
-                          child: Text(
-                            badgeCount > 9 ? '9+' : '$badgeCount',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              height: 1.0,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _TopAppBar extends StatelessWidget {
   const _TopAppBar({
     this.roleBadge,
@@ -229,20 +153,7 @@ class _TopAppBar extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 14),
       child: Row(
         children: [
-          // Brand icon + wordmark, like the video's "Welcome back" row.
-          Container(
-            width: 44,
-            height: 44,
-            padding: const EdgeInsets.all(6),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-            ),
-            child: Image.asset(
-              'assets/images/homeease_icon.png',
-              fit: BoxFit.contain,
-            ),
-          ),
+          const BrandMark.icon(size: 44),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -271,7 +182,7 @@ class _TopAppBar extends StatelessWidget {
           const SizedBox(width: 6),
           if (onOpenNotifications != null) ...[
             const SizedBox(width: 8),
-            _RoundIconButton(
+            RoundIconButton(
               icon: HomeEaseIcons.notifications,
               semanticLabel: unreadCount > 0 ? 'Notifications, $unreadCount unread' : 'Notifications',
               badgeCount: unreadCount,
@@ -283,7 +194,7 @@ class _TopAppBar extends StatelessWidget {
             const SizedBox(width: 8),
             Tooltip(
               message: LocalizationService.isUrdu ? 'مزید' : 'Menu',
-              child: _RoundIconButton(
+              child: RoundIconButton(
                 icon: HomeEaseIcons.moreHoriz,
                 semanticLabel: LocalizationService.isUrdu ? 'مینو' : 'Menu',
                 onTap: () => _openMenu(context),
@@ -376,12 +287,12 @@ class _BackHeader extends StatelessWidget {
     const back = HomeEaseIcons.arrowBack;
     return Row(
       children: [
-        _RoundIconButton(icon: back, semanticLabel: 'Back', onTap: onBack),
+        RoundIconButton(icon: back, semanticLabel: 'Back', onTap: onBack),
         const Spacer(),
         if (trailing != null) trailing!,
         if (onLogout != null) ...[
           const SizedBox(width: 8),
-          _RoundIconButton(
+          RoundIconButton(
             icon: HomeEaseIcons.logout,
             semanticLabel: 'Logout',
             iconColor: HomeEaseTheme.onDarkMuted,
