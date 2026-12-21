@@ -220,7 +220,7 @@ class _SignInScreenState extends State<SignInScreen> {
         Text(
           'Welcome back',
           textAlign: TextAlign.center,
-          style: HomeEaseTheme.serif(size: isSmall ? 28 : 32, weight: FontWeight.w600),
+          style: HomeEaseTheme.serif(size: isSmall ? 32 : 36, weight: FontWeight.w600),
         )
             .animate()
             .fadeIn(duration: 400.ms, delay: 80.ms)
@@ -232,7 +232,7 @@ class _SignInScreenState extends State<SignInScreen> {
           'Sign in to access verified domestic services',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: isSmall ? 13 : 14,
+            fontSize: isSmall ? 15 : 16,
             fontWeight: FontWeight.w500,
             color: HomeEaseTheme.muted,
           ),
@@ -252,7 +252,7 @@ class _SignInScreenState extends State<SignInScreen> {
           child: Text(
             'Continue as',
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 15,
               fontWeight: FontWeight.w700,
               color: HomeEaseTheme.brand,
             ),
@@ -314,81 +314,7 @@ class _SignInScreenState extends State<SignInScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 10),
-        _buildDemoAdminPill(),
       ],
-    );
-  }
-
-  Widget _buildDemoAdminPill() {
-    return Center(
-      child: Semantics(
-        button: true,
-        label: 'Demo Admin Login with admin@homeease.com',
-        child: InkWell(
-          onTap: () {
-            HapticFeedback.mediumImpact();
-            setState(() {
-              _selectedRole = 'Admin';
-              _emailController.text = 'admin@homeease.com';
-              _passwordController.text = 'admin123';
-            });
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: const Text('Admin demo credentials populated (admin@homeease.com)'),
-                duration: const Duration(seconds: 2),
-                behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-            );
-          },
-          borderRadius: BorderRadius.circular(24),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 48, minWidth: 160),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(
-              color: HomeEaseTheme.brand.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: HomeEaseTheme.brand.withValues(alpha: 0.35)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.shield_rounded, size: 18, color: HomeEaseTheme.brand),
-                const SizedBox(width: 8),
-                const Flexible(
-                  child: Text(
-                    'Demo Admin Login',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: HomeEaseTheme.brand,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: HomeEaseTheme.brand,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Text(
-                    '1-Tap',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 
@@ -432,7 +358,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: isSelected ? Colors.white : HomeEaseTheme.text,
                     ),
@@ -442,7 +368,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w500,
                       color: isSelected ? Colors.white.withValues(alpha: 0.8) : HomeEaseTheme.muted,
                     ),
@@ -472,7 +398,7 @@ class _SignInScreenState extends State<SignInScreen> {
           Text(
             'Email Address',
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 15,
               fontWeight: FontWeight.w700,
               color: HomeEaseTheme.text.withValues(alpha: 0.85),
             ),
@@ -483,10 +409,10 @@ class _SignInScreenState extends State<SignInScreen> {
             focusNode: _emailFocusNode,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
-            style: const TextStyle(fontSize: 14.5, color: HomeEaseTheme.text),
+            style: const TextStyle(fontSize: 16, color: HomeEaseTheme.text),
             decoration: InputDecoration(
               hintText: 'name@example.com',
-              hintStyle: const TextStyle(color: HomeEaseTheme.muted, fontSize: 14),
+              hintStyle: const TextStyle(color: HomeEaseTheme.muted, fontSize: 15.5),
               prefixIcon: const Icon(Icons.alternate_email_rounded, size: 20, color: HomeEaseTheme.brand),
               filled: true,
               fillColor: HomeEaseTheme.card.withValues(alpha: 0.5),
@@ -512,7 +438,7 @@ class _SignInScreenState extends State<SignInScreen> {
           Text(
             'Password',
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 15,
               fontWeight: FontWeight.w700,
               color: HomeEaseTheme.text.withValues(alpha: 0.85),
             ),
@@ -524,10 +450,10 @@ class _SignInScreenState extends State<SignInScreen> {
             obscureText: _obscurePassword,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _handleSignIn(),
-            style: const TextStyle(fontSize: 14.5, color: HomeEaseTheme.text),
+            style: const TextStyle(fontSize: 16, color: HomeEaseTheme.text),
             decoration: InputDecoration(
               hintText: '••••••••',
-              hintStyle: const TextStyle(color: HomeEaseTheme.muted, fontSize: 14),
+              hintStyle: const TextStyle(color: HomeEaseTheme.muted, fontSize: 15.5),
               prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20, color: HomeEaseTheme.brand),
               suffixIcon: IconButton(
                 icon: Icon(
@@ -594,7 +520,7 @@ class _SignInScreenState extends State<SignInScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 15,
+                                fontSize: 17,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.2,
                               ),
@@ -621,7 +547,7 @@ class _SignInScreenState extends State<SignInScreen> {
           child: const Text(
             'Admin governance terminal — HomeEase Abbottabad',
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 14.5,
               color: HomeEaseTheme.muted,
               fontWeight: FontWeight.w600,
             ),
@@ -637,7 +563,7 @@ class _SignInScreenState extends State<SignInScreen> {
         const Text(
           "Don't have an account?",
           style: TextStyle(
-            fontSize: 14,
+            fontSize: 15.5,
             color: HomeEaseTheme.muted,
             fontWeight: FontWeight.w500,
           ),
@@ -655,7 +581,7 @@ class _SignInScreenState extends State<SignInScreen> {
           child: const Text(
             'Create account',
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 15.5,
               fontWeight: FontWeight.w800,
             ),
           ),

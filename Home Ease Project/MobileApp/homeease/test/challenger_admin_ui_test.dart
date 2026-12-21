@@ -254,7 +254,7 @@ void main() {
   // CHALLENGE 2: 1-TAP DEMO ADMIN LOGIN PILL & END-TO-END DASHBOARD ENTRY
   // ===========================================================================
   group('CHALLENGE 2: 1-Tap Demo Admin Login Pill & End-to-End Navigation', () {
-    testWidgets('CH-04: Tapping 1-tap Demo Admin Login pill sets role to Admin and populates credentials', (tester) async {
+    testWidgets('CH-04: Tapping Admin role tab sets role to Admin and accepts credentials without demo pill', (tester) async {
       setMobileSize(tester);
       addTearDown(() => tester.view.resetPhysicalSize());
 
@@ -270,13 +270,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Initially, household role is active
+      // Initially, household role is active and Demo Admin Login pill is removed
       expect(find.text('Sign In as Household'), findsOneWidget);
+      expect(find.text('Demo Admin Login'), findsNothing);
 
-      // Tap 1-tap "Demo Admin Login" pill
-      final demoPill = find.text('Demo Admin Login');
-      expect(demoPill, findsOneWidget);
-      await tester.tap(demoPill);
+      // Select Admin role and enter credentials
+      await tester.tap(find.text('Admin'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'admin@homeease.com');
+      await tester.enterText(find.byType(TextField).last, 'admin123');
       await tester.pumpAndSettle();
 
       // Verify email text field is populated
@@ -289,7 +291,7 @@ void main() {
       expect(find.text('Sign In as Admin'), findsOneWidget);
     });
 
-    testWidgets('CH-05: HomeEaseFlow navigates to AppStage.adminDashboard on demo admin sign in', (tester) async {
+    testWidgets('CH-05: HomeEaseFlow navigates to AppStage.adminDashboard on admin sign in', (tester) async {
       setMobileSize(tester);
       addTearDown(() => tester.view.resetPhysicalSize());
 
@@ -298,10 +300,11 @@ void main() {
       // We should now be on SignInScreen
       expect(find.byType(SignInScreen), findsOneWidget);
 
-      // Tap Demo Admin Login pill
-      final demoPill = find.text('Demo Admin Login');
-      expect(demoPill, findsOneWidget);
-      await tester.tap(demoPill);
+      // Select Admin role and enter credentials
+      await tester.tap(find.text('Admin'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'admin@homeease.com');
+      await tester.enterText(find.byType(TextField).last, 'admin123');
       await tester.pumpAndSettle();
 
       // Tap "Sign In as Admin"
@@ -330,8 +333,11 @@ void main() {
 
       await navigatePastSplashToSignIn(tester);
 
-      // Tap Demo Admin Login & sign in
-      await tester.tap(find.text('Demo Admin Login'));
+      // Select Admin role, enter credentials & sign in
+      await tester.tap(find.text('Admin'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'admin@homeease.com');
+      await tester.enterText(find.byType(TextField).last, 'admin123');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Sign In as Admin'));
       await tester.pumpAndSettle();
@@ -370,11 +376,10 @@ void main() {
 
       await navigatePastSplashToSignIn(tester);
 
-      await tester.tap(find.text('Demo Admin Login'));
+      await tester.tap(find.text('Admin'));
       await tester.pumpAndSettle();
-
-      // Wait for 2s SnackBar from Demo Admin pill to dismiss before clicking sidebar
-      await tester.pump(const Duration(seconds: 3));
+      await tester.enterText(find.byType(TextField).first, 'admin@homeease.com');
+      await tester.enterText(find.byType(TextField).last, 'admin123');
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Sign In as Admin'));
@@ -626,7 +631,7 @@ void main() {
       expect(docSize.height, greaterThanOrEqualTo(48.0));
     });
 
-    testWidgets('CH-13: SignInScreen Demo Admin Login pill meets >= 48x48dp bounds', (tester) async {
+    testWidgets('CH-13: SignInScreen Admin role tab meets >= 48dp height and Demo Admin Login pill is absent', (tester) async {
       setMobileSize(tester);
       addTearDown(() => tester.view.resetPhysicalSize());
 
@@ -642,15 +647,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final demoPillSemantics = find.byWidgetPredicate(
-        (w) => w is Semantics && (w.properties.label?.contains('Demo Admin Login') ?? false),
-      );
-      expect(demoPillSemantics, findsOneWidget);
-      final pillSize = tester.getSize(demoPillSemantics);
-      expect(pillSize.height, greaterThanOrEqualTo(48.0));
-      expect(pillSize.width, greaterThanOrEqualTo(48.0));
+      expect(find.text('Demo Admin Login'), findsNothing);
 
-      // Also check Admin role tab item
+      // Check Admin role tab item
       final adminTab = find.text('Admin');
       expect(adminTab, findsOneWidget);
       final adminTabContainer = find.ancestor(of: adminTab, matching: find.byType(AnimatedContainer)).first;

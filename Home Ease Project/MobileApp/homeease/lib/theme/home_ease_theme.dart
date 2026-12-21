@@ -208,7 +208,7 @@ class HomeEaseTheme {
       fontFamily: sansFamily,
       fontFamilyFallback: fontFallback,
       fontWeight: FontWeight.w600,
-      fontSize: 16,
+      fontSize: 17,
     );
 
     OutlineInputBorder field(Color c, [double w = 1]) => OutlineInputBorder(
@@ -218,21 +218,21 @@ class HomeEaseTheme {
 
     return base.copyWith(
       textTheme: base.textTheme.copyWith(
-        displayLarge: serif(size: 44, height: 1.05),
-        displayMedium: serif(size: 36, height: 1.08),
-        displaySmall: serif(size: 30, height: 1.1),
-        headlineLarge: serif(size: 30, height: 1.12),
-        headlineMedium: serif(size: 26, height: 1.15),
-        headlineSmall: serif(size: 22, height: 1.2),
-        titleLarge: serif(size: 20, height: 1.2),
-        titleMedium: sans(16, FontWeight.w600, onDark),
-        titleSmall: sans(14, FontWeight.w600, onDark),
-        bodyLarge: sans(15, FontWeight.w400, onDark, height: 1.5),
-        bodyMedium: sans(14, FontWeight.w400, onDarkMuted, height: 1.45),
-        bodySmall: sans(12, FontWeight.w400, onDarkMuted, height: 1.35),
-        labelLarge: sans(15, FontWeight.w600, onDark),
-        labelMedium: sans(13, FontWeight.w500, onDark),
-        labelSmall: sans(11, FontWeight.w500, onDarkMuted, ls: 0.2),
+        displayLarge: serif(size: 46, height: 1.05),
+        displayMedium: serif(size: 38, height: 1.08),
+        displaySmall: serif(size: 32, height: 1.1),
+        headlineLarge: serif(size: 32, height: 1.12),
+        headlineMedium: serif(size: 28, height: 1.15),
+        headlineSmall: serif(size: 24, height: 1.2),
+        titleLarge: serif(size: 22, height: 1.2),
+        titleMedium: sans(18, FontWeight.w600, onDark),
+        titleSmall: sans(16, FontWeight.w600, onDark),
+        bodyLarge: sans(17, FontWeight.w400, onDark, height: 1.5),
+        bodyMedium: sans(15.5, FontWeight.w400, onDarkMuted, height: 1.45),
+        bodySmall: sans(13.5, FontWeight.w400, onDarkMuted, height: 1.35),
+        labelLarge: sans(16.5, FontWeight.w600, onDark),
+        labelMedium: sans(14.5, FontWeight.w500, onDark),
+        labelSmall: sans(12.5, FontWeight.w500, onDarkMuted, ls: 0.2),
       ),
       iconTheme: const IconThemeData(color: onDark),
       appBarTheme: AppBarTheme(

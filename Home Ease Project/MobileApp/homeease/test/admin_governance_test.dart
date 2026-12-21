@@ -210,7 +210,7 @@ void main() {
       expect(find.byIcon(Icons.admin_panel_settings_rounded), findsOneWidget);
     });
 
-    testWidgets('ADM-06: SignInScreen 1-tap Demo Admin Login pill populates admin credentials', (tester) async {
+    testWidgets('ADM-06: SignInScreen hides Demo Admin Login pill and allows selecting Admin role', (tester) async {
       setMobileSize(tester);
       addTearDown(() => tester.view.resetPhysicalSize());
 
@@ -225,14 +225,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final demoAdminPill = find.text('Demo Admin Login');
-      expect(demoAdminPill, findsOneWidget);
+      expect(find.text('Demo Admin Login'), findsNothing);
 
-      await tester.ensureVisible(demoAdminPill);
-      await tester.tap(demoAdminPill);
+      final adminTab = find.text('Admin');
+      await tester.ensureVisible(adminTab);
+      await tester.tap(adminTab);
       await tester.pumpAndSettle();
 
-      expect(find.text('admin@homeease.com'), findsOneWidget);
       expect(find.text('Sign In as Admin'), findsOneWidget);
     });
 
@@ -253,10 +252,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Tap demo admin pill to populate fields
-      final demoPill = find.text('Demo Admin Login');
-      await tester.ensureVisible(demoPill);
-      await tester.tap(demoPill);
+      // Select Admin role and enter credentials
+      await tester.tap(find.text('Admin'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'admin@homeease.com');
+      await tester.enterText(find.byType(TextField).last, 'admin123');
       await tester.pumpAndSettle();
 
       // Tap primary sign in button
