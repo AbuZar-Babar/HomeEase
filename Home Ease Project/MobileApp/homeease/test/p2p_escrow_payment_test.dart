@@ -433,7 +433,7 @@ void main() {
 
       final bellContainer = find.ancestor(
         of: bellIcon,
-        matching: find.byType(Container),
+        matching: find.byType(IconButton),
       ).first;
       final size = tester.getSize(bellContainer);
       expect(size.width, greaterThanOrEqualTo(48.0));
@@ -479,7 +479,7 @@ void main() {
 
       final bellContainer = find.ancestor(
         of: bellIcon,
-        matching: find.byType(Container),
+        matching: find.byType(IconButton),
       ).first;
       final size = tester.getSize(bellContainer);
       expect(size.width, greaterThanOrEqualTo(48.0));

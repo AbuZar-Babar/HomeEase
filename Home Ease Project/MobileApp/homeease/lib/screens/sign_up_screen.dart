@@ -62,7 +62,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
   String? _cnicDocumentPath;
   String? _cnicLocalPreviewPath;
   Uint8List? _cnicPreviewBytes;
-  bool _isUploadingCnic = false;
   final TextEditingController _payoutTitleController = TextEditingController();
   final TextEditingController _payoutNumberController = TextEditingController();
   String _payoutProvider = 'EasyPaisa';
@@ -81,7 +80,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedRole = widget.initialRole.isNotEmpty ? widget.initialRole : 'Household';
+    _selectedRole =
+        widget.initialRole.isNotEmpty ? widget.initialRole : 'Household';
     _signupStep = 0;
   }
 
@@ -198,7 +198,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         icon: const Icon(Icons.check_rounded),
                         label: const Text('Confirm Pin Location'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: HomeEaseTheme.brand,
+                          backgroundColor: HomeEaseTheme.actionFill,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -272,7 +272,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ListTile(
                 leading: const CircleAvatar(
                   backgroundColor: HomeEaseTheme.mintSoft,
-                  child: Icon(Icons.camera_alt_rounded, color: HomeEaseTheme.brand),
+                  child: Icon(Icons.camera_alt_rounded,
+                      color: HomeEaseTheme.brand),
                 ),
                 title: const Text('Take Photo with Camera'),
                 onTap: () {
@@ -283,7 +284,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ListTile(
                 leading: const CircleAvatar(
                   backgroundColor: HomeEaseTheme.mintSoft,
-                  child: Icon(Icons.photo_library_rounded, color: HomeEaseTheme.brand),
+                  child: Icon(Icons.photo_library_rounded,
+                      color: HomeEaseTheme.brand),
                 ),
                 title: const Text('Choose from Gallery'),
                 onTap: () {
@@ -294,12 +296,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
               if (_avatarLocalPath != null || _avatarPreviewBytes != null)
                 ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: HomeEaseTheme.statusConflict.withValues(alpha: 0.12),
-                    child: const Icon(Icons.delete_outline_rounded, color: HomeEaseTheme.statusConflict),
+                    backgroundColor:
+                        HomeEaseTheme.statusConflict.withValues(alpha: 0.12),
+                    child: const Icon(Icons.delete_outline_rounded,
+                        color: HomeEaseTheme.statusConflict),
                   ),
                   title: const Text(
                     'Remove Selected Photo',
-                    style: TextStyle(color: HomeEaseTheme.statusConflict, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                        color: HomeEaseTheme.statusConflict,
+                        fontWeight: FontWeight.w600),
                   ),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -328,54 +334,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       _cnicLocalPreviewPath = picked.path;
       _cnicPreviewBytes = picked.bytes;
       _cnicDocumentPath = picked.path;
-      _isUploadingCnic = true;
     });
-
-    try {
-      final uploaded = await HardwareInteroperability.uploadPhotoToStorage(
-        filePath: picked.path,
-        bucket: 'verification-docs',
-        bytes: picked.bytes,
-        strictRemote: true,
-      );
-
-      if (!mounted) return;
-      setState(() {
-        _cnicDocumentPath = uploaded;
-        _isUploadingCnic = false;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Row(
-            children: [
-              Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
-              SizedBox(width: 10),
-              Text('CNIC verification document uploaded.'),
-            ],
-          ),
-          backgroundColor: HomeEaseTheme.statusVerified,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _cnicDocumentPath = null;
-        _cnicLocalPreviewPath = null;
-        _cnicPreviewBytes = null;
-        _isUploadingCnic = false;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('CNIC upload failed: $e'),
-          backgroundColor: HomeEaseTheme.statusConflict,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-      );
-    }
   }
 
   void _attachCnicDocument() {
@@ -410,9 +369,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ListTile(
                 leading: const CircleAvatar(
                   backgroundColor: HomeEaseTheme.primaryLight,
-                  child: Icon(Icons.camera_alt_rounded, color: HomeEaseTheme.brand),
+                  child: Icon(Icons.camera_alt_rounded,
+                      color: HomeEaseTheme.brand),
                 ),
-                title: const Text('Take Photo (Camera)', style: TextStyle(fontWeight: FontWeight.w600)),
+                title: const Text('Take Photo (Camera)',
+                    style: TextStyle(fontWeight: FontWeight.w600)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickCnicDocument(true);
@@ -421,9 +382,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ListTile(
                 leading: const CircleAvatar(
                   backgroundColor: HomeEaseTheme.primaryLight,
-                  child: Icon(Icons.photo_library_rounded, color: HomeEaseTheme.brand),
+                  child: Icon(Icons.photo_library_rounded,
+                      color: HomeEaseTheme.brand),
                 ),
-                title: const Text('Choose from Gallery', style: TextStyle(fontWeight: FontWeight.w600)),
+                title: const Text('Choose from Gallery',
+                    style: TextStyle(fontWeight: FontWeight.w600)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickCnicDocument(false);
@@ -443,19 +406,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final password = _passController.text;
     final isWorker = _selectedRole == 'Worker';
 
-    if (isWorker && _isUploadingCnic) {
-      HapticFeedback.heavyImpact();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Please wait for CNIC photo upload to finish.'),
-          backgroundColor: HomeEaseTheme.statusPending,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-      );
-      return;
-    }
-
     if (name.isEmpty || email.isEmpty || phone.isEmpty || password.isEmpty) {
       HapticFeedback.heavyImpact();
       ScaffoldMessenger.of(context).showSnackBar(
@@ -464,12 +414,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
             children: [
               Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
               SizedBox(width: 10),
-              Expanded(child: Text('Please fill in all basic account details.')),
+              Expanded(
+                  child: Text('Please fill in all basic account details.')),
             ],
           ),
           backgroundColor: HomeEaseTheme.statusConflict,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
       return;
@@ -488,7 +440,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ),
           backgroundColor: HomeEaseTheme.statusConflict,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
       return;
@@ -508,7 +461,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
           SnackBar(
             content: const Row(
               children: [
-                Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
+                Icon(Icons.warning_amber_rounded,
+                    color: Colors.white, size: 20),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -519,7 +473,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
             ),
             backgroundColor: HomeEaseTheme.statusConflict,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
         );
         return;
@@ -534,8 +489,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
       'email': email,
       'phone': phone,
       'password': password,
-      if (_avatarLocalPath != null && _avatarLocalPath!.isNotEmpty) 'avatarPath': _avatarLocalPath,
-      if (_avatarPreviewBytes != null && _avatarPreviewBytes!.isNotEmpty) 'avatarBytes': _avatarPreviewBytes,
+      if (_avatarLocalPath != null && _avatarLocalPath!.isNotEmpty)
+        'avatarPath': _avatarLocalPath,
+      if (_avatarPreviewBytes != null && _avatarPreviewBytes!.isNotEmpty)
+        'avatarBytes': _avatarPreviewBytes,
     };
 
     if (isWorker) {
@@ -558,12 +515,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ? _bioController.text.trim()
           : 'Dedicated service professional';
       data['cnicPath'] = _cnicDocumentPath;
-      data['cnicDocUrl'] = _cnicDocumentPath;
+      if (_cnicPreviewBytes != null) data['cnicBytes'] = _cnicPreviewBytes;
       if (_payoutNumberController.text.trim().isNotEmpty) {
         data['payoutProvider'] = _payoutProvider;
-        data['payoutAccountTitle'] = _payoutTitleController.text.trim().isNotEmpty
-            ? _payoutTitleController.text.trim()
-            : name;
+        data['payoutAccountTitle'] =
+            _payoutTitleController.text.trim().isNotEmpty
+                ? _payoutTitleController.text.trim()
+                : name;
         data['payoutAccountNumber'] = _payoutNumberController.text.trim();
       }
     }
@@ -590,7 +548,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
             final isSmall = constraints.maxWidth < 360;
             final horizontalPadding = isWide ? 32.0 : (isSmall ? 16.0 : 20.0);
 
-            return Center(
+            final splitLayout = constraints.maxWidth >= 920 && !isKeyboardOpen;
+            final formPanel = Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 520),
                 child: SingleChildScrollView(
@@ -608,9 +567,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 12),
                           child: IconButton(
-                            icon: const Icon(Icons.arrow_back_rounded, size: 22),
+                            icon:
+                                const Icon(Icons.arrow_back_rounded, size: 22),
                             color: HomeEaseTheme.brand,
-                            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                            constraints: const BoxConstraints(
+                                minWidth: 48, minHeight: 48),
                             onPressed: widget.onBack,
                             tooltip: 'Back to Sign In',
                           ),
@@ -618,21 +579,25 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       ),
 
                       // Header Hero Section
-                      _buildHeaderHero(isWorker, isSmall),
-                      const SizedBox(height: 22),
+                      if (!splitLayout) ...[
+                        _buildHeaderHero(isWorker, isSmall),
+                        const SizedBox(height: 22),
+                      ],
 
                       // Role Switcher Tabs
                       _buildRoleSelector()
                           .animate()
                           .fadeIn(duration: 400.ms, delay: 100.ms)
-                          .slideY(begin: 0.1, end: 0, curve: Curves.easeOutCubic),
+                          .slideY(
+                              begin: 0.1, end: 0, curve: Curves.easeOutCubic),
                       const SizedBox(height: 18),
 
                       // Main Sign Up Form Card
                       _buildFormCard(isWorker, isWide)
                           .animate()
                           .fadeIn(duration: 450.ms, delay: 200.ms)
-                          .slideY(begin: 0.12, end: 0, curve: Curves.easeOutCubic),
+                          .slideY(
+                              begin: 0.12, end: 0, curve: Curves.easeOutCubic),
                       const SizedBox(height: 20),
 
                       // Footer "Already have an account? Sign in"
@@ -641,6 +606,37 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           .fadeIn(duration: 400.ms, delay: 300.ms),
                     ],
                   ),
+                ),
+              ),
+            );
+            if (!splitLayout) return formPanel;
+            final colors = Theme.of(context).colorScheme;
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1100),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: colors.surfaceContainerHigh,
+                            borderRadius: BorderRadius.circular(28),
+                            border: Border.all(color: colors.outlineVariant),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(48),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: _buildHeaderHero(isWorker, isSmall),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(child: formPanel),
+                  ],
                 ),
               ),
             );
@@ -676,7 +672,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           'Create Your Account',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: isSmall ? 23 : 26,
+            fontSize: isSmall ? 28 : 36,
             fontWeight: FontWeight.w800,
             color: HomeEaseTheme.text,
             letterSpacing: -0.5,
@@ -720,7 +716,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
           Expanded(
             child: _buildRoleTabItem(
               title: 'Household',
-              subtitle: 'Request services',
               icon: Icons.home_rounded,
               isSelected: _selectedRole == 'Household',
               onTap: () {
@@ -738,7 +733,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
           Expanded(
             child: _buildRoleTabItem(
               title: 'Worker',
-              subtitle: 'Offer services',
               icon: Icons.handyman_rounded,
               isSelected: _selectedRole == 'Worker',
               onTap: () {
@@ -759,61 +753,33 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   Widget _buildRoleTabItem({
     required String title,
-    required String subtitle,
     required IconData icon,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return AnimatedScaleTap(
-      onTap: onTap,
-      scaleFactor: 0.96,
-      borderRadius: BorderRadius.circular(14),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? HomeEaseTheme.brand : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: isSelected ? HomeEaseTheme.brandGlow : [],
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      selected: isSelected,
+      child: OutlinedButton(
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: isSelected ? colors.secondaryContainer : null,
+          foregroundColor:
+              isSelected ? colors.onSecondaryContainer : colors.onSurface,
+          side: BorderSide(
+            color: isSelected ? colors.primary : colors.outlineVariant,
+          ),
+          minimumSize: const Size(48, 72),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 20,
-              color: isSelected ? Colors.white : HomeEaseTheme.muted,
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: isSelected ? Colors.white : HomeEaseTheme.text,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w500,
-                      color: isSelected ? Colors.white.withValues(alpha: 0.8) : HomeEaseTheme.muted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            Icon(icon, size: 20),
+            const SizedBox(height: 6),
+            Text(title, textAlign: TextAlign.center),
           ],
         ),
       ),
@@ -834,7 +800,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
         children: [
           // Basic Info Header
           Text(
-            (isWorker && _signupStep == 1) ? 'Work Details' : 'Basic Information',
+            (isWorker && _signupStep == 1)
+                ? 'Work Details'
+                : 'Basic Information',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
@@ -853,26 +821,34 @@ class _SignUpScreenState extends State<SignUpScreen> {
             const SizedBox(height: 18),
           ],
           AnimatedSwitcher(
-            duration: HomeEaseMotion.duration(context, const Duration(milliseconds: 300)),
+            duration: HomeEaseMotion.duration(
+                context, const Duration(milliseconds: 300)),
             switchInCurve: HomeEaseTheme.curveEmphasized,
             layoutBuilder: (current, previous) => Stack(
               alignment: Alignment.topCenter,
               children: [...previous, if (current != null) current],
             ),
             transitionBuilder: (child, animation) {
-              final incoming = child.key == ValueKey('signup-step-${isWorker ? _signupStep : 0}');
+              final incoming = child.key ==
+                  ValueKey('signup-step-${isWorker ? _signupStep : 0}');
               final dx = (_signupForward ? 0.12 : -0.12) * (incoming ? 1 : -1);
               return FadeTransition(
                 opacity: animation,
                 child: SlideTransition(
-                  position: Tween<Offset>(begin: Offset(dx, 0), end: Offset.zero).animate(animation),
+                  position:
+                      Tween<Offset>(begin: Offset(dx, 0), end: Offset.zero)
+                          .animate(animation),
                   child: child,
                 ),
               );
             },
             child: (isWorker && _signupStep == 1)
-                ? KeyedSubtree(key: const ValueKey('signup-step-1'), child: _buildWorkerDetailsSection(isWide))
-                : KeyedSubtree(key: const ValueKey('signup-step-0'), child: _buildBasicFields()),
+                ? KeyedSubtree(
+                    key: const ValueKey('signup-step-1'),
+                    child: _buildWorkerDetailsSection(isWide))
+                : KeyedSubtree(
+                    key: const ValueKey('signup-step-0'),
+                    child: _buildBasicFields()),
           ),
 
           const SizedBox(height: 24),
@@ -919,7 +895,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         children: [
                           Text(
                             isWorker
-                                ? (_signupStep == 0 ? 'Next: Work details' : 'Register as Worker')
+                                ? (_signupStep == 0
+                                    ? 'Next: Work details'
+                                    : 'Register as Worker')
                                 : 'Create Household Account',
                             style: const TextStyle(
                               color: Colors.white,
@@ -929,7 +907,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
+                          const Icon(Icons.arrow_forward_rounded,
+                              color: Colors.white, size: 18),
                         ],
                       ),
               ),
@@ -958,14 +937,22 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     decoration: BoxDecoration(
                       color: HomeEaseTheme.mintSoft,
                       shape: BoxShape.circle,
-                      border: Border.all(color: HomeEaseTheme.brand.withValues(alpha: 0.35), width: 1.5),
+                      border: Border.all(
+                          color: HomeEaseTheme.brand.withValues(alpha: 0.35),
+                          width: 1.5),
                     ),
                     clipBehavior: Clip.antiAlias,
-                    child: (_avatarPreviewBytes != null && _avatarPreviewBytes!.isNotEmpty)
+                    child: (_avatarPreviewBytes != null &&
+                            _avatarPreviewBytes!.isNotEmpty)
                         ? Image.memory(_avatarPreviewBytes!, fit: BoxFit.cover)
-                        : (!kIsWeb && _avatarLocalPath != null && _avatarLocalPath!.isNotEmpty && File(_avatarLocalPath!).existsSync())
-                            ? Image.file(File(_avatarLocalPath!), fit: BoxFit.cover)
-                            : const Icon(Icons.person_rounded, color: HomeEaseTheme.brand, size: 30),
+                        : (!kIsWeb &&
+                                _avatarLocalPath != null &&
+                                _avatarLocalPath!.isNotEmpty &&
+                                File(_avatarLocalPath!).existsSync())
+                            ? Image.file(File(_avatarLocalPath!),
+                                fit: BoxFit.cover)
+                            : const Icon(Icons.person_rounded,
+                                color: HomeEaseTheme.brand, size: 30),
                   ),
                   Positioned(
                     bottom: -2,
@@ -978,7 +965,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white, width: 1.5),
                       ),
-                      child: const Icon(Icons.camera_alt_rounded, size: 12, color: Colors.white),
+                      child: const Icon(Icons.camera_alt_rounded,
+                          size: 12, color: Colors.white),
                     ),
                   ),
                 ],
@@ -1002,7 +990,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     _avatarLocalPath != null
                         ? 'Photo selected — tap to change or remove'
                         : 'Add a clear photo so households & workers recognize you',
-                    style: const TextStyle(fontSize: 11.5, color: HomeEaseTheme.muted),
+                    style: const TextStyle(
+                        fontSize: 11.5, color: HomeEaseTheme.muted),
                   ),
                 ],
               ),
@@ -1045,7 +1034,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
         // Password
         _buildPasswordField(),
-
       ],
     );
   }
@@ -1078,14 +1066,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
+              const Icon(Icons.warning_amber_rounded,
+                  color: Colors.white, size: 20),
               const SizedBox(width: 10),
               Expanded(child: Text(problem)),
             ],
           ),
           backgroundColor: HomeEaseTheme.statusConflict,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
       return;
@@ -1097,10 +1087,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         Row(
           children: const [
-            Icon(Icons.workspace_premium_rounded, size: 18, color: HomeEaseTheme.brand),
+            Icon(Icons.workspace_premium_rounded,
+                size: 18, color: HomeEaseTheme.brand),
             SizedBox(width: 8),
             Text(
               'Professional Profile',
@@ -1127,24 +1117,32 @@ class _SignUpScreenState extends State<SignUpScreen> {
         DropdownButtonFormField<String>(
           initialValue: _selectedCategory,
           dropdownColor: HomeEaseTheme.surface,
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: HomeEaseTheme.brand),
-          style: const TextStyle(fontSize: 14.5, color: HomeEaseTheme.text, fontWeight: FontWeight.w600),
+          icon: const Icon(Icons.keyboard_arrow_down_rounded,
+              color: HomeEaseTheme.brand),
+          style: const TextStyle(
+              fontSize: 14.5,
+              color: HomeEaseTheme.text,
+              fontWeight: FontWeight.w600),
           decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.handyman_outlined, size: 20, color: HomeEaseTheme.brand),
+            prefixIcon: const Icon(Icons.handyman_outlined,
+                size: 20, color: HomeEaseTheme.brand),
             filled: true,
             fillColor: HomeEaseTheme.card.withValues(alpha: 0.5),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide(color: HomeEaseTheme.outline),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
+              borderSide: BorderSide(
+                  color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: HomeEaseTheme.brand, width: 2),
+              borderSide:
+                  const BorderSide(color: HomeEaseTheme.brand, width: 2),
             ),
           ),
           items: _serviceCategories.map((cat) {
@@ -1312,8 +1310,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide:
-                  BorderSide(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
+              borderSide: BorderSide(
+                  color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
             ),
           ),
           items: const ['EasyPaisa', 'JazzCash', 'Bank Transfer']
@@ -1401,16 +1399,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: HomeEaseTheme.statusVerified.withValues(alpha: 0.15),
+                            color: HomeEaseTheme.statusVerified
+                                .withValues(alpha: 0.15),
                             shape: BoxShape.circle,
                           ),
-                          child: _isUploadingCnic
-                              ? const SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Icon(Icons.check_circle_rounded, color: HomeEaseTheme.statusVerified, size: 22),
+                          child: const Icon(Icons.check_circle_rounded,
+                              color: HomeEaseTheme.statusVerified, size: 22),
                         ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -1428,14 +1422,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             ),
                             Text(
                               _cnicDocumentPath!,
-                              style: const TextStyle(fontSize: 11, color: HomeEaseTheme.muted),
+                              style: const TextStyle(
+                                  fontSize: 11, color: HomeEaseTheme.muted),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ],
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close_rounded, size: 20, color: HomeEaseTheme.muted),
+                        icon: const Icon(Icons.close_rounded,
+                            size: 20, color: HomeEaseTheme.muted),
                         onPressed: () {
                           setState(() {
                             _cnicDocumentPath = null;
@@ -1454,7 +1450,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           color: HomeEaseTheme.primaryLight,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.cloud_upload_outlined, color: HomeEaseTheme.brand, size: 22),
+                        child: const Icon(Icons.cloud_upload_outlined,
+                            color: HomeEaseTheme.brand, size: 22),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -1473,7 +1470,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             SizedBox(height: 2),
                             Text(
                               'Required for verification badge and job eligibility',
-                              style: TextStyle(fontSize: 11, color: HomeEaseTheme.muted),
+                              style: TextStyle(
+                                  fontSize: 11, color: HomeEaseTheme.muted),
                             ),
                           ],
                         ),
@@ -1515,22 +1513,26 @@ class _SignUpScreenState extends State<SignUpScreen> {
           style: const TextStyle(fontSize: 14.5, color: HomeEaseTheme.text),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: HomeEaseTheme.muted, fontSize: 14),
+            hintStyle:
+                const TextStyle(color: HomeEaseTheme.muted, fontSize: 14),
             prefixIcon: Icon(icon, size: 20, color: HomeEaseTheme.brand),
             filled: true,
             fillColor: HomeEaseTheme.card.withValues(alpha: 0.5),
-            contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: maxLines > 1 ? 14 : 14),
+            contentPadding: EdgeInsets.symmetric(
+                horizontal: 16, vertical: maxLines > 1 ? 14 : 14),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide(color: HomeEaseTheme.outline),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
+              borderSide: BorderSide(
+                  color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: HomeEaseTheme.brand, width: 2),
+              borderSide:
+                  const BorderSide(color: HomeEaseTheme.brand, width: 2),
             ),
           ),
         ),
@@ -1558,11 +1560,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
           style: const TextStyle(fontSize: 14.5, color: HomeEaseTheme.text),
           decoration: InputDecoration(
             hintText: 'At least 6 characters',
-            hintStyle: const TextStyle(color: HomeEaseTheme.muted, fontSize: 14),
-            prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20, color: HomeEaseTheme.brand),
+            hintStyle:
+                const TextStyle(color: HomeEaseTheme.muted, fontSize: 14),
+            prefixIcon: const Icon(Icons.lock_outline_rounded,
+                size: 20, color: HomeEaseTheme.brand),
             suffixIcon: IconButton(
               icon: Icon(
-                _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                _obscurePassword
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
                 size: 20,
                 color: HomeEaseTheme.muted,
               ),
@@ -1573,18 +1579,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
             ),
             filled: true,
             fillColor: HomeEaseTheme.card.withValues(alpha: 0.5),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide(color: HomeEaseTheme.outline),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
+              borderSide: BorderSide(
+                  color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: HomeEaseTheme.brand, width: 2),
+              borderSide:
+                  const BorderSide(color: HomeEaseTheme.brand, width: 2),
             ),
           ),
         ),

@@ -235,71 +235,28 @@ class _NotificationModalSheetState extends State<NotificationModalSheet> {
                         ),
                       ),
 
-                      // Mark All Read Button (>= 48x48dp)
                       if (allNotifications.any((n) => !n.isRead))
-                        Semantics(
-                          button: true,
-                          label: isUrdu ? 'تمام پڑھ لی گئیں' : 'Mark all read',
-                          child: InkWell(
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              _service.markAllAsRead();
-                            },
-                            borderRadius: BorderRadius.circular(12),
-                            child: Container(
-                              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
-                              child: const Icon(
-                                Icons.done_all_rounded,
-                                color: HomeEaseTheme.brand,
-                                size: 22,
-                              ),
-                            ),
-                          ),
+                        IconButton(
+                          tooltip: isUrdu ? 'تمام پڑھ لی گئیں' : 'Mark all read',
+                          onPressed: () {
+                            HapticFeedback.lightImpact();
+                            _service.markAllAsRead();
+                          },
+                          icon: const Icon(Icons.done_all_rounded, color: HomeEaseTheme.brand),
                         ),
-
-                      // Clear All Button (>= 48x48dp)
                       if (allNotifications.isNotEmpty)
-                        Semantics(
-                          button: true,
-                          label: isUrdu ? 'تمام صاف کریں' : 'Clear all',
-                          child: InkWell(
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              _service.clearAll();
-                            },
-                            borderRadius: BorderRadius.circular(12),
-                            child: Container(
-                              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
-                              child: const Icon(
-                                Icons.delete_sweep_rounded,
-                                color: HomeEaseTheme.muted,
-                                size: 22,
-                              ),
-                            ),
-                          ),
+                        IconButton(
+                          tooltip: isUrdu ? 'تمام صاف کریں' : 'Clear all',
+                          onPressed: () {
+                            HapticFeedback.lightImpact();
+                            _service.clearAll();
+                          },
+                          icon: const Icon(Icons.delete_sweep_outlined),
                         ),
-
-                      // Close Button (>= 48x48dp)
-                      Semantics(
-                        button: true,
-                        label: isUrdu ? 'بند کریں' : 'Close',
-                        child: InkWell(
-                          onTap: () => Navigator.of(context).pop(),
-                          borderRadius: BorderRadius.circular(12),
-                          child: Container(
-                            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                            alignment: Alignment.center,
-                            child: const Icon(
-                              Icons.close_rounded,
-                              color: HomeEaseTheme.textSecondary,
-                              size: 22,
-                            ),
-                          ),
-                        ),
+                      IconButton(
+                        tooltip: isUrdu ? 'بند کریں' : 'Close',
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.close_rounded),
                       ),
                     ],
                   ),

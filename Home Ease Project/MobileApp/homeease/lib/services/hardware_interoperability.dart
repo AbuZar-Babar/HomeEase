@@ -160,8 +160,63 @@ class HardwareInteroperability {
     return (extension: '.jpg', contentType: 'image/jpeg');
   }
 
+  static const privatePhotoBuckets = {
+    'verification-docs', 'receipts', 'disputes', 'chat-attachments',
+  };
+
+  // Old records contain public URLs. Only accept URLs from our Storage origin.
+  static ({String bucket, String path})? privatePhotoReference(
+    String reference, {String? storageUrl}
+  ) {
+    final uri = Uri.tryParse(reference);
+    if (uri == null) return null;
+    var parts = uri.pathSegments;
+    if (uri.hasScheme) {
+      final endpoint = Uri.tryParse(storageUrl ?? '');
+      if (endpoint == null || !endpoint.hasAuthority || !uri.hasAuthority ||
+          uri.origin != endpoint.origin ||
+          parts.length < 6 ||
+          parts.take(4).join('/') != 'storage/v1/object/public') {
+        return null;
+      }
+      parts = parts.skip(4).toList();
+    } else if (uri.hasAuthority || reference.startsWith('/')) {
+      return null;
+    }
+    if (parts.length < 2 || !privatePhotoBuckets.contains(parts.first) ||
+        parts.any((part) => part.isEmpty || part == '.' || part == '..' ||
+            part.contains('/') || part.contains(String.fromCharCode(92)))) {
+      return null;
+    }
+    return (bucket: parts.first, path: parts.skip(1).join('/'));
+  }
+
+  static SupabaseClient? get _storageClient {
+    try {
+      return Supabase.instance.client;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static bool isPrivatePhoto(String reference) => privatePhotoReference(
+      reference, storageUrl: _storageClient?.storage.url) != null;
+
+  /// Resolves an attachment for display. Store the object reference in the database.
+  static Future<String?> resolvePrivatePhoto(String reference) async {
+    final client = _storageClient;
+    if (client == null || client.auth.currentSession == null) return null;
+    final object = privatePhotoReference(reference, storageUrl: client.storage.url);
+    if (object == null) return null;
+    try {
+      return await client.storage.from(object.bucket).createSignedUrl(object.path, 60);
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Uploads a photo to a Supabase Storage bucket using raw bytes (or File fallback on native).
-  /// Returns the public HTTPS URL on success, or '' when [strictRemote] is true and upload fails.
+  /// Returns a Storage reference for private photos, a public URL for avatars, or '' when [strictRemote] is true and upload fails.
   static Future<String> uploadPhotoToStorage({
     required String filePath,
     required String bucket,
@@ -169,63 +224,45 @@ class HardwareInteroperability {
     bool strictRemote = false,
     SupabaseClient? customClient,
   }) async {
-    SupabaseClient? client = customClient;
-    if (client == null) {
-      try {
-        client = Supabase.instance.client;
-      } catch (_) {
-        client = null;
-      }
-    }
+    final client = customClient ?? _storageClient;
+    if (client == null) return filePath;
 
-    if (client == null) {
-      debugPrint('Supabase client unavailable.');
-      return filePath;
-    }
+    final isPrivate = privatePhotoBuckets.contains(bucket);
+    final userId = client.auth.currentSession?.user.id;
+    if (isPrivate && userId == null) return '';
 
     try {
       Uint8List? payload = bytes;
       if (payload == null && !kIsWeb) {
         final file = File(filePath);
         if (!await file.exists()) {
-          debugPrint('Local file does not exist at $filePath');
-          return strictRemote ? '' : filePath;
+          debugPrint('Local photo file does not exist.');
+          return (strictRemote || isPrivate) ? '' : filePath;
         }
         payload = await file.readAsBytes();
       }
       if (payload == null || payload.isEmpty) {
-        debugPrint('Image bytes unavailable for $filePath');
-        return strictRemote ? '' : filePath;
+        debugPrint('Photo bytes unavailable.');
+        return (strictRemote || isPrivate) ? '' : filePath;
       }
 
       final detected = _detectImageType(payload, filePath);
-      final rawName = Uri.tryParse(filePath)?.pathSegments.lastOrNull ?? 'upload${detected.extension}';
-      var safeName = rawName.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
-      final lowerSafe = safeName.toLowerCase();
-      if (!lowerSafe.endsWith('.jpg') &&
-          !lowerSafe.endsWith('.jpeg') &&
-          !lowerSafe.endsWith('.png') &&
-          !lowerSafe.endsWith('.webp') &&
-          !lowerSafe.endsWith('.gif')) {
-        safeName = '$safeName${detected.extension}';
-      }
-      final fileName = '${DateTime.now().millisecondsSinceEpoch}_$safeName';
-
+      final fileName = '${DateTime.now().microsecondsSinceEpoch}${detected.extension}';
+      final objectPath = isPrivate ? '$userId/$fileName' : fileName;
       await client.storage.from(bucket).uploadBinary(
-            fileName,
+            objectPath,
             payload,
             fileOptions: FileOptions(
-              upsert: true,
+              upsert: !isPrivate,
               contentType: detected.contentType,
             ),
           );
 
-      final publicUrl = client.storage.from(bucket).getPublicUrl(fileName);
-      debugPrint('Uploaded to Supabase Storage: $publicUrl');
-      return publicUrl.isNotEmpty ? publicUrl : (strictRemote ? '' : '$bucket/$fileName');
+      if (isPrivate) return '$bucket/$objectPath';
+      return client.storage.from(bucket).getPublicUrl(objectPath);
     } catch (e) {
-      debugPrint('HardwareInteroperability.uploadPhotoToStorage error: $e');
-      return strictRemote ? '' : filePath;
+      debugPrint('Photo upload failed for $bucket.');
+      return (strictRemote || isPrivate) ? '' : filePath;
     }
   }
 }

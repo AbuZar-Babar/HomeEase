@@ -309,8 +309,15 @@ void main() {
       });
 
       await HttpOverrides.runZoned(() async {
+        const userId = '00000000-0000-0000-0000-000000000101';
         final client = SupabaseClient('https://mock.supabase.co', 'mock-anon');
-        final url = await HardwareInteroperability.uploadPhotoToStorage(
+        addTearDown(client.dispose);
+        await client.auth.recoverSession(jsonEncode({
+          'access_token': 'mock-test-session',
+          'token_type': 'bearer',
+          'user': {'id': userId},
+        }));
+        final reference = await HardwareInteroperability.uploadPhotoToStorage(
           filePath: 'blob:http://localhost:3000/3ed8c2dc-131f-4710-8d59-e471fa887497',
           bucket: 'disputes',
           bytes: Uint8List.fromList(_png1x1),
@@ -318,11 +325,11 @@ void main() {
           customClient: client,
         );
 
-        expect(url, contains('/storage/v1/object/public/disputes/'));
-        expect(url, endsWith('.png'));
+        expect(reference, startsWith('disputes/$userId/'));
+        expect(reference, endsWith('.png'));
 
         final uploadReq = overrides.recorded.first;
-        expect(uploadReq.uri.path, endsWith('.png'));
+        expect(uploadReq.uri.path, '/storage/v1/object/$reference');
         final multipartBody = utf8.decode(uploadReq.bodyBytes, allowMalformed: true);
         expect(multipartBody.toLowerCase(), contains('image/png'));
       }, createHttpClient: overrides.createHttpClient);

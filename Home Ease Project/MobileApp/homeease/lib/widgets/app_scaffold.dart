@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../services/localization_service.dart';
 import '../theme/home_ease_theme.dart';
-import 'animated_scale_button.dart';
+import 'home_ease_widgets.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 class AppScaffold extends StatelessWidget {
@@ -42,7 +42,9 @@ class AppScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final hasTopBar = (onBack == null && leading == null) &&
-        (roleBadge != null || onOpenNotifications != null || onToggleLanguage != null);
+        (roleBadge != null ||
+            onOpenNotifications != null ||
+            onToggleLanguage != null);
 
     return Directionality(
       textDirection: LocalizationService.direction,
@@ -55,7 +57,7 @@ class AppScaffold extends StatelessWidget {
               child: Center(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxWidth: constraints.maxWidth > 540 ? 480 : constraints.maxWidth,
+                    maxWidth: 760,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,24 +82,30 @@ class AppScaffold extends StatelessWidget {
                           trailing: trailing,
                           onLogout: onLogout,
                         ),
-
                       if (title != null) ...[
-                        SizedBox(height: (onBack == null && leading == null && !hasTopBar) ? 0 : 16),
+                        SizedBox(
+                            height: (onBack == null &&
+                                    leading == null &&
+                                    !hasTopBar)
+                                ? 0
+                                : 16),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: Text(
-                                title!,
-                                style: HomeEaseTheme.serif(size: 28, height: 1.15),
+                              child: Semantics(
+                                header: true,
+                                child: Text(title!,
+                                    style: theme.textTheme.headlineLarge),
                               ),
                             ),
                             if (onBack == null && !hasTopBar) ...[
                               if (trailing != null) trailing!,
                               if (onLogout != null)
                                 IconButton(
-                                  icon: const Icon(Icons.logout_rounded, color: HomeEaseTheme.onDarkMuted),
+                                  icon: const Icon(Icons.logout_rounded,
+                                      color: HomeEaseTheme.onDarkMuted),
                                   tooltip: 'Logout',
                                   onPressed: onLogout,
                                 ),
@@ -120,82 +128,6 @@ class AppScaffold extends StatelessWidget {
                     ],
                   ),
                 ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Round icon button on a dark tonal fill (48dp target), used by headers.
-class _RoundIconButton extends StatelessWidget {
-  const _RoundIconButton({
-    required this.icon,
-    required this.semanticLabel,
-    required this.onTap,
-    this.badgeCount = 0,
-    this.iconColor = HomeEaseTheme.onDark,
-  });
-
-  final IconData icon;
-  final String semanticLabel;
-  final VoidCallback onTap;
-  final int badgeCount;
-  final Color iconColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: semanticLabel,
-      button: true,
-      excludeSemantics: true,
-      child: PressScale(
-        child: Material(
-          color: HomeEaseTheme.surface,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: () {
-              HapticFeedback.lightImpact();
-              onTap();
-            },
-            child: Container(
-              width: 48,
-              height: 48,
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              child: Stack(
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
-                children: [
-                  Icon(icon, color: iconColor, size: 21),
-                  if (badgeCount > 0)
-                    Positioned(
-                      right: 6,
-                      top: 6,
-                      child: Container(
-                        constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: HomeEaseTheme.coral,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: HomeEaseTheme.surface, width: 1.5),
-                        ),
-                        child: Center(
-                          child: Text(
-                            badgeCount > 9 ? '9+' : '$badgeCount',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              height: 1.0,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
               ),
             ),
           ),
@@ -228,7 +160,7 @@ class _TopAppBar extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 14),
       child: Row(
         children: [
-          // Brand icon + wordmark, like the video's "Welcome back" row.
+          // Brand and account role.
           Container(
             width: 44,
             height: 44,
@@ -270,9 +202,11 @@ class _TopAppBar extends StatelessWidget {
           const SizedBox(width: 6),
           if (onOpenNotifications != null) ...[
             const SizedBox(width: 8),
-            _RoundIconButton(
+            HomeEaseIconButton(
               icon: Icons.notifications_none_rounded,
-              semanticLabel: unreadCount > 0 ? 'Notifications, $unreadCount unread' : 'Notifications',
+              semanticLabel: unreadCount > 0
+                  ? 'Notifications, $unreadCount unread'
+                  : 'Notifications',
               badgeCount: unreadCount,
               onTap: onOpenNotifications!,
             ),
@@ -282,7 +216,7 @@ class _TopAppBar extends StatelessWidget {
             const SizedBox(width: 8),
             Tooltip(
               message: LocalizationService.isUrdu ? 'مزید' : 'Menu',
-              child: _RoundIconButton(
+              child: HomeEaseIconButton(
                 icon: Icons.more_horiz_rounded,
                 semanticLabel: LocalizationService.isUrdu ? 'مینو' : 'Menu',
                 onTap: () => _openMenu(context),
@@ -321,16 +255,20 @@ class _TopAppBar extends StatelessWidget {
               ),
               if (onToggleLanguage != null)
                 ListTile(
-                  leading: const Icon(Icons.translate_rounded, color: HomeEaseTheme.onDark),
+                  leading: const Icon(Icons.translate_rounded,
+                      color: HomeEaseTheme.onDark),
                   title: Text(
                     isUrdu ? 'Switch to English' : 'اردو میں دیکھیں',
-                    style: const TextStyle(color: HomeEaseTheme.onDark, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                        color: HomeEaseTheme.onDark,
+                        fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
                     isUrdu ? 'زبان' : 'Language',
                     style: const TextStyle(color: HomeEaseTheme.onDarkMuted),
                   ),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
                   onTap: () {
                     Navigator.of(sheet).pop();
                     HapticFeedback.lightImpact();
@@ -339,12 +277,16 @@ class _TopAppBar extends StatelessWidget {
                 ),
               if (onLogout != null)
                 ListTile(
-                  leading: const Icon(Icons.logout_rounded, color: HomeEaseTheme.coral),
+                  leading: const Icon(Icons.logout_rounded,
+                      color: HomeEaseTheme.coral),
                   title: Text(
                     isUrdu ? 'لاگ آؤٹ' : 'Logout',
-                    style: const TextStyle(color: HomeEaseTheme.coral, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                        color: HomeEaseTheme.coral,
+                        fontWeight: FontWeight.w600),
                   ),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
                   onTap: () {
                     Navigator.of(sheet).pop();
                     onLogout!();
@@ -376,12 +318,12 @@ class _BackHeader extends StatelessWidget {
         : Icons.arrow_back_rounded;
     return Row(
       children: [
-        _RoundIconButton(icon: back, semanticLabel: 'Back', onTap: onBack),
+        HomeEaseIconButton(icon: back, semanticLabel: 'Back', onTap: onBack),
         const Spacer(),
         if (trailing != null) trailing!,
         if (onLogout != null) ...[
           const SizedBox(width: 8),
-          _RoundIconButton(
+          HomeEaseIconButton(
             icon: Icons.logout_rounded,
             semanticLabel: 'Logout',
             iconColor: HomeEaseTheme.onDarkMuted,
@@ -389,13 +331,14 @@ class _BackHeader extends StatelessWidget {
           ),
         ],
       ],
-    ).animate().fadeIn(duration: 200.ms).slideX(begin: -0.05, end: 0, curve: Curves.easeOutCubic);
+    )
+        .animate()
+        .fadeIn(duration: 200.ms)
+        .slideX(begin: -0.05, end: 0, curve: Curves.easeOutCubic);
   }
 }
 
-/// Floating pill bottom nav (VibeMove style): icon-only items, the active one
-/// sits in a solid coral circle that slides between tabs. Labels stay
-/// available to screen readers via [Semantics] and to mouse users via tooltips.
+/// Main app destinations with visible labels and unread counts.
 class HomeEaseBottomNav extends StatelessWidget {
   const HomeEaseBottomNav({
     super.key,
@@ -412,16 +355,19 @@ class HomeEaseBottomNav extends StatelessWidget {
   final int unreadCount;
   final int unreadChatCount;
 
-  static const double _barHeight = 68;
-  static const double _bubble = 52;
-
   @override
   Widget build(BuildContext context) {
     final isUrdu = LocalizationService.isUrdu;
 
     final householdItems = [
-      _NavItemData(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: isUrdu ? 'ہوم' : 'Home'),
-      _NavItemData(icon: Icons.post_add_outlined, activeIcon: Icons.post_add_rounded, label: isUrdu ? 'ملازمتیں' : 'Jobs'),
+      _NavItemData(
+          icon: Icons.home_outlined,
+          activeIcon: Icons.home_rounded,
+          label: isUrdu ? 'ہوم' : 'Home'),
+      _NavItemData(
+          icon: Icons.post_add_outlined,
+          activeIcon: Icons.post_add_rounded,
+          label: isUrdu ? 'ملازمتیں' : 'Jobs'),
       _NavItemData(
         icon: Icons.calendar_today_outlined,
         activeIcon: Icons.calendar_month_rounded,
@@ -465,128 +411,51 @@ class HomeEaseBottomNav extends StatelessWidget {
     final items = isWorker ? workerItems : householdItems;
     final selected = currentIndex.clamp(0, items.length - 1);
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final slide = reduceMotion ? Duration.zero : const Duration(milliseconds: 320);
+    final scheme = Theme.of(context).colorScheme;
 
-    return ColoredBox(
-      color: HomeEaseTheme.background,
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: 12),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-          child: Container(
-            height: _barHeight,
-            decoration: BoxDecoration(
-              color: HomeEaseTheme.surface,
-              borderRadius: BorderRadius.circular(_barHeight / 2),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final slot = constraints.maxWidth / items.length;
-                final bubble = slot < _bubble ? slot : _bubble;
-                return Stack(
-                  children: [
-                    AnimatedPositionedDirectional(
-                      duration: slide,
-                      curve: HomeEaseTheme.curveEmphasized,
-                      start: slot * selected + (slot - bubble) / 2,
-                      top: (_barHeight - bubble) / 2,
-                      width: bubble,
-                      height: bubble,
-                      child: const DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: HomeEaseTheme.coral,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                    Row(
-                      children: List.generate(items.length, (index) {
-                        final item = items[index];
-                        final isSelected = index == selected;
-                        final showNotifBadge = !isSelected &&
-                            unreadCount > 0 &&
-                            ((!isWorker && index == 2) || (isWorker && index == 0));
-                        final showChatBadge = !isSelected && unreadChatCount > 0 && index == 3;
+    Widget destinationIcon(IconData icon, int count) {
+      if (count <= 0) return Icon(icon);
+      return Badge.count(
+        count: count,
+        backgroundColor: HomeEaseTheme.actionFill,
+        textColor: Colors.white,
+        child: Icon(icon),
+      );
+    }
 
-                        return SizedBox(
-                          width: slot,
-                          height: _barHeight,
-                          child: Semantics(
-                            label: item.label,
-                            selected: isSelected,
-                            button: true,
-                            excludeSemantics: true,
-                            child: Tooltip(
-                              message: item.label,
-                              excludeFromSemantics: true,
-                              child: InkResponse(
-                                onTap: () {
-                                  HapticFeedback.selectionClick();
-                                  onTap(index);
-                                },
-                                radius: bubble / 2,
-                                child: Center(
-                                  child: Stack(
-                                    clipBehavior: Clip.none,
-                                    alignment: Alignment.center,
-                                    children: [
-                                      AnimatedSwitcher(
-                                        duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 200),
-                                        child: Icon(
-                                          isSelected ? item.activeIcon : item.icon,
-                                          key: ValueKey(isSelected),
-                                          color: isSelected ? Colors.white : HomeEaseTheme.onDarkMuted,
-                                          size: 22,
-                                        ),
-                                      ),
-                                      if (showChatBadge)
-                                        Positioned(
-                                          top: -6,
-                                          right: -9,
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                            decoration: BoxDecoration(
-                                              color: HomeEaseTheme.coral,
-                                              borderRadius: BorderRadius.circular(10),
-                                            ),
-                                            child: Text(
-                                              unreadChatCount > 9 ? '9+' : '$unreadChatCount',
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 9.5,
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                            ),
-                                          ),
-                                        )
-                                      else if (showNotifBadge)
-                                        Positioned(
-                                          top: -2,
-                                          right: -3,
-                                          child: Container(
-                                            width: 8,
-                                            height: 8,
-                                            decoration: const BoxDecoration(
-                                              color: HomeEaseTheme.coral,
-                                              shape: BoxShape.circle,
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                    ),
-                  ],
-                );
-              },
-            ),
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: HomeEaseTheme.surface,
+        border: Border(top: BorderSide(color: HomeEaseTheme.hairline)),
+      ),
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: NavigationBar(
+            height: 76,
+            animationDuration:
+                reduceMotion ? Duration.zero : HomeEaseTheme.animNormal,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+            selectedIndex: selected,
+            onDestinationSelected: (index) {
+              HapticFeedback.selectionClick();
+              onTap(index);
+            },
+            destinations: [
+              for (final (index, item) in items.indexed)
+                NavigationDestination(
+                  icon: destinationIcon(
+                      item.icon,
+                      index == 3
+                          ? unreadChatCount
+                          : index == (isWorker ? 0 : 2)
+                              ? unreadCount
+                              : 0),
+                  selectedIcon: Icon(item.activeIcon, color: scheme.primary),
+                  label: item.label,
+                ),
+            ],
           ),
         ),
       ),

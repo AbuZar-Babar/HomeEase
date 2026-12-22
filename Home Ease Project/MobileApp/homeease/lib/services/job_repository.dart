@@ -110,7 +110,7 @@ class JobRepository {
     try {
       var queryBuilder = sb
           .from('jobs')
-          .select('*, profiles:employer_id(id, full_name, phone, email)')
+          .select('*, profiles:employer_id(id, full_name)')
           .eq('status', 'open');
 
       if (category != null &&
@@ -169,7 +169,7 @@ class JobRepository {
         final response = await sb
             .from('jobs')
             .insert(payload)
-            .select('*, profiles:employer_id(id, full_name, phone, email)')
+            .select('*, profiles:employer_id(id, full_name)')
             .single();
 
         final created = JobPost.fromMap(response);
@@ -218,7 +218,7 @@ class JobRepository {
         final response = await sb
             .from('job_applications')
             .insert(payload)
-            .select('*, profiles:worker_id(id, full_name, phone, email), worker_profiles:worker_id(rating, skills, locality)')
+            .select('*, profiles:worker_id(id, full_name), worker_profiles:worker_id(rating, skills, locality)')
             .single();
 
         final created = JobApplication.fromMap(response);
@@ -247,7 +247,7 @@ class JobRepository {
       try {
         final response = await sb
             .from('job_applications')
-            .select('*, profiles:worker_id(id, full_name, phone, email), worker_profiles:worker_id(rating, skills, locality)')
+            .select('*, profiles:worker_id(id, full_name), worker_profiles:worker_id(rating, skills, locality)')
             .eq('job_id', targetJobId)
             .order('applied_at', ascending: false);
 
@@ -269,7 +269,7 @@ class JobRepository {
       try {
         final response = await sb
             .from('job_applications')
-            .select('*, profiles:worker_id(id, full_name, phone, email), worker_profiles:worker_id(rating, skills, locality)')
+            .select('*, profiles:worker_id(id, full_name), worker_profiles:worker_id(rating, skills, locality)')
             .eq('worker_id', targetWorkerId)
             .order('applied_at', ascending: false);
 
@@ -292,7 +292,7 @@ class JobRepository {
         try {
           final response = await sb
               .from('jobs')
-              .select('*, profiles:employer_id(id, full_name, phone, email)')
+              .select('*, profiles:employer_id(id, full_name)')
               .eq('id', targetJobId)
               .maybeSingle();
 
@@ -401,7 +401,7 @@ class JobRepository {
             .from('job_applications')
             .update({'status': status.toLowerCase()})
             .eq('id', applicationId)
-            .select('*, profiles:worker_id(id, full_name, phone, email)')
+            .select('*, profiles:worker_id(id, full_name)')
             .maybeSingle();
         if (response != null) {
           final updated = JobApplication.fromMap(response);
@@ -433,7 +433,7 @@ class JobRepository {
             .from('jobs')
             .update({'status': status.toLowerCase()})
             .eq('id', targetJobId)
-            .select('*, profiles:employer_id(id, full_name, phone, email)')
+            .select('*, profiles:employer_id(id, full_name)')
             .maybeSingle();
         if (response != null) {
           final updated = JobPost.fromMap(response);
@@ -462,7 +462,7 @@ class JobRepository {
       try {
         final response = await sb
             .from('job_applications')
-            .select('*, profiles:worker_id(id, full_name, phone, email)')
+            .select('*, profiles:worker_id(id, full_name)')
             .order('applied_at', ascending: false);
         final List<dynamic> data = response as List<dynamic>;
         return data.map((item) => JobApplication.fromMap(item as Map<String, dynamic>)).toList();
@@ -481,7 +481,7 @@ class JobRepository {
       try {
         final response = await sb
             .from('jobs')
-            .select('*, profiles:employer_id(id, full_name, phone, email)')
+            .select('*, profiles:employer_id(id, full_name)')
             .eq('employer_id', targetId)
             .order('created_at', ascending: false);
         final List<dynamic> data = response as List<dynamic>;

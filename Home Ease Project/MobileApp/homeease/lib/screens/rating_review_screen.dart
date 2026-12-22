@@ -6,7 +6,6 @@ import '../models/worker_profile.dart';
 import '../services/localization_service.dart';
 import '../services/worker_repository.dart';
 import '../theme/home_ease_theme.dart';
-import '../widgets/animated_scale_button.dart';
 import '../widgets/app_scaffold.dart';
 import '../widgets/home_ease_widgets.dart';
 
@@ -79,31 +78,28 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: HomeEaseTheme.textPrimary),
         ),
         const SizedBox(height: 6),
-        Row(
+        Wrap(
+          spacing: 2,
           children: List.generate(5, (index) {
             final starValue = index + 1;
-            final isSelected = starValue <= value;
-            return Semantics(
-              label: '$starValue of 5 stars',
-              button: true,
-              selected: isSelected,
-              child: AnimatedScaleTap(
-                scaleFactor: 0.85,
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  onChanged(starValue);
-                },
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.all(4),
-                  child: Icon(
-                    isSelected ? Icons.star_rounded : Icons.star_border_rounded,
-                    color: isSelected ? HomeEaseTheme.starRating : HomeEaseTheme.outline,
-                    size: 30,
-                  ),
-                ),
+            final label = LocalizationService.isUrdu
+                ? '$starValue از 5 ستارے'
+                : '$starValue of 5 stars';
+            return IconButton(
+              tooltip: label,
+              constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+              isSelected: starValue <= value,
+              icon: const Icon(Icons.star_border_rounded, size: 28),
+              selectedIcon: const Icon(Icons.star_rounded, size: 28),
+              style: IconButton.styleFrom(
+                foregroundColor: HomeEaseTheme.starRating,
+                minimumSize: const Size.square(48),
+                fixedSize: const Size.square(48),
               ),
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                onChanged(starValue);
+              },
             );
           }),
         ),
@@ -264,10 +260,11 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                            color: isSelected ? Colors.white : HomeEaseTheme.brand,
+                            color: isSelected ? HomeEaseTheme.ink : HomeEaseTheme.brand,
                           ),
                         ),
                         selectedColor: HomeEaseTheme.brand,
+                        checkmarkColor: HomeEaseTheme.ink,
                         backgroundColor: HomeEaseTheme.brand.withValues(alpha: 0.06),
                         side: BorderSide(
                           color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.outline,

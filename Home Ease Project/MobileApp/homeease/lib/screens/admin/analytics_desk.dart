@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'admin_section_intro.dart';
+
 import '../../models/worker_profile.dart';
 import '../../services/localization_service.dart';
 import '../../theme/home_ease_theme.dart';
@@ -84,11 +86,22 @@ class AnalyticsDesk extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          AdminSectionIntro(
+            icon: Icons.insights_rounded,
+            title: LocalizationService.isUrdu
+                ? 'پلیٹ فارم کا جائزہ'
+                : 'Platform overview',
+            description: LocalizationService.isUrdu
+                ? 'بکنگ، ورکر کی تصدیق اور تنازعات کی صورتحال دیکھیں۔'
+                : 'Track bookings, worker verification, and disputes.',
+          ),
+          const SizedBox(height: 24),
           // KPI Metric Grid
           LayoutBuilder(
             builder: (context, constraints) {
-              final crossAxisCount =
-                  isWide ? 4 : (constraints.maxWidth > 500 ? 2 : 1);
+              final crossAxisCount = constraints.maxWidth >= 960
+                  ? 4
+                  : (constraints.maxWidth >= 460 ? 2 : 1);
               final itemWidth =
                   (constraints.maxWidth - ((crossAxisCount - 1) * 16)) /
                       crossAxisCount;

@@ -299,7 +299,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                 ? 'ادائیگی بھیج دی گئی! ایسکرو ہولڈ فعال ہو گیا۔ ورکر کی تصدیق کا انتظار ہے۔'
                 : 'Payment marked as sent! Escrow hold activated. Awaiting worker confirmation.',
           ),
-          backgroundColor: HomeEaseTheme.brand,
+          backgroundColor: HomeEaseTheme.actionFill,
           duration: const Duration(seconds: 4),
         ),
       );
@@ -587,6 +587,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                     ),
                   ),
                   IconButton(
+                    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                     icon: const Icon(Icons.close_rounded, color: HomeEaseTheme.muted),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
@@ -628,7 +629,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                       icon: const Icon(Icons.copy_rounded, size: 14),
                       label: const Text('Copy', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: HomeEaseTheme.brand,
+                        backgroundColor: HomeEaseTheme.actionFill,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         minimumSize: const Size(0, 36),
@@ -816,7 +817,7 @@ class _P2PPaymentSheetState extends State<P2PPaymentSheet> {
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: HomeEaseTheme.brand,
+                    backgroundColor: HomeEaseTheme.actionFill,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     elevation: 0,
                   ),

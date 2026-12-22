@@ -8,17 +8,17 @@ This chapter presents the Software Requirements Specification (SRS) of HomeEase:
 
 \section{User Classes and Characteristics}
 \label{sec:userclasses}
-HomeEase serves three primary human user classes, each routed from a unified authentication entry point (\texttt{HomeEaseFlow}) to dedicated role interfaces backed by PostgreSQL RBAC and Row Level Security (RLS)~\cite{supabase2025}:
+HomeEase serves three primary human user classes, each routed from a unified authentication entry point (\texttt{HomeEaseFlow}) to dedicated role interfaces backed by PostgreSQL RBAC and Row Level Security (RLS)~\cite{supabase2025}. Their operational roles, usage frequency, technical proficiency, and target devices are detailed below:
 \begin{itemize}
-  \item \textbf{Household User (Client, \texttt{role = 'household'}):} Homeowners and tenants across Abbottabad seeking verified domestic assistance. They access HomeEase on Android or Web, require sub-second XAI match transparency, interactive OpenStreetMap locality browsing, conflict-free booking, P2P receipt submission, digital receipts, and dispute escalation.
-  \item \textbf{Domestic Worker (Service Provider, \texttt{role = 'worker'}):} Electricians, plumbers, cleaners, cooks, carpenters, and caregivers. Many prefer Urdu right-to-left (RTL) navigation and visual iconography over dense English forms. Workers must submit a 13-digit CNIC and CNIC image during sign-up, remain blocked on \texttt{WorkerVerificationGateScreen} until Admin approval, and thereafter manage availability, bid on open jobs, accept bookings, and confirm P2P escrow releases.
-  \item \textbf{Platform Administrator (Moderator, \texttt{role = 'admin'}):} Authorized governance personnel operating the responsive \texttt{AdminDashboardScreen} ($\ge 900\text{\,dp}$ desktop rail / $<900\text{\,dp}$ mobile tabs). They inspect uploaded CNIC documents in \texttt{VerificationDesk}, adjudicate P2P disputes in \texttt{DisputesDesk}, monitor KPIs in \texttt{AnalyticsDesk}, and review immutable \texttt{audit\_logs}.
+  \item \textbf{Household User (Client, \texttt{role = 'household'}):} Homeowners and tenants across Abbottabad seeking verified domestic assistance. They typically interact with the platform on a weekly or on-demand basis using Android smartphones or web browsers, possess moderate smartphone literacy, and require sub-second XAI match transparency, interactive OpenStreetMap locality browsing, conflict-free booking, P2P receipt submission, digital receipts, and dispute escalation.
+  \item \textbf{Domestic Worker (Service Provider, \texttt{role = 'worker'}):} Electricians, plumbers, cleaners, cooks, maids, nannies, painters, carpenters, and caregivers operating across Abbottabad. They access the mobile app daily to check job feeds and booking requests on entry-to-mid-range Android devices. Because many workers have limited English proficiency, they rely on Urdu right-to-left (RTL) navigation and visual iconography. Workers must submit a 13-digit CNIC and CNIC image during sign-up, remain blocked on \texttt{WorkerVerificationGateScreen} until Admin approval, and thereafter manage availability, bid on open jobs, accept bookings, and confirm P2P escrow releases.
+  \item \textbf{Platform Administrator (Moderator, \texttt{role = 'admin'}):} Authorized governance personnel operating the responsive \texttt{AdminDashboardScreen} ($\ge 900\text{\,dp}$ desktop rail / $<900\text{\,dp}$ mobile tabs) daily from desktop web browsers or mobile devices with high technical proficiency. They inspect uploaded CNIC documents in \texttt{VerificationDesk}, adjudicate P2P disputes in \texttt{DisputesDesk}, monitor KPIs in \texttt{AnalyticsDesk}, and review immutable \texttt{audit\_logs}.
 \end{itemize}
 
 \clearpage
 \section{Use Case Diagram(s)}
 \label{sec:usecase}
-HomeEase models interactions across three primary human actors (Household User, Domestic Worker, Platform Admin) and three external cloud actors (Supabase Auth \& RLS, OpenStreetMap CDN, Supabase Storage). \figref{fig:usecase} presents the complete 100\% System Use Case Diagram.
+HomeEase models interactions across three primary human actors on the left and right of the system boundary (\textbf{Household User}, \textbf{Domestic Worker}, and \textbf{Platform Admin}) interacting with the core platform capabilities inside the \textbf{HomeEase} boundary. \figref{fig:usecase} presents the complete 100\% System Use Case Diagram, including \guillemotleft include\guillemotright{} and \guillemotleft extend\guillemotright{} relationships across core workflows.
 
 \begin{figure}[H]
   \centering
@@ -26,6 +26,13 @@ HomeEase models interactions across three primary human actors (Household User, 
   \caption{HomeEase 100\% System Use Case Diagram}
   \label{fig:usecase}
 \end{figure}
+
+As illustrated in \figref{fig:usecase}, each actor exercises a distinct set of system capabilities:
+\begin{itemize}
+  \item \textbf{Household User:} Signs up, logs in, searches verified workers with XAI match badges, locates workers on the Abbottabad OSM map, posts open job requests (extended by reviewing and accepting worker bids), sends direct booking requests (including automatic booking slot conflict checks), submits P2P payment receipts and transaction IDs (including digital receipt generation), submits ratings and reviews, raises booking disputes with evidence, toggles English/Urdu RTL mode, receives async notifications, and logs out.
+  \item \textbf{Domestic Worker:} Registers as a worker (including mandatory 13-digit CNIC and verification photo upload), views the blocking verification gate while pending or rejected, logs in, browses the open job feed and submits bids, accepts or rejects direct bookings and toggles availability, verifies P2P receipts and confirms escrow release, raises disputes if contested, toggles bilingual mode, receives async notifications, and logs out.
+  \item \textbf{Platform Admin:} Logs in, inspects uploaded CNIC documents to approve or reject workers on the verification gate, adjudicates disputes and inspects immutable audit logs, monitors platform KPIs on the analytics desk, and logs out.
+\end{itemize}
 
 \section{Requirement Identifying Technique}
 \label{sec:mockup}
@@ -45,20 +52,21 @@ Functional requirements for HomeEase were elicited through \textbf{mockup-based 
   \hline
   \textbf{Feature (Mockup, UI)} & \textbf{Functional Requirement (ID: Statement)} & \textbf{Business Rule} \\ \hline
   \endhead
-  Auth \& Role Routing (M1) & FR-HH-01: GoTrue Auth \& Role Session & Persist role in \texttt{profiles}; restore JWT at launch. \\ \hline
-  XAI Worker Search (M3) & FR-HH-02: 3-Factor XAI Ranking & 50\% Cosine + 35\% Haversine + 15\% Bayesian. \\ \hline
-  OSM Map Discovery (M4) & FR-HH-03: Abbottabad Map Explorer & Plot only approved workers across 9 localities. \\ \hline
-  Job Posting (M6) & FR-HH-04: Open Job Creation & Require category, locality, date, and PKR budget. \\ \hline
-  Direct Booking (M5) & FR-HH-05: Interval-Guarded Booking & Reject overlapping slots for the same worker. \\ \hline
-  P2P Payment (M7) & FR-HH-06: Receipt \& Txn ID Escrow & Upload proof to \texttt{receipts}; set \texttt{payment\_submitted}. \\ \hline
-  Worker CNIC KYC (M2) & FR-WK-01: 13-Digit CNIC \& Image & Upload to \texttt{verification-docs}; init \texttt{pending}. \\ \hline
-  Approval Gate (M2) & FR-WK-02: Blocking Gate Screen & Lock dashboard until \texttt{verification\_status = approved}. \\ \hline
-  Job Feed \& Bids (M6) & FR-WK-03: Local Gig Bidding & Only approved workers can submit bids. \\ \hline
-  Escrow Release (M7) & FR-WK-04: Confirm Release / Receipt & Transition to \texttt{completed}; show Digital Receipt. \\ \hline
-  Admin CNIC Desk (M10) & FR-ADM-01: Approve / Reject CNIC & Log every decision to \texttt{audit\_logs}. \\ \hline
-  Dispute Ruling (M8/M10) & FR-ADM-02: Evidence-Backed Ruling & Inspect \texttt{disputes} bucket; resolve/dismiss. \\ \hline
-  KPIs \& Audit (M10) & FR-ADM-03: Analytics \& Audit Trail & Responsive $\ge 900\text{\,dp}$ rail / $<900\text{\,dp}$ tabs. \\ \hline
-  Bilingual \& Alerts (M9) & FR-SHR-01: EN/UR RTL \& Notifications & Instant runtime RTL flip; localized alerts. \\ \hline
+  Auth \& Role Routing (M1) & FR-HH-01: The system shall authenticate users via GoTrue and route each session to its role workspace. & Persist role in \texttt{profiles}; restore JWT at launch. \\ \hline
+  XAI Worker Search (M3) & FR-HH-02: The system shall rank approved workers using weighted skill, distance, and rating scores with rationale chips. & 50\% Cosine + 35\% Haversine + 15\% Rating. \\ \hline
+  OSM Map Discovery (M4) & FR-HH-03: The system shall plot approved workers and Abbottabad zones on an interactive OpenStreetMap view. & Plot only approved workers across 9 localities. \\ \hline
+  Job Posting (M6) & FR-HH-04: The system shall allow households to publish open jobs and accept worker bids. & Require category, locality, date, and PKR budget. \\ \hline
+  Direct Booking (M5) & FR-HH-05: The system shall validate time intervals and persist conflict-free bookings with a service agreement. & Reject overlapping slots for the same worker. \\ \hline
+  P2P Payment (M7) & FR-HH-06: The system shall record payment method, upload P2P receipt images, and store transaction IDs. & Upload proof to \texttt{receipts}; set \texttt{payment\_submitted}. \\ \hline
+  Reviews \& Disputes (M8) & FR-HH-07: The system shall allow multi-criteria ratings and evidence-backed dispute filing on bookings. & Reviews require \texttt{completed}; disputes upload to \texttt{disputes}. \\ \hline
+  Worker CNIC KYC (M2) & FR-WK-01: The system shall validate a 13-digit CNIC and upload a verification image during worker sign-up. & Upload to \texttt{verification-docs}; init pending state. \\ \hline
+  Approval Gate (M2) & FR-WK-02: The system shall block unapproved or rejected workers on the verification gate screen. & Lock dashboard until \texttt{verification\_status = approved}. \\ \hline
+  Job Feed \& Bids (M6) & FR-WK-03: The system shall allow approved workers to browse open jobs, submit bids, and toggle availability. & Prevent duplicate bids by the same worker. \\ \hline
+  Escrow Release (M7) & FR-WK-04: The system shall allow workers to confirm receipt of P2P funds and render a digital receipt. & Transition to \texttt{completed}; show Digital Receipt. \\ \hline
+  Admin CNIC Desk (M10) & FR-ADM-01: The system shall let administrators inspect CNIC images and approve or reject workers. & Log every decision to \texttt{audit\_logs}. \\ \hline
+  Dispute Ruling (M8/M10) & FR-ADM-02: The system shall let administrators inspect dispute evidence and record binding rulings. & Inspect \texttt{disputes} bucket; resolve/dismiss. \\ \hline
+  KPIs \& Audit (M10) & FR-ADM-03: The system shall display platform KPIs, category distribution, and append-only audit logs. & Responsive $\ge 900\text{\,dp}$ rail / $<900\text{\,dp}$ tabs. \\ \hline
+  Bilingual \& Chat (M9) & FR-SHR-01: The system shall switch English/Urdu RTL at runtime, deliver localized alerts, and support booking chat. & Notifications carry EN/UR fields; instant RTL flip. \\ \hline
 \end{longtable}
 \end{center}
 
@@ -486,20 +494,73 @@ At the requirements analysis level, \figref{fig:ssd} treats \texttt{:HomeEaseSys
 
 \section{Non-Functional Requirements}
 \label{sec:nfr}
+HomeEase enforces measurable quality attributes across reliability, usability, performance, and security. \tabref{tab:nfr} summarizes the verifiable non-functional requirements satisfied by the production build, followed by detailed specifications per category.
+
+\begin{table}[H]
+  \centering
+  \caption{Non-functional requirements}
+  \label{tab:nfr}
+  \small
+  \begin{tabular}{|c|L{3.0cm}|L{9.2cm}|}
+    \hline
+    \textbf{ID} & \textbf{Category} & \textbf{Requirement} \\ \hline
+    REL-1 & Reliability & Zero overlapping active bookings shall be persisted for the same worker due to scheduling or concurrency failures. \\ \hline
+    REL-2 & Reliability & Unapproved worker verification state shall persist across 100\% of app restarts until explicitly approved by an Administrator. \\ \hline
+    USE-1 & Usability & All screens shall switch between English (LTR) and Urdu (RTL) within 1 frame without restarting the app, maintaining $\ge 48\text{\,dp}$ touch targets~\cite{wcag2023}. \\ \hline
+    PER-1 & Performance & Client-side XAI worker ranking over local Abbottabad pools shall complete in $<50\text{\,ms}$, and OSM map pan/zoom shall target 60\,fps~\cite{flutter2025}. \\ \hline
+    SEC-1 & Security & All 9 PostgreSQL \texttt{public} tables shall enforce Row Level Security (RLS) so users can only read or mutate authorized records~\cite{supabase2025}. \\ \hline
+  \end{tabular}
+\end{table}
+
+\subsection{Reliability}
+Reliability defines how consistently HomeEase executes core transactions without data loss or inconsistent state, distinct from server uptime:
+\begin{itemize}
+  \item \textbf{REL-1 (Zero Double-Booking Collisions):} \texttt{BookingConflictEngine} shall guarantee that 0 out of 1,000 concurrent or sequential booking requests produce an overlapping active time interval for any worker.
+  \item \textbf{REL-2 (Persistent Verification Gate and Offline Fallback):} Worker CNIC verification status and P2P escrow states shall persist in PostgreSQL so app restarts recover exact workflow state, while repository network timeouts are caught cleanly and surfaced via retry prompts without unhandled exceptions.
+\end{itemize}
 
 \subsection{Usability}
-HomeEase provides dual-script English (LTR) and Urdu (RTL) localization via \texttt{LocalizationService}, icon-assisted service cards for low-literacy workers, minimum 48\,dp touch targets, and WCAG 2.2-aligned color contrast~\cite{wcag2023}. The Admin Governance Suite adapts cleanly between desktop ($\ge 900\text{\,dp}$) and mobile ($<900\text{\,dp}$) viewports.
+Usability targets dual-script accessibility across low-literacy workers, households, and web/mobile administrators~\cite{wcag2023}:
+\begin{itemize}
+  \item \textbf{USE-1 (Zero-Restart Bilingual Mirroring):} \texttt{LocalizationService} shall toggle the entire application between English (LTR) and Urdu (RTL) in a single tap without losing navigation or form state.
+  \item \textbf{USE-2 (Touch Ergonomics and Responsive Governance):} Interactive controls shall adhere to $\ge 48 \times 48\text{\,dp}$ touch targets with icon-assisted category cards, and \texttt{AdminDashboardScreen} shall adapt seamlessly between a desktop navigation rail ($\ge 900\text{\,dp}$) and mobile tabs ($<900\text{\,dp}$).
+\end{itemize}
 
-\subsection{Reliability and Fault Tolerance}
-\texttt{BookingConflictEngine} guarantees zero double-booking collisions, while repository calls handle network timeouts gracefully with user-friendly retry prompts rather than unhandled exceptions. Mandatory Worker CNIC gating persists across app restarts via PostgreSQL state.
+\subsection{Performance}
+Measurable latency and rendering targets govern discovery, mapping, and cloud queries:
+\begin{itemize}
+  \item \textbf{PER-1 (Sub-50\,ms XAI Ranking):} Deterministic three-factor scoring and rationale badge generation in \texttt{AIRecommendationEngine} shall complete in under 50\,ms for Abbottabad candidate sets.
+  \item \textbf{PER-2 (Responsive Mapping and Cloud I/O):} OpenStreetMap tile panning/zooming via \texttt{flutter\_map} shall maintain smooth 60\,fps interaction, and 95\% of PostgREST profile/booking queries shall resolve within 2 seconds on standard 4G mobile links.
+\end{itemize}
 
-\subsection{Performance and Security}
-Client-side XAI ranking executes in under 50\,ms for local candidate sets, and OpenStreetMap pan/zoom targets 60\,fps~\cite{flutter2025}. PostgreSQL Row Level Security (RLS) is enforced on all 9 \texttt{public} tables~\cite{supabase2025}, paired with GoTrue JWT authentication and immutable \texttt{audit\_logs}.
+\subsection{Security}
+Security requirements define what platform assets must be protected and from which unauthorized actors~\cite{supabase2025}:
+\begin{itemize}
+  \item \textbf{SEC-1 (Role-Isolated Data Access):} Only the owning Household, assigned Worker, or an authenticated Platform Administrator shall be able to read or transition a booking, payment receipt, or dispute record; unverified workers shall never appear in public household search results.
+  \item \textbf{SEC-2 (Immutable Governance Accountability):} Only Platform Administrators shall be permitted to approve/reject worker CNICs or adjudicate disputes, and every governance decision shall be permanently recorded in append-only \texttt{audit\_logs} protected from tampering by non-admin users.
+\end{itemize}
 
 \section{External Interface Requirements}
 \label{sec:interfaces}
+This section specifies how HomeEase communicates with human users, external cloud software services, mobile device hardware, and network protocols.
+
+\subsection{User Interface Requirements}
+All client interfaces conform to Material 3 design guidelines under a unified emerald-and-slate theme (\texttt{HomeEaseTheme}), enforcing consistent typography, color contrast aligned with WCAG 2.2~\cite{wcag2023}, minimum $48 \times 48\text{\,dp}$ touch targets, and instant English (LTR) / Urdu (RTL) directionality switching. Households and Workers interact through bottom-navigated mobile screens, while Administrators operate a responsive four-desk console adapting between desktop rails ($\ge 900\text{\,dp}$) and mobile tabs ($<900\text{\,dp}$).
+
+\subsection{Software Interfaces}
+HomeEase integrates with three external software ecosystems:
 \begin{itemize}
-  \item \textbf{User Interfaces:} Material 3 mobile screens for Households and Workers plus the responsive 4-desk Admin Governance Dashboard.
-  \item \textbf{Hardware Interfaces:} Camera and gallery pickers via \texttt{image\_picker} for CNIC, payment receipt, and dispute evidence capture.
-  \item \textbf{Software Interfaces:} Supabase GoTrue Auth, PostgREST CRUD APIs, Supabase Storage (\texttt{verification-docs}, \texttt{receipts}, \texttt{disputes}), and OpenStreetMap tile servers~\cite{osm2025}.
+  \item \textbf{SI-1 (Supabase Backend Services):} Connects via \texttt{supabase\_flutter} (\texttt{\^{}2.8.0}) to Supabase GoTrue for JWT authentication, PostgREST over PostgreSQL 17 for RLS-enforced CRUD operations across 9 tables, and Supabase Storage for \texttt{verification-docs}, \texttt{receipts}, and \texttt{disputes} buckets~\cite{supabase2025}.
+  \item \textbf{SI-2 (OpenStreetMap Geospatial Rendering):} Connects via \texttt{flutter\_map} (\texttt{\^{}7.0.2}) and \texttt{latlong2} (\texttt{\^{}0.9.1}) to public OpenStreetMap raster tile servers (\texttt{tile.openstreetmap.org}) for Abbottabad street maps~\cite{osm2025,fluttermap2025}.
+  \item \textbf{SI-3 (External Payment Handoff):} Supports P2P mobile-wallet reference capture (Easypaisa, JazzCash, Stripe, Cash on Delivery) and external URL launching via \texttt{url\_launcher} (\texttt{\^{}6.3.1}).
+\end{itemize}
+
+\subsection{Hardware Interfaces}
+On Android devices (Android 8.0+), HomeEase interfaces with the device camera and local photo gallery through \texttt{image\_picker} (\texttt{\^{}1.1.2}) and \texttt{HardwareInteroperability} to capture worker CNIC images, P2P payment receipt screenshots, and dispute evidence photos, as well as optional device location coordinates for Abbottabad proximity matching.
+
+\subsection{Communications Interfaces}
+All client--cloud and map-tile communications adhere to encrypted HTTPS/TLS 1.3 transport and asynchronous notification rules:
+\begin{itemize}
+  \item \textbf{CI-1 (Encrypted Cloud Transport):} All authentication tokens, PostgREST payloads, and Storage binary uploads shall transmit exclusively over HTTPS/TLS 1.3 with Bearer JWT authorization headers.
+  \item \textbf{CI-2 (Bilingual In-App Notifications and Chat):} The system shall persist localized English and Urdu alerts (\texttt{title\_urdu}, \texttt{message\_urdu}) in \texttt{public.notifications} whenever a booking, P2P payment submission, escrow release, or dispute event occurs, and synchronize booking-scoped chat messages via \texttt{ChatRepository}.
 \end{itemize}

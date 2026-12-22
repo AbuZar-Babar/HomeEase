@@ -6,7 +6,6 @@ import 'package:homeease/screens/post_job_screen.dart';
 import 'package:homeease/screens/bookings_history_screen.dart';
 import 'package:homeease/screens/service_agreement_screen.dart';
 import 'package:homeease/screens/worker_dashboard_screen.dart';
-import 'package:homeease/widgets/animated_scale_button.dart';
 import 'package:homeease/widgets/home_ease_widgets.dart';
 import 'package:homeease/widgets/in_app_chat_sheet.dart';
 import 'package:homeease/services/booking_repository.dart';
@@ -192,15 +191,11 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      // Find preset budget chip 'Rs. 2500'
-      final chipText = find.text('Rs. 2500');
-      expect(chipText, findsOneWidget);
-
-      // Find Container ancestor and verify BoxConstraints
-      final containerFinder = find.ancestor(of: chipText, matching: find.byType(Container)).first;
-      final container = tester.widget<Container>(containerFinder);
-      expect(container.constraints?.minWidth, greaterThanOrEqualTo(48.0));
-      expect(container.constraints?.minHeight, greaterThanOrEqualTo(48.0));
+      final chip = find.widgetWithText(ChoiceChip, 'Rs. 2500');
+      expect(chip, findsOneWidget);
+      final size = tester.getSize(chip);
+      expect(size.width, greaterThanOrEqualTo(48.0));
+      expect(size.height, greaterThanOrEqualTo(48.0));
     });
 
     testWidgets('P2-R1-05: Applicant card has direct Chat button with constraints >= 48x48 dp', (tester) async {
@@ -361,7 +356,7 @@ void main() {
 
       // Type and send a message
       await tester.enterText(find.byType(TextField), 'Hello Rabia! Are you free at 6 PM?');
-      final sendBtnFinder = find.widgetWithIcon(AnimatedScaleTap, Icons.send_rounded);
+      final sendBtnFinder = find.byTooltip('Send message');
       await tester.tap(sendBtnFinder);
       await tester.pump();
 
@@ -409,14 +404,8 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      final sendContainerFinder = find.ancestor(
-        of: find.byIcon(Icons.send_rounded),
-        matching: find.byType(Container),
-      ).first;
-
-      final container = tester.widget<Container>(sendContainerFinder);
-      expect(container.constraints?.minWidth ?? 48.0, greaterThanOrEqualTo(48.0));
-      final size = tester.getSize(sendContainerFinder);
+      final sendButton = find.byTooltip('Send message');
+      final size = tester.getSize(sendButton);
       expect(size.width, greaterThanOrEqualTo(48.0));
       expect(size.height, greaterThanOrEqualTo(48.0));
     });
@@ -465,9 +454,13 @@ void main() {
       expect(phoneBtn.constraints?.minWidth, greaterThanOrEqualTo(48.0));
       expect(phoneBtn.constraints?.minHeight, greaterThanOrEqualTo(48.0));
 
-      final micBtn = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.mic_none_rounded));
-      expect(micBtn.constraints?.minWidth, greaterThanOrEqualTo(48.0));
-      expect(micBtn.constraints?.minHeight, greaterThanOrEqualTo(48.0));
+      final attachButton = find.byKey(const Key('chat_attach_photo_button'));
+      final sendButton = find.byTooltip('Send message');
+      for (final control in [attachButton, sendButton]) {
+        final size = tester.getSize(control);
+        expect(size.width, greaterThanOrEqualTo(48.0));
+        expect(size.height, greaterThanOrEqualTo(48.0));
+      }
     });
 
     testWidgets('P2-R2-06: Directionality is respected in Urdu and English modes', (tester) async {

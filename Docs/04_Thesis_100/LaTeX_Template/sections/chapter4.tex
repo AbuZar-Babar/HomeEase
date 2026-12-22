@@ -4,35 +4,60 @@
 \chapter{Implementation}
 \label{chap:impl}
 
-\section{Project Methodology}
-HomeEase was built iteratively under Agile Scrum sprints~\cite{pressman2020}, delivering vertical slices from domain modeling and local prototyping to live Supabase PostgreSQL 17 persistence, P2P manual escrow, CNIC gate hardening, and multi-desk administrative governance. All client modules are implemented in Dart 3 / Flutter~\cite{flutter2025}, backed by four versioned SQL migrations in \texttt{supabase/migrations/}~\cite{supabase2025}.
+This chapter documents the implementation details of HomeEase, covering the iterative development pipeline, pseudocode for core recommendation, scheduling, and escrow algorithms, analytical evaluation of the Explainable AI scoring model, defense-in-depth security enforcement, third-party APIs and SDKs, live mobile and admin user interfaces, and the production cloud deployment architecture.
 
-\section{Core Algorithms}
+\section{Project Methodology}\label{sec:methodology}
+HomeEase was built iteratively under an Object-Oriented Agile Scrum pipeline~\cite{pressman2020}, delivering verified vertical slices across five engineering stages:
+\begin{enumerate}
+  \item \textbf{Schema \& Migration Design:} Four versioned SQL migrations in \texttt{supabase/migrations/} established the nine relational tables, foreign-key constraints, Row Level Security (RLS) policies, and three Supabase Storage buckets~\cite{supabase2025}.
+  \item \textbf{Domain Model \& Engine Implementation:} Core Dart entities (\texttt{lib/models/}) and deterministic engines (\texttt{AIRecommendationEngine}, \texttt{BookingConflictEngine}, \texttt{LocalizationService}) were implemented in pure Dart for predictable, offline-testable business logic.
+  \item \textbf{Repository \& Cloud Integration:} Typed singleton repositories (\texttt{lib/services/}) connected PostgREST queries, GoTrue JWT authentication, and Storage uploads with graceful fallback handling.
+  \item \textbf{Role-Specific \& Bilingual UI Construction:} Material 3 screens (\texttt{lib/screens/}) were built for Households, Domestic Workers, and Administrators with instant English (LTR) / Urdu (RTL) layout mirroring.
+  \item \textbf{Automated Verification \& Release Packaging:} Continuous static analysis (\texttt{flutter analyze}), 32 automated test suites (\texttt{flutter test}), live Supabase verification, and release APK compilation validated production readiness.
+\end{enumerate}
+
+\section{Algorithms}\label{sec:algorithms}
+Three core algorithms govern worker discovery, conflict-free scheduling, and P2P manual escrow settlement without exposing raw source code.
+
 \subsection{Explainable AI (XAI) Worker Recommendation}
-To eliminate opaque black-box dispatching~\cite{ribeiro2016}, \texttt{AIRecommendationEngine} computes a deterministic composite match score $S(w, q) \in [0, 1]$ for each approved worker $w$ against household query $q$ (requested skills $\mathbf{v}_q$ and coordinates $(\phi_q, \lambda_q)$)~\cite{ricci2015}:
+To eliminate opaque black-box dispatching~\cite{ribeiro2016}, \texttt{AIRecommendationEngine} computes a deterministic composite match score $S(w, q) \in [0, 1]$ for each visible approved worker $w$ against household query $q$ (requested category/skills and coordinates $(\phi_q, \lambda_q)$)~\cite{ricci2015}:
 \begin{equation}
-  S(w, q) = 0.50 \cdot \text{Cosine}(\mathbf{v}_w, \mathbf{v}_q)
-          + 0.35 \cdot \exp\!\left(-\frac{d_{\text{hav}}(w, q)}{10}\right)
-          + 0.15 \cdot \frac{C \cdot m + \sum_{i=1}^{n_w} r_i}{5\,(C + n_w)}
+  S(w, q) = 0.50 \cdot \text{Sim}_{\text{skill}}(w, q)
+          + 0.35 \cdot \frac{1}{1 + 0.2\,d_{\text{hav}}(w, q)}
+          + 0.15 \cdot S_{\text{rating}}(w)
   \label{eq:xaiscore}
 \end{equation}
-where $d_{\text{hav}}$ is the Haversine distance in kilometers across Abbottabad's terrain, $m = 3.8$ is the prior mean rating, and $C = 5$ is the Bayesian smoothing constant preventing a single 5-star review from outranking consistently proven workers. Algorithm~\ref{alg:xai} details the ranking and rationale generation procedure.
+where $d_{\text{hav}}(w, q)$ is the spherical Haversine distance in kilometers across Abbottabad's terrain (with decay coefficient $\alpha = 0.2\text{\,km}^{-1}$), and $S_{\text{rating}}(w)$ applies Min--Max normalization with a neutral Bayesian cold-start prior ($R_0 = 3.5$, yielding $0.625$ when $n_w = 0$):
+\begin{equation}
+  S_{\text{rating}}(w) =
+  \begin{cases}
+    \dfrac{\operatorname{clamp}(R_w, 1.0, 5.0) - 1.0}{4.0}, & \text{if } n_w > 0 \\[8pt]
+    \dfrac{3.5 - 1.0}{4.0} = 0.625, & \text{if } n_w = 0
+  \end{cases}
+  \label{eq:xairating}
+\end{equation}
+\algoref{alg:xai} details the ranking and rationale badge synthesis procedure.
 
 \begin{algorithm}[H]
 \caption{Explainable AI Worker Ranking and Rationale Generation}
 \label{alg:xai}
 \begin{algorithmic}[1]
-\Require Verified worker pool $W$, query skill vector $\mathbf{v}_q$, household coords $(\phi_q, \lambda_q)$
-\Ensure Ranked list $R$ of $(w, \text{score}, \text{reasons})$
+\Require Verified worker pool $W$, target category $c$, preferred skills $P$, household coords $(\phi_q, \lambda_q)$, max radius $d_{\max} = 30$\,km
+\Ensure Ranked list $R$ of $(w, S, \text{match\%}, \text{reasons})$
 \State $R \gets []$
-\ForAll{$w \in W$ where $w.\text{verification\_status} = \text{'approved'}$}
-  \State $s_{\text{skill}} \gets \text{CosineSimilarity}(w.\mathbf{v}_w, \mathbf{v}_q)$
-  \State $d_{\text{km}} \gets \text{Haversine}(w.\phi, w.\lambda, \phi_q, \lambda_q)$
-  \State $s_{\text{geo}} \gets \exp(-d_{\text{km}} / 10.0)$
-  \State $s_{\text{bayesian}} \gets (5 \cdot 3.8 + w.\text{rating\_sum}) / (5 \cdot (5 + w.\text{review\_count}))$
-  \State $S \gets 0.50\,s_{\text{skill}} + 0.35\,s_{\text{geo}} + 0.15\,s_{\text{bayesian}}$
-  \State $\text{reasons} \gets \text{BuildReasons}(s_{\text{skill}}, d_{\text{km}}, w.\text{rating}, w.\text{review\_count})$
-  \State Append $(w, S, \text{reasons})$ to $R$
+\ForAll{$w \in W$ where $w.\text{profileVisibility} = \textbf{true}$}
+  \State $s_{\text{skill}} \gets \textsc{CalculateSkillSimilarity}(c, P, w.\text{role}, w.\text{skillTags}, w.\text{bio})$
+  \State $d_{\text{km}} \gets \textsc{Haversine}(\phi_q, \lambda_q, w.\phi, w.\lambda)$
+  \If{$d_{\text{km}} > d_{\max}$} \textbf{continue} \EndIf
+  \State $s_{\text{geo}} \gets 1.0 / (1.0 + 0.2 \cdot d_{\text{km}})$
+  \If{$w.\text{reviewsCount} > 0$}
+    \State $s_{\text{rating}} \gets (\operatorname{clamp}(w.\text{rating}, 1.0, 5.0) - 1.0) / 4.0$
+  \Else
+    \State $s_{\text{rating}} \gets (3.5 - 1.0) / 4.0$ \Comment{Neutral cold-start prior $0.625$}
+  \EndIf
+  \State $S \gets 0.50\,s_{\text{skill}} + 0.35\,s_{\text{geo}} + 0.15\,s_{\text{rating}}$
+  \State $\text{reasons} \gets \textsc{BuildRationaleChips}(s_{\text{skill}}, d_{\text{km}}, w.\text{rating}, w.\text{verificationStatus})$
+  \State Append $(w, S, \operatorname{round}(100 \cdot S), \text{reasons})$ to $R$
 \EndFor
 \State Sort $R$ descending by $S$
 \State \Return $R$
@@ -40,17 +65,22 @@ where $d_{\text{hav}}$ is the Haversine distance in kilometers across Abbottabad
 \end{algorithm}
 
 \subsection{Booking Schedule Interval Conflict Guard}
-To prevent double-booking collisions, \texttt{BookingConflictEngine} (Algorithm~\ref{alg:conflict}) verifies that no active booking for the target worker overlaps the requested interval $[t_{\text{start}}, t_{\text{end}})$.
+To prevent double-booking collisions, \texttt{BookingConflictEngine} (\algoref{alg:conflict}) converts timestamps to minutes from midnight and verifies that no active booking (\texttt{pending}, \texttt{accepted}, or \texttt{in\_progress}) for the target worker on the same calendar date overlaps the requested half-open interval $[S_{\text{req}}, E_{\text{req}})$.
 
 \begin{algorithm}[H]
 \caption{Booking Time-Interval Conflict Detection}
 \label{alg:conflict}
 \begin{algorithmic}[1]
-\Require Worker active bookings $B$, requested interval $[t_{\text{start}}, t_{\text{end}})$
+\Require Worker ID $w_{\text{id}}$, date $D$, interval $[S_{\text{req}}, E_{\text{req}})$, existing bookings $B$
 \Ensure Boolean $\text{hasConflict}$
-\ForAll{$b \in B$ where $b.\text{status} \notin \{\text{'cancelled'}, \text{'completed'}\}$}
-  \If{$t_{\text{start}} < b.t_{\text{end}}$ \textbf{and} $b.t_{\text{start}} < t_{\text{end}}$}
-    \State \Return \textbf{true}
+\If{$S_{\text{req}} \ge E_{\text{req}}$}
+  \State \textbf{throw} ArgumentError(``Start time must precede end time'')
+\EndIf
+\ForAll{$b \in B$ where $b.\text{workerId} = w_{\text{id}}$ \textbf{and} $\textsc{IsSameDate}(b.\text{date}, D)$}
+  \If{$b.\text{status} \in \{\text{'pending'}, \text{'accepted'}, \text{'in\_progress'}\}$}
+    \If{$S_{\text{req}} < b.E_{\text{exist}}$ \textbf{and} $E_{\text{req}} > b.S_{\text{exist}}$}
+      \State \Return \textbf{true}
+    \EndIf
   \EndIf
 \EndFor
 \State \Return \textbf{false}
@@ -58,7 +88,7 @@ To prevent double-booking collisions, \texttt{BookingConflictEngine} (Algorithm~
 \end{algorithm}
 
 \subsection{P2P Escrow Settlement and Dispute Flow}
-Algorithm~\ref{alg:escrow} summarizes the Binance-inspired P2P manual escrow state transitions implemented across \texttt{P2PPaymentSheet}, \texttt{BookingRepository}, and \texttt{DisputesDesk}.
+\algoref{alg:escrow} summarizes the Binance-inspired P2P manual escrow state transitions implemented across \texttt{P2PPaymentSheet}, \texttt{BookingRepository}, and \texttt{DisputesDesk}.
 
 \begin{algorithm}[H]
 \caption{P2P Manual Escrow and Dispute Transition}
@@ -68,7 +98,7 @@ Algorithm~\ref{alg:escrow} summarizes the Binance-inspired P2P manual escrow sta
 \Ensure Settled or adjudicated booking state
 \State Upload $I_{\text{rec}}$ to Supabase bucket \texttt{receipts} $\rightarrow \text{url}$
 \State Update $b.\text{receipt\_url} \gets \text{url}$, $b.\text{transaction\_id} \gets \text{txnId}$, $b.\text{status} \gets \text{'payment\_submitted'}$
-\State Emit in-app notification to $b.\text{worker\_id}$
+\State Emit bilingual in-app notification to $b.\text{worker\_id}$
 \If{Worker confirms funds received}
   \State Update $b.\text{status} \gets \text{'completed'}$ and render \texttt{DigitalReceiptDialog}
 \Else
@@ -79,42 +109,66 @@ Algorithm~\ref{alg:escrow} summarizes the Binance-inspired P2P manual escrow sta
 \end{algorithmic}
 \end{algorithm}
 
-\section{Evaluation of Scoring and Smoothing Behavior}
-Unlike naive average star ratings that inflate a worker with one review ($5.0/5.0$) above an established worker with 25 reviews ($4.8/5.0$), the Bayesian term in Equation~\ref{eq:xaiscore} maps the 1-review worker to $(19.0 + 5.0)/30 = 0.80$ ($4.00/5.0$ effective) while preserving the veteran at $(19.0 + 120.0)/150 = 0.927$ ($4.63/5.0$ effective). Simultaneously, the 10\,km exponential decay prioritizes nearby Abbottabad zones (e.g., Supply to Jinnahabad) over distant suburbs (e.g., Dhamtour).
+\section{Training Results and Model Evaluation}\label{sec:training}
+Unlike supervised neural models that require historical clickstream datasets and offline gradient training, HomeEase's \texttt{AIRecommendationEngine} is an \textbf{analytical, deterministic Explainable AI (XAI) recommender}. This design eliminates cold-start dataset dependency in a newly launched Tier-2 marketplace while guaranteeing 100\% reproducible, auditable scores.
 
-\section{Security and Governance Techniques}
-HomeEase enforces defense-in-depth across client routing, object storage, and PostgreSQL~\cite{supabase2025}:
+To evaluate ranking sensitivity and cold-start fairness under \eqnref{eq:xaiscore} and \eqnref{eq:xairating}, \tabref{tab:xai_eval} presents exact computed scores across five representative Abbottabad candidate profiles for a household query searching for a \emph{Cook} in \emph{Mandian}.
+
+\begin{table}[H]
+  \centering
+  \caption{Analytical Evaluation of XAI Composite Scoring Across Abbottabad Profiles}
+  \label{tab:xai_eval}
+  \small
+  \begin{tabular}{|L{4.5cm}|c|c|c|c|c|}
+    \hline
+    \textbf{Candidate Profile (Query: Cook, Mandian)} & \textbf{$d_{\text{hav}}$ (km)} & \textbf{$s_{\text{skill}}$} & \textbf{$s_{\text{geo}}$} & \textbf{$S_{\text{rating}}$} & \textbf{Score $S$ (\%)} \\ \hline
+    Worker A: Cook, Mandian (4.8$\star$, 25 reviews) & 0.0 & 1.00 & 1.000 & 0.950 & 0.992 (99\%) \\ \hline
+    Worker B: Cook, Mandian (Cold-start, 0 reviews) & 0.0 & 1.00 & 1.000 & 0.625 & 0.944 (94\%) \\ \hline
+    Worker C: Cook, Jhangi Syedan (4.9$\star$, 12 reviews) & 2.7 & 1.00 & 0.649 & 0.975 & 0.874 (87\%) \\ \hline
+    Worker D: Cook, Dhamtour (4.8$\star$, 18 reviews) & 8.5 & 1.00 & 0.370 & 0.950 & 0.772 (77\%) \\ \hline
+    Worker E: Cleaner, Mandian (4.9$\star$, 30 reviews) & 0.0 & 0.30 & 1.000 & 0.975 & 0.646 (65\%) \\ \hline
+  \end{tabular}
+\end{table}
+
+As shown in \tabref{tab:xai_eval}, three desired ranking invariants hold: (1) exact trade matching ($0.50$ weight) ensures a mismatched local Cleaner (Worker E, 65\%) cannot outrank even a distant Cook in Dhamtour (Worker D, 77\%); (2) Haversine decay ($\alpha = 0.2\text{\,km}^{-1}$) cleanly prioritizes nearby Mandian and Jhangi Syedan workers over outer zones; and (3) the neutral cold-start prior ($R_0 = 3.5 \rightarrow 0.625$) keeps newly onboarded verified workers competitive (Worker B, 94\%) without displacing established 4.8$\star$ veterans (Worker A, 99\%).
+
+\section{Security Techniques}\label{sec:security}
+HomeEase enforces defense-in-depth across authentication, transport encryption, database authorization, and input validation~\cite{supabase2025}:
 \begin{itemize}
-  \item \textbf{Row Level Security (RLS):} Enabled across all 9 \texttt{public} tables. Households can only mutate their own jobs and bookings; workers can only bid when approved and confirm escrow on assigned bookings; administrators hold audited moderation policies.
-  \item \textbf{Mandatory Worker CNIC Approval Gate:} On \texttt{SignUpScreen}, worker accounts require a 13-digit CNIC~\cite{nadra2025} and uploaded CNIC image stored in \texttt{verification-docs}. \texttt{HomeEaseFlow} routes any worker whose \texttt{verification\_status} is \texttt{'pending'} or \texttt{'rejected'} to \texttt{WorkerVerificationGateScreen}, blocking all operational tabs until an Admin approves the profile in \texttt{VerificationDesk}.
-  \item \textbf{P2P Escrow \& Immutable Audit Trail:} Payment receipts (\texttt{receipts} bucket) and dispute evidence (\texttt{disputes} bucket) are persisted alongside transaction IDs, while every admin verification or dispute ruling appends an immutable record to \texttt{audit\_logs}.
+  \item \textbf{JWT Authentication and RBAC Routing:} Supabase GoTrue issues signed JWT sessions persisted securely by \texttt{supabase\_flutter}. \texttt{HomeEaseFlow} validates user role metadata against \texttt{public.profiles} before mounting Household, Worker, or Admin screens.
+  \item \textbf{PostgreSQL Row Level Security (RLS) and Parameterized Queries:} RLS is enabled across all 9 \texttt{public} tables. PostgREST executes typed, parameterized queries rather than concatenated SQL strings, preventing SQL injection attacks. Households can only mutate their own jobs and bookings, approved workers can bid and confirm escrow on assigned bookings, and administrators hold audited moderation policies.
+  \item \textbf{Mandatory Worker CNIC Approval Gate:} On \texttt{SignUpScreen}, worker accounts require a validated 13-digit CNIC~\cite{nadra2025} and uploaded CNIC image stored in \texttt{verification-docs}. Unapproved or rejected workers are trapped on \texttt{WorkerVerificationGateScreen} until approved by an Admin in \texttt{VerificationDesk}.
+  \item \textbf{TLS 1.3 Transport and Immutable Audit Trail:} All API and Storage calls transmit over HTTPS/TLS 1.3. Payment receipts (\texttt{receipts} bucket) and dispute evidence (\texttt{disputes} bucket) are persisted alongside transaction IDs, while every admin verification or dispute ruling appends an immutable record to \texttt{audit\_logs}.
 \end{itemize}
 
-\section{External APIs and SDKs}
-Table~\ref{tab:sdks} summarizes the external packages and cloud services integrated into the production build.
+\section{External APIs/SDKs}\label{sec:apis}
+\tabref{tab:sdks} documents the third-party APIs and SDK packages integrated into the HomeEase production build (\texttt{pubspec.yaml}), including their versions and exact consuming classes.
 
 \begin{table}[H]
 \centering
-\caption{External APIs, SDKs, and Cloud Integrations}
+\caption{Details of APIs and SDKs used in the project}
 \label{tab:sdks}
 \small
-\begin{tabular}{|L{3.5cm}|L{3.2cm}|L{7.1cm}|}
+\begin{tabular}{|L{3.1cm}|L{3.2cm}|L{3.4cm}|L{4.1cm}|}
 \hline
-\textbf{Package / Service} & \textbf{Provider} & \textbf{Role in HomeEase} \\ \hline
-\texttt{supabase\_flutter} & Supabase~\cite{supabase2025} & GoTrue JWT auth, PostgREST CRUD, RLS enforcement, Storage uploads \\ \hline
-\texttt{flutter\_map} & fleaflet~\cite{fluttermap2025} & Interactive pan/zoom map canvas with custom worker markers \\ \hline
-OpenStreetMap Tiles & OSM Foundation~\cite{osm2025} & Street and locality map tiles for Abbottabad neighborhoods \\ \hline
-\texttt{image\_picker} & Flutter Team~\cite{flutter2025} & Camera/gallery capture for worker CNIC, receipts, and disputes \\ \hline
-\texttt{flutter\_localizations} & Flutter Team~\cite{flutter2025} & Runtime English (LTR) and Urdu (RTL) locale switching \\ \hline
+\textbf{Name and version of API} & \textbf{Description of API} & \textbf{Purpose of usage} & \textbf{Endpoint, function or class where used} \\ \hline
+\texttt{supabase\_\allowbreak flutter} (\texttt{\^{}2.8.0})~\cite{supabase2025} & Supabase Auth, PostgREST, and Storage SDK & JWT auth, RLS CRUD across 9 tables, evidence uploads & \texttt{sb.auth.signUp()}, \texttt{sb.from()}, \texttt{Supabase\allowbreak AuthService}, \texttt{Booking\allowbreak Repository} \\ \hline
+\texttt{flutter\_map} (\texttt{\^{}7.0.2}) \& \texttt{latlong2} (\texttt{\^{}0.9.1})~\cite{fluttermap2025} & Slippy-map widget and geodetic math library & Render Abbottabad OSM map and worker pins & \texttt{FlutterMap}, \texttt{TileLayer}, \texttt{MarkerLayer} in \texttt{WorkerMapScreen} \\ \hline
+OpenStreetMap Tile API~\cite{osm2025} & Public raster street tile CDN & Supply Abbottabad neighborhood street tiles & \texttt{tile.\allowbreak openstreetmap.\allowbreak org/\allowbreak \{z\}/\{x\}/\{y\}.png} in \texttt{WorkerMapScreen} \\ \hline
+\texttt{image\_picker} (\texttt{\^{}1.1.2}) & Device camera and photo gallery plugin & Capture CNIC, P2P receipt, and dispute photos & \texttt{ImagePicker.\allowbreak pickImage()} in \texttt{Hardware\allowbreak Interoperability} \\ \hline
+\texttt{url\_launcher} (\texttt{\^{}6.3.1}) & Platform external intent/URL launcher & Open external payment or support links & \texttt{launchUrl()} in payment and profile actions \\ \hline
+\texttt{flutter\_\allowbreak localizations} (Flutter SDK)~\cite{flutter2025} & Material/Cupertino i18n and RTL delegates & Runtime English (LTR) / Urdu (RTL) switching & \texttt{Directionality} \& \texttt{Localization\allowbreak Service} in \texttt{HomeEaseApp} \\ \hline
 \end{tabular}
 \end{table}
 
-\section{User Interface Implementation}
+\section{User Interface}\label{sec:ui}
+
+The staging redesign updated 27 Flutter screens across the household, worker, and administrator workflows. The shared Material 3 theme gives primary, secondary, and disabled actions distinct treatments. Household and worker navigation pairs icons with visible labels. Search results, booking forms, and administrator queues use consistent headings, filters, and status indicators. The sign-in and registration screens adapt to wider displays. The layouts retain English and right-to-left Urdu, and key controls were checked for a minimum $48 \times 48\,\mathrm{dp}$ touch target. The figures below document the interface before the staging redesign.
 HomeEase provides role-specific interfaces for Households, Workers, and Administrators:
 \begin{itemize}
-  \item \textbf{Household Discovery \& XAI Cards:} Figures~\ref{fig:ui_home} and~\ref{fig:ui_xai} show the Abbottabad locality selector, interactive map entry point, and XAI worker cards displaying match percentages and plain-language rationale chips.
-  \item \textbf{Job Posting \& Worker Feed:} Figures~\ref{fig:ui_post} and~\ref{fig:ui_feed} demonstrate bidirectional job creation and the worker job feed with distance and PKR budget badges.
-  \item \textbf{Worker Dashboard \& Bilingual Urdu RTL:} Figures~\ref{fig:ui_wdb} and~\ref{fig:ui_urdu} illustrate the worker operational dashboard and instant Urdu RTL mirroring with icon-assisted cards~\cite{wcag2023}.
+  \item \textbf{Role-Based Onboarding \& Live Household Discovery:} \figref{fig:ui_signup} shows the unified \texttt{SignUpScreen} with Household/Worker role toggling and Pakistani phone formatting (\texttt{+92}), while \figref{fig:ui_home_live} presents the live production \texttt{HomeSearchScreen} featuring the Abbottabad locality selector, runtime Urdu (\texttt{UR}) toggle~\cite{wcag2023}, Map View / All Workers quick actions, and categorized service tiles.
+  \item \textbf{Geospatial Worker Map \& Verified Profiles:} \figref{fig:ui_map} illustrates \texttt{WorkerMapScreen} powered by OpenStreetMap tiles across Abbottabad neighborhoods (Mandian, Jhangi Syedan, Supply, Kakul Road) with locality/category filter chips and interactive bottom-sheet worker cards. Selecting a worker opens \texttt{WorkerDetailScreen} (\figref{fig:ui_worker_profile}), surfacing the Admin \& NADRA CNIC verification badge, hourly/full-day PKR pricing, and experience record.
+  \item \textbf{Dispute Arbitration \& Mobile Admin Desks:} \figref{fig:ui_dispute} shows \texttt{DisputeReportScreen} with a 2-hour resolution guarantee banner, structured dispute categories (Payment Discrepancy, Incomplete Work, Unprofessional Behavior, Property Damage), and photo/receipt evidence upload. \figref{fig:ui_admin_analytics} and \figref{fig:ui_admin_verify} capture the mobile \texttt{AdminDashboardScreen} showing live worker verification KPIs, category distribution across all 9 service trades, and \texttt{VerificationDesk} with inline CNIC document inspection and approve/reject controls.
   \item \textbf{P2P Escrow \& Responsive Admin Governance:} \texttt{P2PPaymentSheet} and \texttt{DigitalReceiptDialog} manage Easypaisa, JazzCash, Stripe, and COD settlement~\cite{sbp2024}, while \texttt{AdminDashboardScreen} adapts between a desktop navigation rail ($\ge 900\text{\,dp}$) and mobile tabs ($<900\text{\,dp}$) across \texttt{AnalyticsDesk}, \texttt{VerificationDesk}, \texttt{DisputesDesk}, and \texttt{AuditLogsDesk}.
 \end{itemize}
 
@@ -122,15 +176,15 @@ HomeEase provides role-specific interfaces for Households, Workers, and Administ
 \centering
 \begin{minipage}[t]{0.47\textwidth}
   \centering
-  \includegraphics[width=0.85\linewidth]{fig_5_1_home_search.png}
-  \caption{Household Home and Locality Search}
-  \label{fig:ui_home}
+  \includegraphics[width=0.85\linewidth]{fig_4_7_signup_roles.jpeg}
+  \caption{Unified Role-Based Account Registration}
+  \label{fig:ui_signup}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.47\textwidth}
   \centering
-  \includegraphics[width=0.85\linewidth]{fig_5_4_worker_list_xai.png}
-  \caption{XAI Worker Ranking and Rationale Chips}
-  \label{fig:ui_xai}
+  \includegraphics[width=0.85\linewidth]{fig_4_8_home_discovery_live.jpeg}
+  \caption{Live Household Home Discovery and Service Categories}
+  \label{fig:ui_home_live}
 \end{minipage}
 \end{figure}
 
@@ -138,15 +192,15 @@ HomeEase provides role-specific interfaces for Households, Workers, and Administ
 \centering
 \begin{minipage}[t]{0.47\textwidth}
   \centering
-  \includegraphics[width=0.85\linewidth]{fig_5_2_post_job.png}
-  \caption{Household Post-a-Job Screen}
-  \label{fig:ui_post}
+  \includegraphics[width=0.85\linewidth]{fig_4_9_abbottabad_worker_map.jpeg}
+  \caption{Interactive Abbottabad OpenStreetMap Worker Discovery}
+  \label{fig:ui_map}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.47\textwidth}
   \centering
-  \includegraphics[width=0.85\linewidth]{fig_5_3_worker_job_feed.png}
-  \caption{Verified Worker Job Feed}
-  \label{fig:ui_feed}
+  \includegraphics[width=0.85\linewidth]{fig_4_10_worker_profile_verified.jpeg}
+  \caption{CNIC-Verified Worker Profile and Pricing Breakdown}
+  \label{fig:ui_worker_profile}
 \end{minipage}
 \end{figure}
 
@@ -154,21 +208,33 @@ HomeEase provides role-specific interfaces for Households, Workers, and Administ
 \centering
 \begin{minipage}[t]{0.47\textwidth}
   \centering
-  \includegraphics[width=0.85\linewidth]{fig_5_5_worker_dashboard.png}
-  \caption{Worker Operational Dashboard}
-  \label{fig:ui_wdb}
+  \includegraphics[width=0.85\linewidth]{fig_4_11_dispute_resolution.jpeg}
+  \caption{Structured Dispute Resolution and Evidence Submission}
+  \label{fig:ui_dispute}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.47\textwidth}
   \centering
-  \includegraphics[width=0.85\linewidth]{fig_5_6_bilingual_urdu_icons.png}
-  \caption{Bilingual Urdu (RTL) Icon-Assisted Interface}
-  \label{fig:ui_urdu}
+  \includegraphics[width=0.85\linewidth]{fig_4_12_admin_analytics.jpeg}
+  \caption{Admin Governance Platform Analytics and Category Distribution}
+  \label{fig:ui_admin_analytics}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.47\textwidth}
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig_4_13_admin_verification_desk.jpeg}
+  \caption{Admin Worker Verification Desk with Inline CNIC Inspection}
+  \label{fig:ui_admin_verify}
 \end{minipage}
 \end{figure}
 
 \clearpage
-\section{Deployment Architecture}
-Figure~\ref{fig:deploy} depicts the physical and cloud deployment topology connecting Android APK and Flutter Web clients to the live Supabase cloud region (\texttt{ap-southeast-1}), OpenStreetMap tile CDN, and payment channels.
+\section{Deployment}\label{sec:deployment}
+
+The redesigned Flutter Web build is available as a public staging demonstration at \url{https://homeease-staging.vercel.app}. Vercel serves the web client, which connects to a separate Supabase staging project populated with fictional accounts, jobs, bookings, and reviews. Visitors can open the site without a Vercel account. Role-specific workflows use HomeEase sign-in.
+HomeEase is hosted on \textbf{Supabase Managed Cloud} (AWS Singapore region \texttt{ap-southeast-1}) running \textbf{PostgreSQL 17.12}, GoTrue JWT Auth, PostgREST, and Supabase Storage buckets (\texttt{verification-docs}, \texttt{receipts}, \texttt{disputes}). Client builds target \textbf{Android 8.0+} via a signed release package (\texttt{app-release.apk}, 55.2\,MB) and \textbf{Flutter Web / Desktop} for browser-based households and administrators, communicating exclusively over HTTPS/TLS 1.3 alongside OpenStreetMap tile fetches and Pakistani P2P payment channels. \figref{fig:deploy} illustrates the complete physical and cloud deployment topology.
 
 \begin{figure}[H]
 \centering

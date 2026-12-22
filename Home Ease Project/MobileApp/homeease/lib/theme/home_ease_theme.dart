@@ -16,6 +16,7 @@ class HomeEaseTheme {
   static const Color surfaceHigh = Color(0xFF34353B); // chips, small buttons
   static const Color hairline = Color(0xFF3A3B41); // borders, dividers
   static const Color coral = Color(0xFFF3664E); // the one accent
+  static const Color actionFill = coral;
   static const Color coralDeep = Color(0xFFD9503A); // pressed coral
   static const Color pine = Color(0xFF3F5D50); // hero cards
   static const Color teal = Color(0xFF3C5D56);

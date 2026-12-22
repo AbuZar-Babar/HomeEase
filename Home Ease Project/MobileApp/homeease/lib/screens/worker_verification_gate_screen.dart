@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import '../services/hardware_interoperability.dart';
+import '../widgets/private_attachment_image.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../services/localization_service.dart';
+import '../services/supabase_auth_service.dart';
 import '../theme/home_ease_theme.dart';
 import '../widgets/animated_scale_button.dart';
 import '../widgets/home_ease_widgets.dart';
@@ -39,6 +43,33 @@ class WorkerVerificationGateScreen extends StatefulWidget {
 class _WorkerVerificationGateScreenState
     extends State<WorkerVerificationGateScreen> {
   bool _isChecking = false;
+  bool _isUploadingPhoto = false;
+
+  Future<void> _attachVerificationPhoto() async {
+    if (_isUploadingPhoto) return;
+    setState(() => _isUploadingPhoto = true);
+    try {
+      final photo = await HardwareInteroperability.pickImageWithBytes(
+        source: ImageSource.gallery,
+      );
+      if (photo == null || !mounted) return;
+      await SupabaseAuthService().submitVerificationPhoto(
+        filePath: photo.path,
+        bytes: photo.bytes,
+      );
+      if (mounted) await widget.onRefreshStatus();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(LocalizationService.isUrdu
+              ? 'تصویر اپ لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔'
+              : 'Could not attach the photo. Please try again.'),
+        ));
+      }
+    } finally {
+      if (mounted) setState(() => _isUploadingPhoto = false);
+    }
+  }
 
   bool get _isRejected {
     final s = widget.verificationStatus.toLowerCase();
@@ -62,6 +93,7 @@ class _WorkerVerificationGateScreenState
   Widget build(BuildContext context) {
     final isUrdu = LocalizationService.isUrdu;
     final rejected = _isRejected;
+    final theme = Theme.of(context);
     final accentColor =
         rejected ? HomeEaseTheme.statusConflict : HomeEaseTheme.statusPending;
     final iconData =
@@ -99,7 +131,7 @@ class _WorkerVerificationGateScreenState
                       height: 88,
                       decoration: BoxDecoration(
                         color: accentColor.withValues(alpha: 0.14),
-                        shape: BoxShape.circle,
+                        borderRadius: BorderRadius.circular(24),
                         border: Border.all(
                           color: accentColor.withValues(alpha: 0.35),
                           width: 2,
@@ -108,13 +140,12 @@ class _WorkerVerificationGateScreenState
                       child: Icon(iconData, size: 42, color: accentColor),
                     ),
                     const SizedBox(height: 24),
-                    Text(
-                      titleText,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: HomeEaseTheme.textPrimary,
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        titleText,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.headlineMedium,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -128,8 +159,39 @@ class _WorkerVerificationGateScreenState
                       ),
                     ),
                     const SizedBox(height: 24),
+                    AnimatedPrimaryButton(
+                      label: _isChecking
+                          ? (isUrdu ? 'جانچ جاری ہے...' : 'Checking Status...')
+                          : (isUrdu
+                              ? 'منظوری کی حیثیت چیک کریں'
+                              : 'Check Approval Status'),
+                      isLoading: _isChecking,
+                      onPressed: _handleCheckStatus,
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: OutlinedButton.icon(
+                        onPressed: widget.onLogout,
+                        icon: const Icon(Icons.logout_rounded, size: 18),
+                        label: Text(
+                          isUrdu ? 'لاگ آؤٹ' : 'Sign Out',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: HomeEaseTheme.textPrimary,
+                          side: const BorderSide(color: HomeEaseTheme.outline),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
                     HomeEaseCard(
-                      padding: const EdgeInsets.all(16),
+                      color: theme.colorScheme.surfaceContainer,
+                      padding: const EdgeInsets.all(20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -224,6 +286,20 @@ class _WorkerVerificationGateScreenState
                             ),
                           ],
                           if (widget.cnicDocUrl != null &&
+                              HardwareInteroperability.isPrivatePhoto(
+                                  widget.cnicDocUrl!)) ...[
+                            const SizedBox(height: 12),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: PrivateAttachmentImage(
+                                reference: widget.cnicDocUrl!,
+                                height: 120,
+                                width: double.infinity,
+                                placeholder:
+                                    const Icon(Icons.broken_image_outlined),
+                              ),
+                            ),
+                          ] else if (widget.cnicDocUrl != null &&
                               widget.cnicDocUrl!.startsWith('http')) ...[
                             const SizedBox(height: 12),
                             ClipRRect(
@@ -241,36 +317,17 @@ class _WorkerVerificationGateScreenState
                         ],
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    AnimatedPrimaryButton(
-                      label: _isChecking
-                          ? (isUrdu ? 'جانچ جاری ہے...' : 'Checking Status...')
-                          : (isUrdu
-                              ? 'منظوری کی حیثیت چیک کریں'
-                              : 'Check Approval Status'),
-                      isLoading: _isChecking,
-                      onPressed: _handleCheckStatus,
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: OutlinedButton.icon(
-                        onPressed: widget.onLogout,
-                        icon: const Icon(Icons.logout_rounded, size: 18),
-                        label: Text(
-                          isUrdu ? 'لاگ آؤٹ' : 'Sign Out',
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: HomeEaseTheme.textPrimary,
-                          side: const BorderSide(color: HomeEaseTheme.outline),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
+                    if ((widget.cnicDocUrl?.isEmpty ?? true) &&
+                        SupabaseAuthService().currentSession != null) ...[
+                      const SizedBox(height: 24),
+                      AnimatedPrimaryButton(
+                        label: isUrdu
+                            ? 'شناختی کارڈ کی تصویر لگائیں'
+                            : 'Attach CNIC photo',
+                        isLoading: _isUploadingPhoto,
+                        onPressed: _attachVerificationPhoto,
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),

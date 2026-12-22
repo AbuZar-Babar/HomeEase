@@ -11,3 +11,15 @@
 
 %% Uncomment before final submission to hide all grey guideline boxes:
 \hideguidelines
+
+% tocloft 3.0d expects font declarations without commands that take arguments.
+\makeatletter
+\@ifpackagelater{tocloft}{2026/10/29}{%
+  \renewcommand\cfttoctitlefont{\hfill\fontsize{14}{17}\selectfont\bfseries}%
+  \renewcommand\cftloftitlefont{\hfill\fontsize{14}{17}\selectfont\bfseries}%
+  \renewcommand\cftlottitlefont{\hfill\fontsize{14}{17}\selectfont\bfseries}%
+  \renewcommand\contentsname{\underline{TABLE OF CONTENTS}}%
+  \renewcommand\listfigurename{\underline{LIST OF FIGURES}}%
+  \renewcommand\listtablename{\underline{LIST OF TABLES}}%
+}{}
+\makeatother

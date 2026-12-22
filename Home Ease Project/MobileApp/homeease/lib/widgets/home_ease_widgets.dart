@@ -4,8 +4,7 @@ import 'package:flutter/services.dart';
 import '../theme/home_ease_theme.dart';
 import 'animated_scale_button.dart';
 
-/// Pill button. Primary = coral fill; secondary = outlined; [light] = white
-/// fill with dark text (used on coloured hero cards, as in "Find my match").
+/// Main and secondary actions, with a high contrast option for hero cards.
 class HomeEaseButton extends StatelessWidget {
   const HomeEaseButton({
     super.key,
@@ -26,7 +25,7 @@ class HomeEaseButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color bg = light
         ? HomeEaseTheme.white
-        : (isPrimary ? HomeEaseTheme.coral : Colors.transparent);
+        : (isPrimary ? HomeEaseTheme.actionFill : Colors.transparent);
     final Color fg = light
         ? HomeEaseTheme.ink
         : (isPrimary ? HomeEaseTheme.white : HomeEaseTheme.onDark);
@@ -34,53 +33,50 @@ class HomeEaseButton extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(
         minWidth: double.infinity,
-        minHeight: 52, // Guarantees min 48dp target; allows dynamic vertical expansion
+        minHeight:
+            52, // Guarantees min 48dp target; allows dynamic vertical expansion
       ),
-      child: Semantics(
-        button: true,
-        label: label,
-        child: PressScale(
-          child: FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: bg,
-              foregroundColor: fg,
-              disabledBackgroundColor: HomeEaseTheme.surfaceHigh,
-              disabledForegroundColor: HomeEaseTheme.onDarkMuted,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(HomeEaseTheme.radiusPill),
-                side: (isPrimary || light)
-                    ? BorderSide.none
-                    : const BorderSide(color: HomeEaseTheme.hairline, width: 1),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+      child: PressScale(
+        child: FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: bg,
+            foregroundColor: fg,
+            disabledBackgroundColor: HomeEaseTheme.surfaceHigh,
+            disabledForegroundColor: HomeEaseTheme.onDarkMuted,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: (isPrimary || light)
+                  ? BorderSide.none
+                  : const BorderSide(color: HomeEaseTheme.hairline, width: 1),
             ),
-            onPressed: onPressed == null
-                ? null
-                : () {
-                    HapticFeedback.lightImpact();
-                    onPressed!();
-                  },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  ExcludeSemantics(child: Icon(icon, size: 18)),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(
-                  child: Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                    ),
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+          ),
+          onPressed: onPressed == null
+              ? null
+              : () {
+                  HapticFeedback.lightImpact();
+                  onPressed!();
+                },
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                ExcludeSemantics(child: Icon(icon, size: 18)),
+                const SizedBox(width: 8),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -149,6 +145,7 @@ class HomeEaseCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: HomeEaseTheme.onSurfaceFill(color),
         borderRadius: BorderRadius.circular(HomeEaseTheme.radiusCard),
+        border: Border.all(color: HomeEaseTheme.hairline),
       ),
       child: child,
     );
@@ -165,9 +162,9 @@ class SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = Text(
-      text,
-      style: HomeEaseTheme.serif(size: 19),
+    final title = Semantics(
+      header: true,
+      child: Text(text, style: Theme.of(context).textTheme.titleLarge),
     );
     if (actionLabel == null || onAction == null) return title;
     return Row(
@@ -272,12 +269,50 @@ class LabelValueChip extends StatelessWidget {
           Text(
             value,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: HomeEaseTheme.text,
-              fontWeight: FontWeight.w600,
-            ),
+                  color: HomeEaseTheme.text,
+                  fontWeight: FontWeight.w600,
+                ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Round icon button on a dark tonal fill (48dp target), used by headers.
+class HomeEaseIconButton extends StatelessWidget {
+  const HomeEaseIconButton({
+    super.key,
+    required this.icon,
+    required this.semanticLabel,
+    required this.onTap,
+    this.badgeCount = 0,
+    this.iconColor = HomeEaseTheme.onDark,
+  });
+
+  final IconData icon;
+  final String semanticLabel;
+  final VoidCallback onTap;
+  final int badgeCount;
+  final Color iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = IconButton.filledTonal(
+      style: IconButton.styleFrom(minimumSize: const Size.square(48)),
+      tooltip: badgeCount > 0 ? '$semanticLabel ($badgeCount)' : semanticLabel,
+      onPressed: () {
+        HapticFeedback.lightImpact();
+        onTap();
+      },
+      icon: Icon(icon, color: iconColor, size: 21),
+    );
+    if (badgeCount == 0) return button;
+    return Badge.count(
+      count: badgeCount,
+      backgroundColor: HomeEaseTheme.actionFill,
+      textColor: Colors.white,
+      child: button,
     );
   }
 }

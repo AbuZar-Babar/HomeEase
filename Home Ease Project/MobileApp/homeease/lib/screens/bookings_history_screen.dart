@@ -238,7 +238,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
       title: isUrdu ? 'آپ کی بکنگز' : 'Your bookings',
       subtitle: isUrdu
           ? 'حیثیت، معاہدے اور بکنگز دیکھیں اور سنبھالیں۔'
-          : 'Track status, view agreements, and manage bookings.',
+          : 'Find upcoming services and past bookings.',
       onBack: widget.onBack,
       roleBadge: widget.roleBadge,
       onToggleLanguage: widget.onToggleLanguage,
@@ -273,40 +273,28 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Filter Tabs Segment
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: _filters.map((filter) {
-                final isSelected = _selectedFilter == filter;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8, bottom: 12),
-                  child: FilterChip(
-                    selected: isSelected,
-                    label: Text(
-                      filter,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                        color: isSelected ? Colors.white : HomeEaseTheme.textPrimary,
-                      ),
-                    ),
-                    backgroundColor: HomeEaseTheme.surface,
-                    selectedColor: HomeEaseTheme.brand,
-                    checkmarkColor: Colors.white,
-                    side: BorderSide(
-                      color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.outline,
-                    ),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    onSelected: (bool val) {
-                      setState(() => _selectedFilter = filter);
-                    },
-                  ),
-                );
-              }).toList(),
-            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: _filters.map((filter) => ChoiceChip(
+              selected: _selectedFilter == filter,
+              label: Text(filter),
+              onSelected: (_) => setState(() => _selectedFilter = filter),
+            )).toList(),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 16),
+          if (!_isLoading && displayBookings.isNotEmpty) ...[
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                isUrdu
+                    ? '${displayBookings.length} بکنگز'
+                    : '${displayBookings.length} ${displayBookings.length == 1 ? 'booking' : 'bookings'}',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           if (_isLoading && _liveBookings.isEmpty)
             Column(
               children: const [
@@ -337,11 +325,17 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton.icon(
-                      onPressed: _fetchLiveBookings,
-                      icon: const Icon(Icons.refresh, size: 16),
-                      label: Text(isUrdu ? 'دوبارہ چیک کریں' : 'Check again'),
+                      onPressed: _selectedFilter == 'All'
+                          ? _fetchLiveBookings
+                          : () => setState(() => _selectedFilter = 'All'),
+                      icon: Icon(_selectedFilter == 'All'
+                          ? Icons.refresh_rounded
+                          : Icons.filter_alt_off_outlined, size: 18),
+                      label: Text(_selectedFilter == 'All'
+                          ? (isUrdu ? 'دوبارہ چیک کریں' : 'Check again')
+                          : (isUrdu ? 'تمام بکنگز دیکھیں' : 'Show all bookings')),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: HomeEaseTheme.brand,
+                        backgroundColor: HomeEaseTheme.actionFill,
                         foregroundColor: Colors.white,
                         minimumSize: const Size(120, 48),
                       ),
@@ -596,7 +590,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                                 ),
                                 style: ElevatedButton.styleFrom(
                                   foregroundColor: Colors.white,
-                                  backgroundColor: HomeEaseTheme.brand,
+                                  backgroundColor: HomeEaseTheme.actionFill,
                                   elevation: 0,
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                                   minimumSize: const Size(0, 48),
@@ -624,7 +618,7 @@ class _BookingsHistoryScreenState extends State<BookingsHistoryScreen> {
                               ),
                               style: ElevatedButton.styleFrom(
                                 foregroundColor: Colors.white,
-                                backgroundColor: HomeEaseTheme.brand,
+                                backgroundColor: HomeEaseTheme.actionFill,
                                 elevation: 0,
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                                 minimumSize: const Size(0, 48),

@@ -1,7 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import '../../services/hardware_interoperability.dart';
+import '../../widgets/private_attachment_image.dart';
 import 'package:flutter/material.dart';
+
+import 'admin_section_intro.dart';
 
 import '../../models/worker_profile.dart';
 import '../../services/localization_service.dart';
@@ -21,7 +25,8 @@ class DisputesDesk extends StatefulWidget {
   final List<Dispute> disputes;
   final bool isWide;
   final Future<void> Function(
-      Dispute dispute, String resolutionStatus, String notes) onAdjudicateDispute;
+          Dispute dispute, String resolutionStatus, String notes)
+      onAdjudicateDispute;
   final Map<String, String> userNamesById;
   final Future<void> Function()? onRefresh;
 
@@ -30,7 +35,8 @@ class DisputesDesk extends StatefulWidget {
 }
 
 class _DisputesDeskState extends State<DisputesDesk> {
-  String _disputeFilter = 'all'; // 'all', 'open', 'under_review', 'resolved', 'dismissed'
+  String _disputeFilter =
+      'all'; // 'all', 'open', 'under_review', 'resolved', 'dismissed'
   bool _isAdjudicating = false;
 
   String _resolvePartyLabel(String userId) {
@@ -88,6 +94,15 @@ class _DisputesDeskState extends State<DisputesDesk> {
 
   Widget _buildEvidenceContent(String? rawPath, {BoxFit fit = BoxFit.cover}) {
     final path = (rawPath ?? '').trim();
+    if (HardwareInteroperability.isPrivatePhoto(path)) {
+      return PrivateAttachmentImage(
+        reference: path,
+        width: 340,
+        height: 240,
+        fit: fit,
+        placeholder: _buildEvidencePlaceholder('Evidence photo unavailable'),
+      );
+    }
     final displayLabel =
         path.isNotEmpty ? path : 'No evidence photo attached by complainant';
 
@@ -247,6 +262,16 @@ class _DisputesDeskState extends State<DisputesDesk> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          AdminSectionIntro(
+            icon: Icons.gavel_rounded,
+            title: LocalizationService.isUrdu
+                ? 'تنازعات کی فہرست'
+                : 'Dispute queue',
+            description: LocalizationService.isUrdu
+                ? 'معاملات کا جائزہ لیں اور حل درج کریں۔'
+                : 'Review cases and record a resolution.',
+          ),
+          const SizedBox(height: 24),
           // Filter Chips (Touch targets >= 48dp)
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -318,9 +343,9 @@ class _DisputesDeskState extends State<DisputesDesk> {
                 return _buildDisputeCard(context, dispute);
               },
             ),
-          ],
-        ),
-      );
+        ],
+      ),
+    );
     if (widget.onRefresh != null) {
       return RefreshIndicator(
         onRefresh: widget.onRefresh!,
@@ -509,165 +534,44 @@ class _DisputesDeskState extends State<DisputesDesk> {
             runSpacing: 10,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              // Evidence Photo Thumbnail Preview
-              Semantics(
-                button: true,
-                label: LocalizationService.tr('evidencePhoto'),
-                child: InkWell(
-                  onTap: () => _showEvidenceDialog(context, dispute),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    constraints:
-                        const BoxConstraints(minHeight: 48, minWidth: 130),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: HomeEaseTheme.surface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                          color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.photo_library_rounded,
-                            size: 18, color: HomeEaseTheme.brand),
-                        const SizedBox(width: 6),
-                        Text(
-                          LocalizationService.tr('viewEvidence'),
-                          style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: HomeEaseTheme.brand),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              OutlinedButton.icon(
+                onPressed: () => _showEvidenceDialog(context, dispute),
+                icon: const Icon(Icons.photo_library_outlined),
+                label: Text(LocalizationService.tr('viewEvidence')),
               ),
-
               if (isOpen) ...[
-                // Refund Household Button (>= 48dp)
-                Semantics(
-                  button: true,
-                  label: LocalizationService.tr('refundHousehold'),
-                  child: InkWell(
-                    onTap: _isAdjudicating
-                        ? null
-                        : () => _runAdjudication(
-                              dispute,
-                              'resolved_refund',
-                              'Full refund authorized to household escrow wallet.',
-                            ),
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      constraints:
-                          const BoxConstraints(minHeight: 48, minWidth: 140),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF0284C7),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.undo_rounded,
-                              size: 16, color: Colors.white),
-                          const SizedBox(width: 6),
-                          Text(
-                            LocalizationService.tr('refundHousehold'),
-                            style: const TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white),
+                FilledButton.tonalIcon(
+                  onPressed: _isAdjudicating
+                      ? null
+                      : () => _runAdjudication(
+                            dispute,
+                            'resolved_refund',
+                            'Full refund authorized to household escrow wallet.',
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  icon: const Icon(Icons.undo_rounded),
+                  label: Text(LocalizationService.tr('refundHousehold')),
                 ),
-
-                // Release to Worker Button (>= 48dp)
-                Semantics(
-                  button: true,
-                  label: LocalizationService.tr('releaseToWorker'),
-                  child: InkWell(
-                    onTap: _isAdjudicating
-                        ? null
-                        : () => _runAdjudication(
-                              dispute,
-                              'resolved_payout',
-                              'Payment release authorized to worker payout balance.',
-                            ),
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      constraints:
-                          const BoxConstraints(minHeight: 48, minWidth: 140),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: HomeEaseTheme.statusVerified,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.check_circle_outline_rounded,
-                              size: 16, color: Colors.white),
-                          const SizedBox(width: 6),
-                          Text(
-                            LocalizationService.tr('releaseToWorker'),
-                            style: const TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white),
+                FilledButton.tonalIcon(
+                  onPressed: _isAdjudicating
+                      ? null
+                      : () => _runAdjudication(
+                            dispute,
+                            'resolved_payout',
+                            'Payment release authorized to worker payout balance.',
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  icon: const Icon(Icons.check_circle_outline_rounded),
+                  label: Text(LocalizationService.tr('releaseToWorker')),
                 ),
-
-                // Dismiss Button (>= 48dp)
-                Semantics(
-                  button: true,
-                  label: LocalizationService.tr('dismissDispute'),
-                  child: InkWell(
-                    onTap: _isAdjudicating
-                        ? null
-                        : () => _runAdjudication(
-                              dispute,
-                              'dismissed',
-                              'Dispute dismissed after administrative review.',
-                            ),
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      constraints:
-                          const BoxConstraints(minHeight: 48, minWidth: 110),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: HomeEaseTheme.outline.withValues(alpha: 0.25),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.close_rounded,
-                              size: 16, color: HomeEaseTheme.textSecondary),
-                          const SizedBox(width: 4),
-                          Text(
-                            LocalizationService.tr('dismissDispute'),
-                            style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: HomeEaseTheme.text),
+                TextButton.icon(
+                  onPressed: _isAdjudicating
+                      ? null
+                      : () => _runAdjudication(
+                            dispute,
+                            'dismissed',
+                            'Dispute dismissed after administrative review.',
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  icon: const Icon(Icons.close_rounded),
+                  label: Text(LocalizationService.tr('dismissDispute')),
                 ),
               ],
             ],

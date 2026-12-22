@@ -349,8 +349,11 @@ void main() {
         final patchReq = overrides.recorded
             .firstWhere((r) => r.uri.path.endsWith('/worker_profiles'));
         expect(patchReq.method, equals('PATCH'));
-        expect(patchReq.uri.queryParameters['select'],
-            equals('*,profiles(id,full_name,email,phone,avatar_url,role)'));
+        final selection = patchReq.uri.queryParameters['select']!;
+        expect(selection, contains('profiles(id,full_name,avatar_url,role)'));
+        expect(selection.split(','), containsAll(['id', 'verified', 'verification_status']));
+        expect(selection, isNot(contains('*')));
+        expect(selection, isNot(contains('cnic')));
         expect(patchReq.jsonBody?['verified'], isTrue);
         expect(patchReq.jsonBody?['verification_status'], equals('Verified'));
 

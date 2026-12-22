@@ -426,7 +426,10 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
             bottom: false,
             child: SingleChildScrollView(
               physics: const ClampingScrollPhysics(),
-              child: Column(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1000),
+                  child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
@@ -455,13 +458,30 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                         const SizedBox(height: 24),
                       ],
 
-                      _staggered(_buildHeroCard(isUrdu), 2),
-                      const SizedBox(height: 16),
-                      _staggered(
-                        widget.nextBooking != null
-                            ? _buildNextBookingCard(widget.nextBooking!, isUrdu)
-                            : _buildPostJobCard(isUrdu),
-                        3,
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final match = _staggered(_buildHeroCard(isUrdu), 2);
+                          final activity = _staggered(
+                            widget.nextBooking != null
+                                ? _buildNextBookingCard(widget.nextBooking!, isUrdu)
+                                : _buildPostJobCard(isUrdu),
+                            3,
+                          );
+                          if (constraints.maxWidth < 840 ||
+                              MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+                            return Column(
+                              children: [match, const SizedBox(height: 16), activity],
+                            );
+                          }
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(child: match),
+                              const SizedBox(width: 20),
+                              Expanded(child: activity),
+                            ],
+                          );
+                        },
                       ),
                       const SizedBox(height: 26),
 
@@ -546,7 +566,9 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                   ),
                 ),
               ],
-            ),
+                  ),
+                ),
+              ),
           ),
           ),
         ),
@@ -851,62 +873,13 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
           ),
         ),
         const SizedBox(width: 8),
-        Semantics(
-          label: unread > 0
+        HomeEaseIconButton(
+          icon: Icons.notifications_none_rounded,
+          semanticLabel: unread > 0
               ? (isUrdu ? 'اطلاعات، $unread نئی' : 'Notifications, $unread unread')
               : (isUrdu ? 'اطلاعات' : 'Notifications'),
-          button: true,
-          excludeSemantics: true,
-          child: PressScale(
-            child: Material(
-              color: HomeEaseTheme.surface,
-              shape: const CircleBorder(),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  widget.onOpenNotifications();
-                },
-                child: Container(
-                  width: 48,
-                  height: 48,
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    clipBehavior: Clip.none,
-                    children: [
-                      const Icon(Icons.notifications_none_rounded, color: HomeEaseTheme.onDark, size: 21),
-                      if (unread > 0)
-                        Positioned(
-                          right: 6,
-                          top: 6,
-                          child: Container(
-                            constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: HomeEaseTheme.coral,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: HomeEaseTheme.surface, width: 1.5),
-                            ),
-                            child: Center(
-                              child: Text(
-                                unread > 9 ? '9+' : '$unread',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.0,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+          badgeCount: unread,
+          onTap: widget.onOpenNotifications,
         ),
       ],
     );
@@ -1088,7 +1061,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
       ),
       clipBehavior: Clip.antiAlias,
       padding: const EdgeInsetsDirectional.fromSTEB(22, 22, 8, 22),
-      child: Row(
+      child: LayoutBuilder(builder: (context, constraints) => Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Expanded(
@@ -1100,53 +1073,26 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                   size: 25,
                 ),
                 const SizedBox(height: 18),
-                Semantics(
-                  button: true,
-                  label: isUrdu ? 'میرا میچ تلاش کریں' : 'Find my match',
-                  excludeSemantics: true,
-                  child: PressScale(
-                    child: Material(
-                      color: Colors.white,
-                      shape: const StadiumBorder(),
-                      child: InkWell(
-                        customBorder: const StadiumBorder(),
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                          openPicker();
-                        },
-                        child: Container(
-                          constraints: const BoxConstraints(minHeight: 48),
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  isUrdu ? 'میرا میچ تلاش کریں' : 'Find my match',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: HomeEaseTheme.ink),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Icon(
-                                isUrdu ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded,
-                                size: 18,
-                                color: HomeEaseTheme.ink,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: HomeEaseTheme.ink,
+                    minimumSize: const Size(48, 48),
                   ),
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    openPicker();
+                  },
+                  icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                  label: Text(isUrdu ? 'میرا میچ تلاش کریں' : 'Find my match'),
                 ),
               ],
             ),
           ),
-          const ExcludeSemantics(child: HomeMascot(position: 0, size: 112, idle: false)),
+          if (constraints.maxWidth >= 290)
+            const ExcludeSemantics(child: HomeMascot(position: 0, size: 112, idle: false)),
         ],
-      ),
+      )),
     );
   }
 

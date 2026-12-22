@@ -9,7 +9,6 @@ import '../models/worker_profile.dart';
 import '../services/hardware_interoperability.dart';
 import '../services/localization_service.dart';
 import '../theme/home_ease_theme.dart';
-import '../widgets/animated_scale_button.dart';
 import '../widgets/app_scaffold.dart';
 import '../widgets/home_ease_widgets.dart';
 
@@ -423,7 +422,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
       title: isUrdu ? 'تنازعہ درج کریں' : 'Dispute Resolution',
       subtitle: isUrdu
           ? 'ایبٹ آباد کسٹمر سپورٹ فوری جائزہ لے گی'
-          : 'HomeEase Abbottabad mediation & admin arbitration',
+          : 'Tell support what happened with this booking.',
       onBack: widget.onBack,
       trailing: IconButton(
         icon: const Icon(Icons.support_agent_rounded, color: HomeEaseTheme.brand),
@@ -452,7 +451,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '2-Hour Resolution Guarantee',
+                        'Booking support',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: HomeEaseTheme.brand,
@@ -461,7 +460,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                       ),
                       SizedBox(height: 2),
                       Text(
-                        'All reported disputes are frozen and audited under the HomeEase Community Agreement.',
+                        'Include what happened and any evidence you want support to review.',
                         style: TextStyle(color: HomeEaseTheme.textSecondary, fontSize: 11),
                       ),
                     ],
@@ -483,12 +482,17 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
 
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: AnimatedScaleTap(
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  setState(() => _selectedCategoryIndex = idx);
-                },
-                child: Container(
+              child: Semantics(
+                selected: isSelected,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _selectedCategoryIndex = idx);
+                    },
+                    child: Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: isSelected ? HomeEaseTheme.white : HomeEaseTheme.surface,
@@ -547,6 +551,8 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                   ),
                 ),
               ),
+                ),
+              ),
             );
           }),
 
@@ -569,7 +575,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const SectionLabel('Attach Photo / Receipt Proof'),
+                SectionLabel(isUrdu ? 'شواہد (اختیاری)' : 'Evidence (optional)'),
                 const SizedBox(height: 8),
                 _evidenceDocumentPath != null
                     ? _buildThumbnailPreview(
@@ -583,33 +589,15 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                         },
                         isUrdu: isUrdu,
                       )
-                    : GestureDetector(
-                        onTap: _attachEvidence,
-                        child: Container(
-                          height: 80,
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          decoration: BoxDecoration(
-                            color: HomeEaseTheme.surface,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: HomeEaseTheme.outline,
-                              width: 1.5,
-                            ),
-                          ),
-                          alignment: Alignment.center,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.add_a_photo_rounded, color: HomeEaseTheme.brand, size: 24),
-                              const SizedBox(height: 4),
-                              Text(
-                                isUrdu ? 'تصویر لینے یا گیلری سے منتخب کرنے کے لیے ٹیپ کریں' : 'Tap to take photo or attach from gallery',
-                                style: const TextStyle(fontSize: 12, color: HomeEaseTheme.textSecondary),
-                              ),
-                            ],
-                          ),
+                    : OutlinedButton.icon(
+                        onPressed: _isUploadingEvidence || _isSubmitting
+                            ? null
+                            : _attachEvidence,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(52),
                         ),
+                        icon: const Icon(Icons.attach_file_rounded),
+                        label: Text(isUrdu ? 'تصویر لینے یا گیلری سے منتخب کرنے کے لیے ٹیپ کریں' : 'Tap to take photo or attach from gallery'),
                       ),
                 const SizedBox(height: 20),
                 HomeEaseButton(
@@ -618,8 +606,7 @@ class _DisputeReportScreenState extends State<DisputeReportScreen> {
                       : _isSubmitting
                           ? (isUrdu ? 'تنازعہ جمع ہو رہا ہے...' : 'Submitting dispute...')
                           : (isUrdu ? 'تنازعہ جمع کروائیں' : 'Submit for Arbitration'),
-                  onPressed: () async {
-                    if (_isUploadingEvidence || _isSubmitting) return;
+                  onPressed: _isUploadingEvidence || _isSubmitting ? null : () async {
                     if (_descController.text.trim().isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(

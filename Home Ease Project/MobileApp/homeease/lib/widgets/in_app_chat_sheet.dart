@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import './private_attachment_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -12,7 +13,6 @@ import '../services/hardware_interoperability.dart';
 import '../services/localization_service.dart';
 import '../services/supabase_auth_service.dart';
 import '../theme/home_ease_theme.dart';
-import 'animated_scale_button.dart';
 
 /// Interactive Serene Hearth In-App Messaging Sheet
 /// Supports canonical 1-on-1 Supabase Realtime threads, photo attachments,
@@ -166,7 +166,9 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
 
   void _sendMessage([String? quickText, String? attachmentUrl]) {
     final text = quickText ?? _messageController.text.trim();
-    if (text.isEmpty && (attachmentUrl == null || attachmentUrl.isEmpty)) return;
+    if (text.isEmpty && (attachmentUrl == null || attachmentUrl.isEmpty)) {
+      return;
+    }
 
     HapticFeedback.lightImpact();
     if (quickText == null) {
@@ -358,6 +360,13 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
   }
 
   Widget _buildAttachmentImage(String path, {BoxFit fit = BoxFit.cover}) {
+    if (HardwareInteroperability.isPrivatePhoto(path)) {
+      return PrivateAttachmentImage(
+        reference: path,
+        fit: fit,
+        placeholder: const Icon(Icons.broken_image_outlined),
+      );
+    }
     if (kIsWeb || path.startsWith('http://') || path.startsWith('https://')) {
       return Image.network(
         path,
@@ -466,36 +475,19 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
               ),
               child: Row(
                 children: [
-                  Stack(
-                    children: [
-                      CircleAvatar(
-                        radius: 22,
-                        backgroundColor: HomeEaseTheme.mintSoft,
-                        child: Text(
-                          displayName.isNotEmpty
-                              ? displayName[0].toUpperCase()
-                              : 'W',
-                          style: const TextStyle(
-                            color: HomeEaseTheme.textPrimary,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 18,
-                          ),
-                        ),
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: HomeEaseTheme.mintSoft,
+                    child: Text(
+                      displayName.isNotEmpty
+                          ? displayName[0].toUpperCase()
+                          : 'W',
+                      style: const TextStyle(
+                        color: HomeEaseTheme.textPrimary,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 18,
                       ),
-                      Positioned(
-                        bottom: 0,
-                        right: 0,
-                        child: Container(
-                          width: 12,
-                          height: 12,
-                          decoration: BoxDecoration(
-                            color: HomeEaseTheme.statusVerified,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -516,9 +508,6 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            const SizedBox(width: 4),
-                            const Icon(Icons.verified_rounded,
-                                color: HomeEaseTheme.statusVerified, size: 15),
                           ],
                         ),
                         const SizedBox(height: 1),
@@ -612,35 +601,38 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
             ),
 
             // Quick Action Chips
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              height: 52,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: quickReplies.length,
-                separatorBuilder: (context, index) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  final reply = quickReplies[index];
-                  return ActionChip(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    label: Text(
-                      reply,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: HomeEaseTheme.brand,
+            if (bottomInset == 0)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                height: 52,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: quickReplies.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(width: 8),
+                  itemBuilder: (context, index) {
+                    final reply = quickReplies[index];
+                    return ActionChip(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
+                      label: Text(
+                        reply,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: HomeEaseTheme.brand,
+                        ),
                       ),
-                    ),
-                    backgroundColor: HomeEaseTheme.mintSoft,
-                    side: BorderSide.none,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16)),
-                    onPressed: () => _sendMessage(reply),
-                  );
-                },
+                      backgroundColor: HomeEaseTheme.mintSoft,
+                      side: BorderSide.none,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16)),
+                      onPressed: () => _sendMessage(reply),
+                    );
+                  },
+                ),
               ),
-            ),
 
             // Input Bar with Safe Keyboard Padding
             Container(
@@ -682,6 +674,7 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                         child: TextField(
                           controller: _messageController,
                           onSubmitted: (_) => _sendMessage(),
+                          textInputAction: TextInputAction.send,
                           decoration: InputDecoration(
                             hintText: LocalizationService.tr('typeMessage'),
                             hintStyle: const TextStyle(
@@ -695,18 +688,13 @@ class _InAppChatSheetState extends State<InAppChatSheet> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    AnimatedScaleTap(
-                      onTap: () => _sendMessage(),
-                      child: Container(
-                        width: 48,
-                        height: 48,
-                        decoration: const BoxDecoration(
-                          color: HomeEaseTheme.brand,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.send_rounded,
-                            color: Colors.white, size: 20),
+                    IconButton.filled(
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size.square(48),
                       ),
+                      onPressed: () => _sendMessage(),
+                      tooltip: isUrdu ? 'پیغام بھیجیں' : 'Send message',
+                      icon: const Icon(Icons.send_rounded, size: 20),
                     ),
                   ],
                 ),

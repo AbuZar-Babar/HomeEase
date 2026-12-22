@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import '../widgets/private_attachment_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -238,6 +239,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
         bytes: picked.bytes,
         strictRemote: true,
       );
+      if (uploadedPath.isEmpty) throw StateError('Receipt upload failed.');
       if (mounted) {
         setState(() {
           _receiptAttachmentPath = uploadedPath;
@@ -331,6 +333,12 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
   }
 
   Widget _buildImageWidget(String path) {
+    if (HardwareInteroperability.isPrivatePhoto(path)) {
+      return PrivateAttachmentImage(
+        reference: path,
+        placeholder: const Icon(Icons.broken_image_outlined),
+      );
+    }
     if (_receiptPreviewBytes != null) {
       return Image.memory(
         _receiptPreviewBytes!,
@@ -727,16 +735,32 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.calendar_month_outlined),
+                    title: Text(worker.role),
+                    subtitle: Text(
+                      '${MaterialLocalizations.of(context).formatFullDate(booking.bookingDate)}\n'
+                      '${booking.startTime.format(context)} – ${booking.endTime.format(context)}',
+                    ),
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.location_on_outlined),
+                    title: Text(isUrdu ? 'پتہ' : 'Service address'),
+                    subtitle: Text(booking.address),
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.payments_outlined),
+                    title: Text(isUrdu ? 'طے شدہ رقم' : 'Agreed rate'),
+                    subtitle: Text('PKR ${booking.agreedAmount.toStringAsFixed(0)}'),
+                  ),
+                  const Divider(),
                   Text(
-                    'This binding agreement covers the domestic service request for the category "${worker.role}" to be performed on ${booking.bookingDate.day}/${booking.bookingDate.month}/${booking.bookingDate.year} between ${booking.startTime.format(context)} and ${booking.endTime.format(context)} at ${booking.address}.\n\n'
-                    'Agreed rate: PKR ${booking.agreedAmount.toStringAsFixed(0)}.\n'
                     'Service scope: General house tasks as requested in booking notes: "${booking.notes.isNotEmpty ? booking.notes : 'No extra notes provided.'}"\n\n'
                     'Cancellation: Allowed up to 2 hours before the service starts.',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      height: 1.5,
-                      color: HomeEaseTheme.text,
-                    ),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.6),
                   ),
                   if (isAccepted || isInProgress || isCompleted || isDisputed) ...[
                     const SizedBox(height: 14),
@@ -1317,7 +1341,7 @@ class _ServiceAgreementScreenState extends State<ServiceAgreementScreen> {
                           ),
                           style: ElevatedButton.styleFrom(
                             foregroundColor: Colors.white,
-                            backgroundColor: HomeEaseTheme.brand,
+                            backgroundColor: HomeEaseTheme.actionFill,
                             padding: const EdgeInsets.symmetric(vertical: 13),
                             minimumSize: const Size(0, 48),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'admin_section_intro.dart';
+
 import '../../services/audit_log_service.dart';
 import '../../services/localization_service.dart';
 import '../../theme/home_ease_theme.dart';
@@ -22,7 +24,8 @@ class AuditLogsDesk extends StatefulWidget {
 }
 
 class _AuditLogsDeskState extends State<AuditLogsDesk> {
-  String _auditFilter = 'all'; // 'all', 'auth', 'verification', 'dispute', 'payment'
+  String _auditFilter =
+      'all'; // 'all', 'auth', 'verification', 'dispute', 'payment'
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +41,16 @@ class _AuditLogsDeskState extends State<AuditLogsDesk> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              AdminSectionIntro(
+                icon: Icons.history_rounded,
+                title: LocalizationService.isUrdu
+                    ? 'سرگرمی کا ریکارڈ'
+                    : 'Activity log',
+                description: LocalizationService.isUrdu
+                    ? 'درج شدہ سرگرمیاں قسم کے مطابق دیکھیں۔'
+                    : 'Filter recorded actions by type.',
+              ),
+              const SizedBox(height: 24),
               // Filter Chips (Touch targets >= 48dp)
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -57,8 +70,7 @@ class _AuditLogsDeskState extends State<AuditLogsDesk> {
                     ),
                     const SizedBox(width: 8),
                     AdminFilterChip(
-                      label:
-                          LocalizationService.tr('auditFilterVerification'),
+                      label: LocalizationService.tr('auditFilterVerification'),
                       isSelected: _auditFilter == 'verification',
                       onTap: () =>
                           setState(() => _auditFilter = 'verification'),
@@ -164,8 +176,7 @@ class _AuditLogsDeskState extends State<AuditLogsDesk> {
       decoration: BoxDecoration(
         color: HomeEaseTheme.card,
         borderRadius: BorderRadius.circular(14),
-        border:
-            Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.4)),
+        border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.4)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

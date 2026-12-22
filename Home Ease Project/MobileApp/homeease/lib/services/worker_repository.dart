@@ -26,6 +26,34 @@ class WorkerRepository {
   }
 
   SupabaseClient? _customClient;
+  static const _workerColumns =
+      'id, skills, hourly_rate, rating, reviews_count, experience_years, '
+      'locality, latitude, longitude, availability, bio, profile_visibility, '
+      'verified, verification_status, rejection_reason, '
+      'payout_provider, '
+      'profiles(id, full_name, avatar_url, role)';
+
+  Future<WorkerProfile> _withVerificationDetails(
+    SupabaseClient sb, Map<String, dynamic> row,
+  ) async {
+    if (sb.auth.currentSession == null) return WorkerProfile.fromMap(row);
+    try {
+      final details = await sb.rpc('get_worker_verification_details',
+          params: {'p_worker_id': row['id']});
+      final payout = await sb.rpc('get_worker_payout_details',
+          params: {'p_worker_id': row['id']});
+      return WorkerProfile.fromMap({
+        ...row,
+        if (details is Map<String, dynamic>) ...details,
+        if (payout is Map<String, dynamic>) ...payout,
+      });
+    } on PostgrestException catch (error) {
+      // The rollout may serve this client before the new RPC is available.
+      if (error.code != 'PGRST202') rethrow;
+    }
+    return WorkerProfile.fromMap(row);
+  }
+
   final List<WorkerProfile> _fallbackWorkers = [];
   final List<Review> _fallbackReviews = [];
 
@@ -99,7 +127,7 @@ class WorkerRepository {
   ///
   /// Query:
   /// ```sql
-  /// SELECT *, profiles(id, full_name, email, phone, avatar_url, role)
+  /// SELECT *, profiles(id, full_name, avatar_url, role)
   /// FROM worker_profiles
   /// WHERE profile_visibility = true
   /// ```
@@ -121,7 +149,7 @@ class WorkerRepository {
     try {
       var queryBuilder = sb
           .from('worker_profiles')
-          .select('*, profiles(id, full_name, email, phone, avatar_url, role)')
+          .select(_workerColumns)
           .eq('profile_visibility', true)
           .eq('verified', true);
 
@@ -177,7 +205,7 @@ class WorkerRepository {
         try {
           final response = await sb
               .from('worker_profiles')
-              .select('*, profiles(id, full_name, email, phone, avatar_url, role)')
+              .select(_workerColumns)
               .eq('id', targetId)
               .maybeSingle();
 
@@ -412,10 +440,11 @@ class WorkerRepository {
       try {
         final response = await sb
             .from('worker_profiles')
-            .select('*, profiles(id, full_name, email, phone, avatar_url, role)')
+            .select(_workerColumns)
             .order('created_at', ascending: false);
-        final List<dynamic> data = response as List<dynamic>;
-        return data.map((item) => WorkerProfile.fromMap(item as Map<String, dynamic>)).toList();
+        return await Future.wait(response.map(
+          (row) => _withVerificationDetails(sb, row),
+        ));
       } catch (e) {
         debugPrint('WorkerRepository.fetchAllWorkersAdmin error: $e');
         return const [];
@@ -468,11 +497,11 @@ class WorkerRepository {
       try {
         final response = await sb
             .from('worker_profiles')
-            .select('*, profiles(id, full_name, email, phone, avatar_url, role)')
+            .select(_workerColumns)
             .eq('id', targetUuid)
             .maybeSingle();
         if (response != null) {
-          final updated = WorkerProfile.fromMap(response);
+          final updated = await _withVerificationDetails(sb, response);
           final idx = _fallbackWorkers.indexWhere((w) => IdMapping.matchesWorker(w.id, updated.id));
           if (idx != -1) {
             _fallbackWorkers[idx] = updated;
@@ -526,9 +555,9 @@ class WorkerRepository {
             .from('worker_profiles')
             .update(updates)
             .eq('id', targetUuid)
-            .select('*, profiles(id, full_name, email, phone, avatar_url, role)')
+            .select(_workerColumns)
             .maybeSingle();
-        if (response != null) return WorkerProfile.fromMap(response);
+        if (response != null) return await _withVerificationDetails(sb, response);
       } catch (e) {
         debugPrint('WorkerRepository.updateWorkerProfileDetails error: $e');
       }
@@ -561,7 +590,7 @@ class WorkerRepository {
               'updated_at': DateTime.now().toIso8601String(),
             })
             .eq('id', targetUuid)
-            .select('*, profiles(id, full_name, email, phone, avatar_url, role)')
+            .select(_workerColumns)
             .maybeSingle();
 
         if (response != null) {

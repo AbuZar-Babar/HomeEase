@@ -797,7 +797,6 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
       },
       child: AppScaffold(
         title: isUrdu ? 'بکنگ کی درخواست' : 'Request Booking',
-        subtitle: isUrdu ? 'تین آسان مراحل۔' : 'Three quick steps.',
         onBack: _handleBack,
         roleBadge: widget.roleBadge,
         onToggleLanguage: widget.onToggleLanguage,
@@ -876,22 +875,12 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
             ),
             if (_created == null) ...[
               const SizedBox(height: 26),
-              Row(
-                children: [
-                  if (_step > 0) ...[
-                    Expanded(
-                      flex: _step == 2 ? 1 : 2,
-                      child: HomeEaseButton(
-                        label: isUrdu ? 'واپس' : 'Back',
-                        isPrimary: false,
-                        onPressed: () => _goToStep(_step - 1),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                  ],
-                  Expanded(
-                    flex: 3,
-                    child: HomeEaseButton(
+              HomeEaseCard(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    HomeEaseButton(
                       label: nextLabel,
                       icon: _step < 2 ? Icons.arrow_forward_rounded : Icons.check_circle_rounded,
                       onPressed: canAdvance
@@ -904,8 +893,15 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
                             }
                           : null,
                     ),
-                  ),
-                ],
+                    if (_step > 0) ...[
+                      const SizedBox(height: 4),
+                      TextButton(
+                        onPressed: () => _goToStep(_step - 1),
+                        child: Text(isUrdu ? 'واپس' : 'Back'),
+                      ),
+                    ],
+                  ],
+                ),
               ),
               if (_step == 0 && !_whenValid && _hasConflict != true) ...[
                 const SizedBox(height: 10),

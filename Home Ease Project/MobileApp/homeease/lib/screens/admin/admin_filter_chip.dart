@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../theme/home_ease_theme.dart';
 
 class AdminFilterChip extends StatelessWidget {
   const AdminFilterChip({
@@ -8,44 +7,40 @@ class AdminFilterChip extends StatelessWidget {
     required this.label,
     required this.isSelected,
     required this.onTap,
+    this.badgeCount = 0,
   });
 
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
+  final int badgeCount;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: label,
-      child: InkWell(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 48, minWidth: 64),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.outline.withValues(alpha: 0.5),
-            ),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-              color: isSelected ? Colors.white : HomeEaseTheme.text,
-            ),
-          ),
-        ),
+    final colors = Theme.of(context).colorScheme;
+    return ChoiceChip(
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label),
+          if (badgeCount > 0) ...[
+            const SizedBox(width: 8),
+            Badge(label: Text('$badgeCount')),
+          ],
+        ],
       ),
+      selected: isSelected,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
+      selectedColor: colors.primaryContainer,
+      labelStyle: TextStyle(
+        color: isSelected ? colors.onPrimaryContainer : colors.onSurface,
+      ),
+      checkmarkColor: colors.onPrimaryContainer,
+      onSelected: (_) {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
     );
   }
 }

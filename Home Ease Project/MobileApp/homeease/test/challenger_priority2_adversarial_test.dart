@@ -6,7 +6,6 @@ import 'package:homeease/screens/post_job_screen.dart';
 import 'package:homeease/screens/bookings_history_screen.dart';
 import 'package:homeease/screens/service_agreement_screen.dart';
 import 'package:homeease/screens/worker_dashboard_screen.dart';
-import 'package:homeease/widgets/animated_scale_button.dart';
 import 'package:homeease/widgets/in_app_chat_sheet.dart';
 import 'package:homeease/services/booking_repository.dart';
 import 'package:homeease/services/chat_repository.dart';
@@ -80,7 +79,7 @@ void main() {
       expect(find.text('Rabia Bibi'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'Confidential Offer: PKR 3000 for dinner');
-      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, Icons.send_rounded));
+      await tester.tap(find.byTooltip('Send message'));
       await tester.pump();
       expect(find.text('Confidential Offer: PKR 3000 for dinner'), findsOneWidget);
 
@@ -100,7 +99,7 @@ void main() {
 
       // Send a separate message to Imran
       await tester.enterText(find.byType(TextField), 'Need switchboard repair tomorrow');
-      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, Icons.send_rounded));
+      await tester.tap(find.byTooltip('Send message'));
       await tester.pump();
       expect(find.text('Need switchboard repair tomorrow'), findsOneWidget);
 
@@ -153,7 +152,7 @@ void main() {
       await tester.tap(find.text('Open Legacy'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Message from legacy launcher');
-      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, Icons.send_rounded));
+      await tester.tap(find.byTooltip('Send message'));
       await tester.pump();
       expect(find.text('Message from legacy launcher'), findsOneWidget);
 
@@ -169,7 +168,7 @@ void main() {
 
       // Send message via UUID launcher
       await tester.enterText(find.byType(TextField), 'Reply from UUID launcher');
-      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, Icons.send_rounded));
+      await tester.tap(find.byTooltip('Send message'));
       await tester.pump();
       expect(find.text('Reply from UUID launcher'), findsOneWidget);
 
@@ -209,7 +208,7 @@ void main() {
 
       // Send message which schedules auto-reply in 1200ms
       await tester.enterText(find.byType(TextField), 'Emergency pipe leak!');
-      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, Icons.send_rounded));
+      await tester.tap(find.byTooltip('Send message'));
       await tester.pump();
 
       // Immediately dismiss the sheet within 50ms (before the 1200ms timer fires)
@@ -248,7 +247,7 @@ void main() {
 
       // Attempt to send empty string
       await tester.enterText(find.byType(TextField), '   ');
-      await tester.tap(find.widgetWithIcon(AnimatedScaleTap, Icons.send_rounded));
+      await tester.tap(find.byTooltip('Send message'));
       await tester.pump();
 
       // Count should NOT change
@@ -962,7 +961,7 @@ void main() {
       expect(photoBtn.constraints?.minHeight ?? 0, greaterThanOrEqualTo(48.0));
 
       // 4. Send button
-      final sendSize = tester.getSize(find.ancestor(of: find.byIcon(Icons.send_rounded), matching: find.byType(Container)).first);
+      final sendSize = tester.getSize(find.byTooltip('Send message'));
       expect(sendSize.width, greaterThanOrEqualTo(48.0));
       expect(sendSize.height, greaterThanOrEqualTo(48.0));
 
@@ -1017,11 +1016,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // 1. Budget preset chips
-      final chipContainer = tester.widget<Container>(
-        find.ancestor(of: find.text('Rs. 2500'), matching: find.byType(Container)).first,
-      );
-      expect(chipContainer.constraints?.minWidth ?? 0, greaterThanOrEqualTo(48.0));
-      expect(chipContainer.constraints?.minHeight ?? 0, greaterThanOrEqualTo(48.0));
+      final chip = find.widgetWithText(ChoiceChip, 'Rs. 2500');
+      final chipSize = tester.getSize(chip);
+      expect(chipSize.width, greaterThanOrEqualTo(48.0));
+      expect(chipSize.height, greaterThanOrEqualTo(48.0));
 
       // 2. Chat icon button on proposal
       final chatBtn = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.chat_bubble_outline_rounded));

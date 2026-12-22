@@ -236,6 +236,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                   prefixIcon: const Icon(Icons.search_rounded, color: HomeEaseTheme.brand, size: 22),
                   suffixIcon: _searchController.text.isNotEmpty
                       ? IconButton(
+                          tooltip: isUrdu ? 'تلاش صاف کریں' : 'Clear search',
                           icon: const Icon(Icons.close_rounded, size: 18, color: HomeEaseTheme.muted),
                           onPressed: () {
                             _searchController.clear();
@@ -262,35 +263,16 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                   final cat = _categories[index];
                   final isSelected = _selectedCategory == cat;
 
-                  return Semantics(
-                    button: true,
+                  final label = isUrdu
+                      ? (cat == 'All' ? 'تمام' : LocalizationService.tr(cat.toLowerCase()))
+                      : cat;
+                  return ChoiceChip(
+                    label: Text(label),
                     selected: isSelected,
-                    label: cat == 'All' ? 'All categories' : cat,
-                    child: AnimatedScaleTap(
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        setState(() => _selectedCategory = cat);
-                      },
-                      borderRadius: BorderRadius.circular(20),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: isSelected ? HomeEaseTheme.brand : Colors.transparent,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.outline,
-                          ),
-                        ),
-                        child: Text(
-                          isUrdu ? (cat == 'All' ? 'تمام' : LocalizationService.tr(cat.toLowerCase())) : cat,
-                          style: TextStyle(
-                            color: isSelected ? Colors.white : HomeEaseTheme.textPrimary,
-                            fontSize: 12.5,
-                            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
+                    onSelected: (_) {
+                      HapticFeedback.lightImpact();
+                      setState(() => _selectedCategory = cat);
+                    },
                   );
                 },
               ),
@@ -309,41 +291,15 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                   final area = _areas[index];
                   final isSelected = _selectedArea == area;
 
-                  return AnimatedScaleTap(
-                    onTap: () {
+                  return ChoiceChip(
+                    avatar: const Icon(Icons.location_on_outlined, size: 16),
+                    label: Text(area),
+                    selected: isSelected,
+                    showCheckmark: false,
+                    onSelected: (_) {
                       HapticFeedback.lightImpact();
                       setState(() => _selectedArea = area);
                     },
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: isSelected ? HomeEaseTheme.mintSoft : HomeEaseTheme.surfaceHigh,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: isSelected ? HomeEaseTheme.coral : Colors.transparent,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.location_on_outlined,
-                            size: 13,
-                            color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.muted,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            area,
-                            style: TextStyle(
-                              color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.textSecondary,
-                              fontSize: 11.5,
-                              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   );
                 },
               ),
@@ -404,7 +360,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                   child: Semantics(
                     button: true,
                     label: '${worker.name}, ${worker.role}, ${worker.isVerified ? "verified" : "registered"} professional, '
-                        'Rating ${worker.rating} out of 5 from ${worker.reviewsCount} reviews, '
+                        '${worker.reviewsCount == 0 ? (isUrdu ? 'ابھی کوئی جائزہ نہیں' : 'No reviews yet') : 'Rating ${worker.rating} out of 5 from ${worker.reviewsCount} reviews'}, '
                         '${worker.experienceYears} years experience, in ${worker.location}, '
                         '$rateLabel',
                     child: ExcludeSemantics(
@@ -523,7 +479,9 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                                         const Icon(Icons.star_rounded, size: 15, color: HomeEaseTheme.starRating),
                                         const SizedBox(width: 2),
                                         Text(
-                                          '${worker.rating} (${worker.reviewsCount})',
+                                          worker.reviewsCount == 0
+                                              ? (isUrdu ? 'ابھی کوئی جائزہ نہیں' : 'No reviews yet')
+                                              : '${worker.rating} (${worker.reviewsCount})',
                                           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: HomeEaseTheme.textPrimary),
                                         ),
                                         const SizedBox(width: 8),

@@ -9,7 +9,6 @@ import '../services/supabase_auth_service.dart';
 import '../theme/home_ease_theme.dart';
 import '../widgets/app_scaffold.dart';
 import '../widgets/home_ease_widgets.dart';
-import '../widgets/animated_scale_button.dart';
 import '../widgets/in_app_chat_sheet.dart';
 
 class PostJobScreen extends StatefulWidget {
@@ -158,6 +157,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
         bottomNavigationBar: widget.bottomNavigationBar,
         child: Form(
           key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -174,7 +174,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: HomeEaseTheme.brand,
+                        color: HomeEaseTheme.actionFill,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(Icons.work_outline_rounded, color: Colors.white, size: 22),
@@ -184,7 +184,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                       child: Text(
                         isUrdu
                             ? 'آپ کا پوسٹ کیا ہوا کام ایبٹ آباد کے قریبی تصدیق شدہ ورکرز کی فیڈ میں فوراً ظاہر ہوگا۔'
-                            : 'Your open gig will be immediately broadcast to matching verified workers in Abbottabad.',
+                            : 'Verified workers can see this job and apply. Describe the work and your preferred date.',
                         style: const TextStyle(
                           fontSize: 12,
                           color: HomeEaseTheme.brand,
@@ -211,7 +211,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
                     avatar: Icon(icon, size: 16, color: isSelected ? Colors.white : HomeEaseTheme.brand),
                     label: Text(LocalizationService.tr(cat.toLowerCase())),
                     selected: isSelected,
-                    selectedColor: HomeEaseTheme.brand,
+                    selectedColor: HomeEaseTheme.actionFill,
                     backgroundColor: HomeEaseTheme.surface,
                     side: BorderSide(
                       color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.outline,
@@ -245,58 +245,33 @@ class _PostJobScreenState extends State<PostJobScreen> {
               // Locality Dropdown
               SectionLabel(LocalizationService.tr('selectArea')),
               const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                decoration: BoxDecoration(
-                  color: HomeEaseTheme.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.8)),
-                  boxShadow: HomeEaseTheme.cardShadow,
+              DropdownButtonFormField<String>(
+                initialValue: _selectedArea,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.location_on_outlined),
                 ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _selectedArea,
-                    isExpanded: true,
-                    icon: const Icon(Icons.location_on_rounded, color: HomeEaseTheme.brand),
-                    items: _areas.map((a) {
-                      return DropdownMenuItem(
-                        value: a,
-                        child: Text(a, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: HomeEaseTheme.textPrimary)),
-                      );
-                    }).toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _selectedArea = val);
-                    },
-                  ),
-                ),
+                items: _areas.map((area) => DropdownMenuItem(
+                  value: area,
+                  child: Text(area),
+                )).toList(),
+                onChanged: (area) {
+                  if (area != null) setState(() => _selectedArea = area);
+                },
               ),
               const SizedBox(height: 18),
 
               // Required Date
               SectionLabel(isUrdu ? 'مطلوبہ تاریخ' : 'Required Date'),
               const SizedBox(height: 8),
-              InkWell(
-                onTap: _pickDate,
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                  decoration: BoxDecoration(
-                    color: HomeEaseTheme.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.8)),
-                    boxShadow: HomeEaseTheme.cardShadow,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: HomeEaseTheme.textPrimary),
-                      ),
-                      const Icon(Icons.calendar_today_rounded, color: HomeEaseTheme.brand, size: 19),
-                    ],
-                  ),
+              OutlinedButton.icon(
+                onPressed: _pickDate,
+                icon: const Icon(Icons.calendar_today_outlined),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                  alignment: AlignmentDirectional.centerStart,
                 ),
+                label: Text(MaterialLocalizations.of(context).formatFullDate(_selectedDate)),
               ),
               const SizedBox(height: 18),
 
@@ -305,6 +280,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
               const SizedBox(height: 8),
               TextFormField(
                 controller: _budgetController,
+                onChanged: (_) => setState(() {}),
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
                   prefixText: 'PKR ',
@@ -323,34 +299,12 @@ class _PostJobScreenState extends State<PostJobScreen> {
                 spacing: 8,
                 children: _presetBudgets.map((b) {
                   final isSelected = _budgetController.text == b.toInt().toString();
-                  return AnimatedScaleTap(
-                    scaleFactor: 0.94,
-                    onTap: () {
-                      setState(() {
-                        _budgetController.text = b.toInt().toString();
-                      });
-                    },
-                    child: Container(
-                      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: isSelected ? HomeEaseTheme.mintSoft : HomeEaseTheme.card,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isSelected ? HomeEaseTheme.coral : HomeEaseTheme.outline,
-                          width: isSelected ? 1.4 : 1,
-                        ),
-                      ),
-                      child: Text(
-                        'Rs. ${b.toInt()}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                          color: isSelected ? HomeEaseTheme.brand : HomeEaseTheme.textSecondary,
-                        ),
-                      ),
-                    ),
+                  return ChoiceChip(
+                    label: Text('Rs. ${b.toInt()}'),
+                    selected: isSelected,
+                    onSelected: (_) => setState(() {
+                      _budgetController.text = b.toInt().toString();
+                    }),
                   );
                 }).toList(),
               ),
@@ -375,7 +329,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
               HomeEaseButton(
                 label: _isSubmitting ? 'Publishing...' : LocalizationService.tr('submitPost'),
                 icon: Icons.send_rounded,
-                onPressed: _isSubmitting ? () {} : _submit,
+                onPressed: _isSubmitting ? null : _submit,
               ),
 
               // Existing Gigs List & Applications Received

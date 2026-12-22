@@ -325,7 +325,7 @@ void main() {
       // Verify touch target >= 48x48dp
       final bellContainer = find.ancestor(
         of: bellIcon,
-        matching: find.byType(Container),
+        matching: find.byType(IconButton),
       ).first;
       final size = tester.getSize(bellContainer);
       expect(size.width, greaterThanOrEqualTo(48.0));
@@ -378,7 +378,7 @@ void main() {
       // Verify touch target >= 48x48dp via AppScaffold
       final bellButton = find.ancestor(
         of: bellIcon,
-        matching: find.byType(Container),
+        matching: find.byType(IconButton),
       ).first;
       final size = tester.getSize(bellButton);
       expect(size.width, greaterThanOrEqualTo(48.0));

@@ -502,7 +502,7 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
   Widget _buildTopHeaderAndFilters(BuildContext context, bool isUrdu, int workerCount) {
     return Container(
       decoration: BoxDecoration(
-        color: HomeEaseTheme.brand,
+        color: HomeEaseTheme.pine,
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
         boxShadow: [
           BoxShadow(
@@ -526,19 +526,19 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                   Semantics(
                     button: true,
                     label: isUrdu ? 'واپس جائیں' : 'Back',
-                    child: InkWell(
-                      onTap: widget.onBack,
-                      borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        width: 48,
-                        height: 48,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 22),
+                    child: IconButton(
+                      tooltip: isUrdu ? 'واپس جائیں' : 'Back',
+                      constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+                      onPressed: widget.onBack,
+                      style: IconButton.styleFrom(
+                        fixedSize: const Size.square(48),
+                        minimumSize: const Size.square(48),
+                        padding: EdgeInsets.zero,
+                        visualDensity: VisualDensity.standard,
+                        backgroundColor: Colors.white.withValues(alpha: 0.16),
+                        foregroundColor: Colors.white,
                       ),
+                      icon: const BackButtonIcon(),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -633,13 +633,13 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                                     ? Icons.explore_rounded
                                     : Icons.location_on_rounded,
                                 size: 16,
-                                color: isSelected ? HomeEaseTheme.brand : Colors.white,
+                                color: isSelected ? HomeEaseTheme.ink : Colors.white,
                               ),
                               const SizedBox(width: 6),
                               Text(
                                 label,
                                 style: TextStyle(
-                                  color: isSelected ? HomeEaseTheme.brand : Colors.white,
+                                  color: isSelected ? HomeEaseTheme.ink : Colors.white,
                                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                                   fontSize: 12.5,
                                 ),
@@ -701,13 +701,13 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                                         Icon(
                                           filter.icon,
                                           size: 16,
-                                          color: isSelected ? filter.accentColor : Colors.white,
+                                          color: isSelected ? HomeEaseTheme.ink : Colors.white,
                                         ),
                                         const SizedBox(width: 6),
                                         Text(
                                           label,
                                           style: TextStyle(
-                                            color: isSelected ? filter.accentColor : Colors.white,
+                                            color: isSelected ? HomeEaseTheme.ink : Colors.white,
                                             fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                                             fontSize: 12.5,
                                           ),
@@ -954,7 +954,7 @@ class WorkerMapScreenState extends State<WorkerMapScreen> with TickerProviderSta
                 child: ElevatedButton(
                   onPressed: () => widget.onSelectWorker(worker),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: HomeEaseTheme.brand,
+                    backgroundColor: HomeEaseTheme.actionFill,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(

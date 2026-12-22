@@ -137,7 +137,9 @@ class SupabaseAuthService {
       final double? latVal = double.tryParse(tradeData?['latitude']?.toString() ?? '');
       final double? lngVal = double.tryParse(tradeData?['longitude']?.toString() ?? '');
       final cnicText = tradeData?['cnic']?.toString();
-      String? cnicDocUrl = tradeData?['cnicDocUrl']?.toString() ?? tradeData?['cnicPath']?.toString();
+      final cnicFilePath = tradeData?['cnicPath']?.toString();
+      final cnicData = tradeData?['cnicBytes'];
+      final cnicBytes = cnicData is Uint8List ? cnicData : null;
       final payoutProvider = tradeData?['payoutProvider']?.toString();
       final payoutAccountTitle = tradeData?['payoutAccountTitle']?.toString();
       final payoutAccountNumber = tradeData?['payoutAccountNumber']?.toString();
@@ -162,10 +164,6 @@ class SupabaseAuthService {
               if (lngVal != null) 'longitude': lngVal,
               'bio': bioText,
               if (cnicText != null && cnicText.isNotEmpty) 'cnic': cnicText,
-              if (cnicDocUrl != null &&
-                  cnicDocUrl.isNotEmpty &&
-                  (cnicDocUrl.startsWith('http://') || cnicDocUrl.startsWith('https://')))
-                'cnic_doc_url': cnicDocUrl,
               if (payoutProvider != null && payoutProvider.isNotEmpty) 'payout_provider': payoutProvider,
               if (payoutAccountTitle != null && payoutAccountTitle.isNotEmpty) 'payout_account_title': payoutAccountTitle,
               if (payoutAccountNumber != null && payoutAccountNumber.isNotEmpty) 'payout_account_number': payoutAccountNumber,
@@ -199,19 +197,14 @@ class SupabaseAuthService {
             }
           }
 
-          try {
-            await sb.from('profiles').upsert({
-              'id': generatedId,
-              'email': cleanEmail,
-              'phone': cleanPhone,
-              'full_name': cleanName,
-              'role': cleanRole.toLowerCase(),
-              if (resolvedAvatarUrl != null && resolvedAvatarUrl.isNotEmpty)
+          if (resolvedAvatarUrl != null && resolvedAvatarUrl.isNotEmpty) {
+            try {
+              await sb.from('profiles').update({
                 'avatar_url': resolvedAvatarUrl,
-              'created_at': DateTime.now().toIso8601String(),
-            });
-          } catch (pe) {
-            debugPrint('Supabase profiles upsert note: $pe');
+              }).eq('id', generatedId);
+            } catch (_) {
+              debugPrint('Supabase avatar update failed.');
+            }
           }
 
           if (resolvedAvatarUrl != null && resolvedAvatarUrl.isNotEmpty) {
@@ -227,40 +220,15 @@ class SupabaseAuthService {
             }
           }
 
-          if (isWorkerSignup) {
+          if (isWorkerSignup && cnicFilePath != null && cnicFilePath.isNotEmpty) {
             try {
-              if (cnicDocUrl != null &&
-                  cnicDocUrl.isNotEmpty &&
-                  !cnicDocUrl.startsWith('http://') &&
-                  !cnicDocUrl.startsWith('https://')) {
-                final uploaded = await HardwareInteroperability.uploadPhotoToStorage(
-                  filePath: cnicDocUrl,
-                  bucket: 'verification-docs',
-                  strictRemote: true,
-                );
-                if (uploaded.isNotEmpty) cnicDocUrl = uploaded;
-              }
-
-              await sb.from('worker_profiles').upsert({
-                'id': generatedId,
-                'skills': skills,
-                'experience_years': expYears,
-                'hourly_rate': hourlyRate,
-                'locality': locText,
-                if (latVal != null) 'latitude': latVal,
-                if (lngVal != null) 'longitude': lngVal,
-                'bio': bioText,
-                'rating': 0.0,
-                'verified': false,
-                'verification_status': 'PendingVerification',
-                if (cnicText != null && cnicText.isNotEmpty) 'cnic': cnicText,
-                if (cnicDocUrl != null && cnicDocUrl.isNotEmpty) 'cnic_doc_url': cnicDocUrl,
-                if (payoutProvider != null && payoutProvider.isNotEmpty) 'payout_provider': payoutProvider,
-                if (payoutAccountTitle != null && payoutAccountTitle.isNotEmpty) 'payout_account_title': payoutAccountTitle,
-                if (payoutAccountNumber != null && payoutAccountNumber.isNotEmpty) 'payout_account_number': payoutAccountNumber,
-              });
-            } catch (we) {
-              debugPrint('Supabase worker_profiles population note: $we');
+              await submitVerificationPhoto(
+                filePath: cnicFilePath,
+                bytes: cnicBytes,
+              );
+            } catch (_) {
+              // The worker can retry the upload from the verification screen.
+              debugPrint('Worker verification photo still needs to be uploaded.');
             }
           }
         }
@@ -291,12 +259,37 @@ class SupabaseAuthService {
       createdAt: DateTime.now(),
     );
 
+    if (sb != null && sb.auth.currentSession == null) return newUser;
+
     // Cache locally for instant availability and fallback
     _localUsers.removeWhere((u) => u.email.toLowerCase() == cleanEmail);
     _localUsers.add(newUser);
     _currentUser = newUser;
 
     return newUser;
+  }
+
+  Future<String> submitVerificationPhoto({
+    required String filePath,
+    Uint8List? bytes,
+  }) async {
+    final sb = client;
+    final userId = sb?.auth.currentUser?.id;
+    if (sb == null || userId == null) {
+      throw StateError('Sign in before attaching a verification photo.');
+    }
+    final reference = await HardwareInteroperability.uploadPhotoToStorage(
+      filePath: filePath,
+      bucket: 'verification-docs',
+      bytes: bytes,
+      strictRemote: true,
+      customClient: sb,
+    );
+    if (reference.isEmpty) throw StateError('Verification photo upload failed.');
+    await sb.from('worker_profiles').update({
+      'cnic_doc_url': reference,
+    }).eq('id', userId).select('id').single();
+    return reference;
   }
 
   /// Sign in with email, password, and expected role.
@@ -321,11 +314,8 @@ class SupabaseAuthService {
         if (authUser != null) {
           Map<String, dynamic>? profile;
           try {
-            profile = await sb
-                .from('profiles')
-                .select()
-                .eq('id', authUser.id)
-                .maybeSingle();
+            profile = await sb.rpc('get_private_profile',
+                params: {'p_user_id': authUser.id});
           } catch (pe) {
             debugPrint('Profile query note: $pe');
           }
@@ -402,11 +392,8 @@ class SupabaseAuthService {
       final user = sb.auth.currentUser;
       if (user != null) {
         try {
-          final profile = await sb
-              .from('profiles')
-              .select()
-              .eq('id', user.id)
-              .maybeSingle();
+          final profile = await sb.rpc('get_private_profile',
+              params: {'p_user_id': user.id});
 
           final role = profile?['role']?.toString() ??
               user.userMetadata?['role']?.toString() ??

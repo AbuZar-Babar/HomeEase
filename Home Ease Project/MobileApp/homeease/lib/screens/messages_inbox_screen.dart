@@ -88,12 +88,13 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
   @override
   Widget build(BuildContext context) {
     final isUrdu = LocalizationService.isUrdu;
+    final colors = Theme.of(context).colorScheme;
 
     return AppScaffold(
       title: isUrdu ? 'پیغامات' : 'Messages',
       subtitle: isUrdu
           ? 'گھریلو صارفین اور ورکرز کے ساتھ براہ راست گفتگو'
-          : 'Direct conversations with workers & households',
+          : 'Your conversations about jobs and bookings',
       onBack: widget.onBack,
       roleBadge: widget.roleBadge,
       onToggleLanguage: widget.onToggleLanguage,
@@ -120,7 +121,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             icon: const Icon(Icons.refresh_rounded, color: HomeEaseTheme.brand),
             tooltip: isUrdu ? 'تازہ کریں' : 'Refresh messages',
-            onPressed: _refreshThreads,
+            onPressed: _isLoading ? null : _refreshThreads,
           ),
         ],
       ),
@@ -141,7 +142,8 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
           if (threads.isEmpty) {
             return Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
                 child: Column(
                   children: [
                     Container(
@@ -187,13 +189,13 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
           }
 
           return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: threads.map((thread) {
               final hasUnread = thread.unreadCount > 0;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(16),
                   onTap: () {
                     HapticFeedback.selectionClick();
                     InAppChatSheet.show(
@@ -208,8 +210,8 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                   },
                   child: HomeEaseCard(
                     color: hasUnread
-                        ? HomeEaseTheme.mintSoft.withValues(alpha: 0.45)
-                        : HomeEaseTheme.white,
+                        ? colors.secondaryContainer.withValues(alpha: 0.5)
+                        : colors.surfaceContainer,
                     child: Row(
                       children: [
                         Stack(
@@ -231,10 +233,10 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                   width: 12,
                                   height: 12,
                                   decoration: BoxDecoration(
-                                    color: HomeEaseTheme.statusConflict,
+                                    color: colors.primary,
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                        color: Colors.white, width: 2),
+                                        color: colors.surface, width: 2),
                                   ),
                                 ),
                               ),
@@ -309,10 +311,10 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                   Expanded(
                                     child: Text(
                                       thread.lastMessage,
-                                      maxLines: 1,
+                                      maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: 12.5,
+                                        fontSize: 14,
                                         fontWeight: hasUnread
                                             ? FontWeight.w600
                                             : FontWeight.w400,

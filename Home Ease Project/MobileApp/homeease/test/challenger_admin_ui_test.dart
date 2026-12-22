@@ -201,9 +201,11 @@ void main() {
       await tester.pumpAndSettle();
 
       // On Mobile: switch to Desk 1 (Worker Verification Desk)
-      final verifTab = find.text('Worker Verification Desk');
-      expect(verifTab, findsWidgets);
-      await tester.tap(verifTab.first);
+      final verifTab = find.widgetWithText(ChoiceChip, 'Worker Verification Desk');
+      expect(verifTab, findsOneWidget);
+      await tester.ensureVisible(verifTab);
+      await tester.pumpAndSettle();
+      await tester.tap(verifTab);
       await tester.pumpAndSettle();
 
       // Swap viewport from Mobile (400dp) to Web (1200dp)
@@ -216,8 +218,11 @@ void main() {
       );
       expect(sidebarFinder, findsOneWidget);
 
-      // Verify active desk persisted: still Worker Verification Desk
-      expect(find.text('Worker Verification Desk'), findsWidgets);
+      // Verify the active item persisted, independent of the sidebar labels.
+      final activeDesk = tester.widget<ListTile>(
+        find.widgetWithText(ListTile, 'Worker Verification Desk'),
+      );
+      expect(activeDesk.selected, isTrue);
     });
 
     testWidgets('CH-03: Rapid bidirectional resizing does not crash, leak, or reset state', (tester) async {
@@ -528,31 +533,17 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Check desktop logout button
-      final logoutContainer = find.ancestor(
-        of: find.byIcon(Icons.logout_rounded).first,
-        matching: find.byType(Container),
-      ).first;
-      final logoutSize = tester.getSize(logoutContainer);
-      expect(logoutSize.height, greaterThanOrEqualTo(48.0));
-
-      // Check desktop language toggle
-      final langToggleFinder = find.byWidgetPredicate(
-        (w) => w is Semantics && (w.properties.label?.contains('Language Toggle') ?? false),
-      );
-      expect(langToggleFinder, findsOneWidget);
-      final langSize = tester.getSize(langToggleFinder);
-      expect(langSize.height, greaterThanOrEqualTo(48.0));
-      expect(langSize.width, greaterThanOrEqualTo(48.0));
-
-      // Check refresh button
-      final refreshFinder = find.byWidgetPredicate(
-        (w) => w is Semantics && (w.properties.label?.toLowerCase() == 'refresh'),
-      );
-      expect(refreshFinder, findsOneWidget);
-      final refreshSize = tester.getSize(refreshFinder);
-      expect(refreshSize.height, greaterThanOrEqualTo(48.0));
-      expect(refreshSize.width, greaterThanOrEqualTo(48.0));
+      final controls = [
+        find.widgetWithText(OutlinedButton, 'Sign Out'),
+        find.widgetWithText(TextButton, 'اردو'),
+        find.widgetWithIcon(IconButton, Icons.refresh_rounded),
+      ];
+      for (final control in controls) {
+        expect(control, findsOneWidget);
+        final size = tester.getSize(control);
+        expect(size.width, greaterThanOrEqualTo(48.0));
+        expect(size.height, greaterThanOrEqualTo(48.0));
+      }
     });
 
     testWidgets('CH-11: Mobile header actions and tab items meet >= 48x48dp bounds', (tester) async {
@@ -566,21 +557,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Mobile logout button
-      final mobileLogout = find.byIcon(Icons.logout_rounded);
-      expect(mobileLogout, findsOneWidget);
-      final logoutParent = find.ancestor(of: mobileLogout, matching: find.byType(Container)).first;
-      final logoutSize = tester.getSize(logoutParent);
-      expect(logoutSize.width, greaterThanOrEqualTo(48.0));
-      expect(logoutSize.height, greaterThanOrEqualTo(48.0));
-
-      // Mobile tab bar item container height
-      final tabContainer = find.ancestor(
-        of: find.text('Platform Analytics').first,
-        matching: find.byType(Container),
-      ).first;
-      final tabSize = tester.getSize(tabContainer);
-      expect(tabSize.height, greaterThanOrEqualTo(48.0));
+      final controls = [
+        find.widgetWithIcon(IconButton, Icons.logout_rounded),
+        find.widgetWithText(ChoiceChip, 'Platform Analytics'),
+      ];
+      for (final control in controls) {
+        expect(control, findsOneWidget);
+        final size = tester.getSize(control);
+        expect(size.width, greaterThanOrEqualTo(48.0));
+        expect(size.height, greaterThanOrEqualTo(48.0));
+      }
     });
 
     testWidgets('CH-12: Action buttons and filter chips meet >= 48x48dp bounds', (tester) async {
@@ -598,37 +584,18 @@ void main() {
       await tester.tap(find.widgetWithText(Semantics, 'Worker Verification Desk').first);
       await tester.pumpAndSettle();
 
-      // Check filter chip container
-      final filterChipContainer = find.ancestor(
-        of: find.textContaining('(').first,
-        matching: find.byType(Container),
-      ).first;
-      final chipSize = tester.getSize(filterChipContainer);
-      expect(chipSize.height, greaterThanOrEqualTo(48.0));
-      expect(chipSize.width, greaterThanOrEqualTo(48.0));
-
-      // Check Approve & Reject buttons
-      final approveBtn = find.byWidgetPredicate(
-        (w) => w is Semantics && (w.properties.label?.contains('Approve Verification') ?? false),
-      );
-      expect(approveBtn, findsWidgets);
-      final approveSize = tester.getSize(approveBtn.first);
-      expect(approveSize.height, greaterThanOrEqualTo(48.0));
-
-      final rejectBtn = find.byWidgetPredicate(
-        (w) => w is Semantics && (w.properties.label?.contains('Reject') ?? false),
-      );
-      expect(rejectBtn, findsWidgets);
-      final rejectSize = tester.getSize(rejectBtn.first);
-      expect(rejectSize.height, greaterThanOrEqualTo(48.0));
-
-      // Check View Document button
-      final docBtn = find.byWidgetPredicate(
-        (w) => w is Semantics && (w.properties.label?.contains('ID Document') ?? false),
-      );
-      expect(docBtn, findsWidgets);
-      final docSize = tester.getSize(docBtn.first);
-      expect(docSize.height, greaterThanOrEqualTo(48.0));
+      final controls = [
+        find.widgetWithText(ChoiceChip, 'Pending (2)'),
+        find.widgetWithText(FilledButton, 'Approve Verification'),
+        find.widgetWithText(TextButton, 'Reject'),
+        find.widgetWithText(OutlinedButton, 'View ID Document'),
+      ];
+      for (final control in controls) {
+        expect(control, findsWidgets);
+        final size = tester.getSize(control.first);
+        expect(size.width, greaterThanOrEqualTo(48.0));
+        expect(size.height, greaterThanOrEqualTo(48.0));
+      }
     });
 
     testWidgets('CH-13: SignInScreen Admin role tab meets >= 48dp height and Demo Admin Login pill is absent', (tester) async {
@@ -649,11 +616,10 @@ void main() {
 
       expect(find.text('Demo Admin Login'), findsNothing);
 
-      // Check Admin role tab item
-      final adminTab = find.text('Admin');
+      final adminTab = find.widgetWithText(OutlinedButton, 'Admin');
       expect(adminTab, findsOneWidget);
-      final adminTabContainer = find.ancestor(of: adminTab, matching: find.byType(AnimatedContainer)).first;
-      final tabSize = tester.getSize(adminTabContainer);
+      final tabSize = tester.getSize(adminTab);
+      expect(tabSize.width, greaterThanOrEqualTo(48.0));
       expect(tabSize.height, greaterThanOrEqualTo(48.0));
     });
   });

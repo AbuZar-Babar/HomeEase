@@ -179,21 +179,11 @@ class _NeedPickerScreenState extends State<NeedPickerScreen> {
                           label: 'Back',
                           button: true,
                           excludeSemantics: true,
-                          child: Material(
-                            color: HomeEaseTheme.surface,
-                            shape: const CircleBorder(),
-                            child: InkWell(
-                              customBorder: const CircleBorder(),
-                              onTap: widget.onBack,
-                              child: SizedBox.square(
-                                dimension: 48,
-                                child: Icon(
-                                  isUrdu ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded,
-                                  color: HomeEaseTheme.onDark,
-                                  size: 20,
-                                ),
-                              ),
-                            ),
+                          child: IconButton.filledTonal(
+                            tooltip: isUrdu ? 'واپس' : 'Back',
+                            constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+                            onPressed: widget.onBack,
+                            icon: const BackButtonIcon(),
                           ),
                         ),
                       ),

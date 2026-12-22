@@ -4,49 +4,145 @@
 \chapter{Testing and Evaluation}
 \label{chap:test}
 
-\section{Manual Testing}
-Comprehensive system, security, functional, business-rule, and live cloud integration test cases were executed across the Flutter client and Supabase PostgreSQL 17 backend~\cite{pressman2020,sommerville2016}. Tables~\ref{tab:tc_sys} through~\ref{tab:tc_int} document the verified manual test matrix.
+This chapter presents the verification and evaluation performed on HomeEase to confirm that the system satisfies every functional, non-functional, and business-rule requirement specified in \chapref{chap:req}, covering manual system, unit, functional, decision-table business-rule, and integration testing alongside automated Dart test suites and static analysis.
 
-\begin{testtable}{Manual System, Auth, and CNIC Gate Test Cases}{tab:tc_sys}
-1 & Worker CNIC Validation & 12-digit invalid CNIC input & Form validation blocks submission & Validation error shown; blocked & Pass \\ \hline
-2 & Worker CNIC Upload & Valid 13-digit CNIC + photo & Image saved to verification-docs bucket & Public URL persisted in DB & Pass \\ \hline
-3 & Pending Gate Enforcement & Status = pending & Dashboard blocked; gate screen rendered & Gate screen shown; tabs hidden & Pass \\ \hline
-4 & Admin CNIC Approval & Admin clicks Approve & Status = approved; audit\_logs entry added & Worker unlocked full dashboard & Pass \\ \hline
-5 & Admin CNIC Rejection & Admin rejects with note & Gate screen displays rejection reason & Reason shown; access stayed locked & Pass \\ \hline
+\section{Manual Testing}\label{sec:manualtesting}
+This section documents the manual and structured verification executed across the Flutter application and live Supabase PostgreSQL 17 backend~\cite{pressman2020,sommerville2016}.
+
+\subsection{System Testing}
+Once all nine functional modules were integrated with live Supabase authentication, PostgREST tables, and Storage buckets, end-to-end system testing was carried out to uncover integration defects, verify role isolation, and confirm compliance with SRS specifications. System testing encompassed unit verification of core algorithms, black-box functional testing across all three user roles, decision-table business-rule validation, and cloud integration testing prior to release APK packaging.
+
+\subsection{Unit Testing}
+Unit testing validates individual Dart functions and mathematical engines in isolation.
+
+\textbf{Unit Testing 1:} \texttt{AIRecommendationEngine.calculateHaversineDistance()} and \texttt{scoreWorker()}, as shown in \tabref{tab:ut1}.\\
+\textbf{Testing Objective:} To verify spherical Abbottabad distance calculation, skill weighting, and neutral cold-start prior ($R_0 = 3.5 \rightarrow 0.625$) when a worker has zero reviews.
+
+\begin{testtable}{Unit test cases of AIRecommendationEngine}{tab:ut1}
+  1. & Call \texttt{calculate\allowbreak Haversine\allowbreak Distance()} on identical coords & Mandian to Mandian (34.1983, 73.2425) & Returns 0.0\,km & Returns 0.0\,km & Pass \\ \hline
+  2. & Call \texttt{calculate\allowbreak Haversine\allowbreak Distance()} between Abbottabad zones & Mandian to Jhangi Syedan & Distance between 2.0 and 3.5\,km & Returned 2.7\,km & Pass \\ \hline
+  3. & Call \texttt{scoreWorker()} for unreviewed worker & \texttt{reviewsCount = 0}, \texttt{rating = 0.0} & Applies cold-start prior $0.625$ & Applied prior $0.625$ & Pass \\ \hline
 \end{testtable}
 
-\begin{testtable}{Manual Functional and Business-Rule Test Cases}{tab:tc_func}
-6 & XAI Multi-Factor Ranking & Plumber in Jinnahabad & Nearby skilled workers rank top with chips & Ranked list with rationale badges & Pass \\ \hline
-7 & Bayesian Cold-Start Guard & 1-review 5.0 vs 25-review 4.8 & Veteran worker retains higher trust score & Veteran outranked 1-review profile & Pass \\ \hline
-8 & OSM Map Marker Discovery & Pan/zoom Abbottabad map & Approved worker pins open detail sheet & Map markers rendered smoothly & Pass \\ \hline
-9 & Open Job \& Bid Flow & Household posts PKR 1500 job & Worker bids; bid converts to booking & Job moved to in\_progress; booked & Pass \\ \hline
-10 & Booking Overlap Guard & Overlapping 10:00--12:00 slot & Second booking rejected prior to insert & Conflict error shown; slot safe & Pass \\ \hline
-11 & Bilingual Urdu RTL Switch & Toggle EN to UR at runtime & Layout mirrors RTL; Urdu labels active & Instant RTL switch, no restart & Pass \\ \hline
+\textbf{Unit Testing 2:} \texttt{BookingConflictEngine.hasConflict()}, as shown in \tabref{tab:ut2}.\\
+\textbf{Testing Objective:} To verify that overlapping time intervals on the same worker and date return \texttt{true}, while consecutive boundary intervals or cancelled bookings return \texttt{false}.
+
+\begin{testtable}{Unit test cases of BookingConflictEngine.hasConflict()}{tab:ut2}
+  1. & Partial overlap check on same worker & Existing 10:00--12:00 (\texttt{Accepted}); request 11:00--13:00 & Returns \texttt{true} & Returns \texttt{true} & Pass \\ \hline
+  2. & Consecutive boundary slot check & Existing 10:00--12:00; request 12:00--14:00 & Returns \texttt{false} & Returns \texttt{false} & Pass \\ \hline
+  3. & Cancelled booking exclusion check & Existing 10:00--12:00 (\texttt{Cancelled}); request 10:00--12:00 & Returns \texttt{false} & Returns \texttt{false} & Pass \\ \hline
 \end{testtable}
 
-\begin{testtable}{Manual Integration Test Cases (Live Supabase)}{tab:tc_int}
-12 & Multi-Mode Payment Sheet & Easypaisa / JazzCash / COD & P2P sheet opens; receipt upload ready & Channel saved on booking row & Pass \\ \hline
-13 & P2P Escrow Submission & Receipt image + Txn ID & Status = payment\_submitted; worker alerted & Receipt stored; notification sent & Pass \\ \hline
-14 & Escrow Release \& Receipt & Worker confirms receipt & Status = completed; DigitalReceiptDialog & Dialog rendered; DB updated & Pass \\ \hline
-15 & Dispute \& Admin Ruling & Evidence in disputes bucket & Admin resolves in DisputesDesk & Status resolved; audit\_logs written & Pass \\ \hline
+\subsection{Functional Testing}
+Functional testing evaluates complete features through the Flutter user interface against the functional requirements in \chapref{chap:req}.
+
+\textbf{Functional Testing 1:} Role-based authentication, Worker CNIC Gate, and bilingual RTL switching, as shown in \tabref{tab:ft1}.\\
+\textbf{Testing Objective:} To verify that Household, Worker, and Admin roles route to their respective workspaces and enforce CNIC verification and runtime Urdu RTL mirroring.
+
+\begin{testtable}{Functional test cases for role routing, CNIC gate, and RTL localization}{tab:ft1}
+  1. & Worker sign-up with invalid CNIC length & 12-digit CNIC string & Form blocks submission with validation message & Validation error shown; blocked & Pass \\ \hline
+  2. & Pending worker sign-in routing & \texttt{verification\_\allowbreak status = pending} & \texttt{Worker\allowbreak Verification\allowbreak GateScreen} blocks dashboard & Gate rendered; tabs hidden & Pass \\ \hline
+  3. & Admin CNIC approval action & Admin taps Approve in \texttt{Verification\allowbreak Desk} & Status updates to approved; \texttt{audit\_logs} written & Worker unlocked full dashboard & Pass \\ \hline
+  4. & Bilingual Urdu RTL runtime toggle & Tap \texttt{UR} toggle on \texttt{HomeSearch\allowbreak Screen} & Layout mirrors RTL with Urdu labels immediately & Instant RTL switch, no restart & Pass \\ \hline
 \end{testtable}
 
-\section{Automated Testing and Static Analysis}
-All core domain algorithms, state transitions, repositories, and UI widgets were verified using Flutter's automated test runner (\texttt{flutter test --no-pub}) and static analyzer (\texttt{flutter analyze --no-pub}). Table~\ref{tab:auto} summarizes the observed verification results on the final codebase.
+\textbf{Functional Testing 2:} XAI discovery, OSM worker map, and open job bidding, as shown in \tabref{tab:ft2}.\\
+\textbf{Testing Objective:} To verify end-to-end worker discovery, map pin inspection, and bidirectional job posting/bidding.
+
+\begin{testtable}{Functional test cases for discovery, OSM map, and job bidding}{tab:ft2}
+  1. & XAI worker search ranking & Query: Plumber in Jinnahabad & Nearby plumbers rank top with rationale badges & Ranked cards with match chips & Pass \\ \hline
+  2. & OSM map marker interaction & Pan/zoom Abbottabad map; tap pin & Preview sheet displays distance, rate, and Book Now & Preview card opened smoothly & Pass \\ \hline
+  3. & Open job posting and bid acceptance & Household posts PKR 1,500 job; worker bids & Job moves to \texttt{in\_progress}; booking created & Booking persisted; worker alerted & Pass \\ \hline
+\end{testtable}
+
+\subsection{Business Rules Testing}\label{sec:brtesting}
+Critical business rules from \secref{sec:fr} were formalized using decision tables and verified through rule-derived test cases.
+
+\textbf{Business Rule 1 (Worker Verification Gate):} \tabref{tab:dt_gate} defines the decision table controlling worker access based on CNIC submission ($C_1$) and administrator vetting status ($C_2, C_3$), with executed rule test cases in \tabref{tab:br_gate}.
 
 \begin{table}[H]
-\centering
-\caption{Automated Testing and Static Analysis Summary}
-\label{tab:auto}
-\begin{tabular}{|L{4.2cm}|L{3.5cm}|L{3.2cm}|L{2.8cm}|}
-\hline
-\textbf{Verification Tool} & \textbf{Scope Covered} & \textbf{Measured Result} & \textbf{Status} \\ \hline
-\texttt{flutter analyze --no-pub} & Full Dart codebase & 0 errors, 0 warnings & Pass \\ \hline
-\texttt{flutter test --no-pub} & 30 unit \& widget test files & 683 / 683 tests passed & Pass \\ \hline
-Live Supabase Verification & Auth, RLS, 9 tables, 3 buckets & Demo login 200 OK; RLS verified & Pass \\ \hline
-Android Release Build & \texttt{flutter build apk --release} & 55.2\,MB release APK built & Pass \\ \hline
-\end{tabular}
+  \centering
+  \caption{Decision table for Worker CNIC Verification Gate}
+  \label{tab:dt_gate}
+  \small
+  \begin{tabular}{|L{6.8cm}|c|c|c|c|}
+    \hline
+    \textbf{Conditions / Actions} & \textbf{R1} & \textbf{R2} & \textbf{R3} & \textbf{R4} \\ \hline
+    $C_1$: Valid 13-digit CNIC \& photo uploaded? & No & Yes & Yes & Yes \\ \hline
+    $C_2$: Admin approved (\texttt{verified = true})? & -- & No & No & Yes \\ \hline
+    $C_3$: Admin rejected with reason? & -- & No & Yes & No \\ \hline
+    \hline
+    $A_1$: Block worker sign-up form submission & X & & & \\ \hline
+    $A_2$: Lock on \texttt{WorkerVerificationGateScreen} (Pending) & & X & & \\ \hline
+    $A_3$: Lock on gate \& display rejection rationale & & & X & \\ \hline
+    $A_4$: Unlock \texttt{WorkerDashboardScreen} \& Job Feed & & & & X \\ \hline
+  \end{tabular}
 \end{table}
 
-\section{Evaluation Summary}
-The combination of 683 passing automated tests across 30 test files, zero static analysis issues, 15 verified manual end-to-end test cases, and live Supabase Row Level Security verification confirms that HomeEase reliably enforces worker CNIC gating, deterministic XAI matching, conflict-free scheduling, and auditable P2P escrow settlement across English and Urdu RTL interfaces.
+\begin{testtable}{Business-rule test cases derived from Worker Verification Gate decision table}{tab:br_gate}
+  1. & Rule R1: Incomplete CNIC upload & CNIC = 12 digits, no photo & Sign-up blocked ($A_1$) & Form blocked submission & Pass \\ \hline
+  2. & Rule R2: Newly registered worker & Valid CNIC + photo; pending & Locked on pending gate ($A_2$) & Pending gate rendered & Pass \\ \hline
+  3. & Rule R3: Rejected worker login & \texttt{verification\_\allowbreak status = rejected} & Locked with reason ($A_3$) & Rejection note displayed & Pass \\ \hline
+  4. & Rule R4: Approved worker login & \texttt{verification\_\allowbreak status = approved} & Dashboard \& Job Feed unlocked ($A_4$) & Full worker access granted & Pass \\ \hline
+\end{testtable}
+
+\textbf{Business Rule 2 (Booking Interval Conflict Guard):} \tabref{tab:dt_conflict} models the booking conflict rule over same-worker/same-date check ($C_1$), active booking status ($C_2$), and interval overlap $S_{\text{req}} < E_{\text{exist}} \land E_{\text{req}} > S_{\text{exist}}$ ($C_3$), tested in \tabref{tab:br_conflict}.
+
+\begin{table}[H]
+  \centering
+  \caption{Decision table for Booking Schedule Interval Conflict Guard}
+  \label{tab:dt_conflict}
+  \small
+  \begin{tabular}{|L{6.8cm}|c|c|c|c|}
+    \hline
+    \textbf{Conditions / Actions} & \textbf{R1} & \textbf{R2} & \textbf{R3} & \textbf{R4} \\ \hline
+    $C_1$: Same worker ID and calendar date? & No & Yes & Yes & Yes \\ \hline
+    $C_2$: Existing status in \{pending, accepted, in\_progress\}? & -- & No & Yes & Yes \\ \hline
+    $C_3$: Interval overlap ($S_{\text{req}} < E_{\text{exist}} \land E_{\text{req}} > S_{\text{exist}}$)? & -- & -- & No & Yes \\ \hline
+    \hline
+    $A_1$: Permit booking persistence & X & X & X & \\ \hline
+    $A_2$: Reject with \texttt{BookingConflictException} & & & & X \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{testtable}{Business-rule test cases derived from Booking Conflict Guard decision table}{tab:br_conflict}
+  1. & Rule R1: Different worker or date & Worker 2 on same slot & Booking persisted ($A_1$) & Booking persisted & Pass \\ \hline
+  2. & Rule R2: Inactive existing status & Existing slot is \texttt{completed} & Booking persisted ($A_1$) & Booking persisted & Pass \\ \hline
+  3. & Rule R3: Disjoint slot same day & Existing 10:00--12:00; req 14:00--16:00 & Booking persisted ($A_1$) & Booking persisted & Pass \\ \hline
+  4. & Rule R4: Overlapping active slot & Existing 10:00--12:00; req 11:00--12:30 & Rejected with exception ($A_2$) & Conflict alert shown; blocked & Pass \\ \hline
+\end{testtable}
+
+\subsection{Integration Testing}
+Integration testing verifies end-to-end data exchange across the Booking, P2P Payment, Notification, Dispute, and Admin Audit modules over live Supabase services.
+
+\textbf{Integration Testing 1:} End-to-End Booking $\rightarrow$ P2P Escrow $\rightarrow$ Digital Receipt / Dispute Adjudication, as shown in \tabref{tab:it1}.\\
+\textbf{Testing Objective:} To ensure that Booking, Storage, Notification, Dispute, and Audit Log modules synchronize state transitions accurately across PostgreSQL and Flutter UIs.
+
+\begin{testtable}{Integration test cases across live Supabase modules}{tab:it1}
+  1. & Booking $\rightarrow$ P2P Payment Sheet & Easypaisa mode + receipt image + Txn ID & Receipt uploaded to \texttt{receipts}; status = \texttt{payment\_\allowbreak submitted}; worker notified & Storage URL saved; alert received & Pass \\ \hline
+  2. & P2P Escrow $\rightarrow$ Digital Receipt & Worker taps Confirm Funds Received & Status = \texttt{completed}; \texttt{Digital\allowbreak Receipt\allowbreak Dialog} rendered & Receipt shown; DB updated & Pass \\ \hline
+  3. & Escrow Dispute $\rightarrow$ Admin Governance & Evidence image uploaded to \texttt{disputes}; Admin adjudicates & Dispute \texttt{resolved}; \texttt{audit\_logs} entry appended & Status resolved; audit log saved & Pass \\ \hline
+\end{testtable}
+
+\section{Automated Testing}
+
+The staging UI redesign passed all 773 tests in the Flutter suite and built successfully for the web. The layout checks included English and Urdu at viewport widths of 360 and 412 logical pixels. A browser smoke test with a fictional household account covered sign-in, home navigation, and the worker list. The results below describe the earlier production baseline.
+All core domain algorithms, repositories, security gates, concurrency stress scenarios, and UI flows were continuously verified using Flutter's automated testing and static analysis toolchain.
+
+\subsection{Tools Used}
+\tabref{tab:tools} summarizes the automated verification and build tools executed against the final production codebase, along with their scope and measured outcomes.
+
+\begin{table}[H]
+  \centering
+  \caption{Tools used for automated testing and verification}
+  \label{tab:tools}
+  \small
+  \begin{tabular}{|L{3.1cm}|L{3.9cm}|L{3.9cm}|L{2.8cm}|}
+    \hline
+    \textbf{Tool Name} & \textbf{Tool Description} & \textbf{Applied on [related test cases / FR / NFR]} & \textbf{Results} \\ \hline
+    \texttt{flutter analyze --no-pub} & Dart static type checker and \texttt{flutter\_lints} analyzer & Full \texttt{lib/} and \texttt{test/} codebase (code quality, null safety) & 0 errors, 0 warnings (54.4\,s) \\ \hline
+    \texttt{flutter test --no-pub} & Flutter automated unit, widget, and adversarial test runner & 32 test files covering FR-HH-01..06, FR-WK-01..04, FR-ADM-01..03, REL-1, USE-1 & 683 / 683 tests passed (100\%) \\ \hline
+    Live Supabase Verification & Direct REST / Auth / RLS checks on \texttt{ap-southeast-1} & SEC-1, SEC-2, SI-1 across 9 PostgreSQL tables and 3 Storage buckets & 200 OK; RLS isolation verified \\ \hline
+    \texttt{flutter build apk --release} & Android release compiler and asset bundler & Production deliverable verification (Android 8.0+ target) & 55.2\,MB release APK built \\ \hline
+  \end{tabular}
+\end{table}

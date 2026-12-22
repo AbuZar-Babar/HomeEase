@@ -419,7 +419,7 @@ class DigitalReceiptDialog extends StatelessWidget {
                         child: ElevatedButton(
                           key: const Key('receipt_done_button'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: HomeEaseTheme.brand,
+                            backgroundColor: HomeEaseTheme.actionFill,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                             elevation: 0,
                           ),

@@ -189,7 +189,7 @@ class ChatRepository extends ChangeNotifier {
     try {
       final res = await sb
           .from('profiles')
-          .select('id, full_name, role, phone, avatar_url')
+          .select('id, full_name, role, avatar_url')
           .eq('id', normalized)
           .maybeSingle();
       if (res != null) {
@@ -370,7 +370,7 @@ class ChatRepository extends ChangeNotifier {
           try {
             final profRows = await sb
                 .from('profiles')
-                .select('id, full_name, role, phone, avatar_url')
+                .select('id, full_name, role, avatar_url')
                 .inFilter('id', uncached);
             for (final pr in profRows as List<dynamic>) {
               if (pr is Map<String, dynamic>) {

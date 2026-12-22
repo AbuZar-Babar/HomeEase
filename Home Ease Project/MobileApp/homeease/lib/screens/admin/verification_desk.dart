@@ -1,6 +1,10 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import '../../services/hardware_interoperability.dart';
+import '../../widgets/private_attachment_image.dart';
 import 'package:flutter/material.dart';
+
+import 'admin_section_intro.dart';
 
 import '../../models/worker_profile.dart';
 import '../../services/localization_service.dart';
@@ -77,9 +81,15 @@ class _VerificationDeskState extends State<VerificationDesk> {
     showDialog(
       context: context,
       builder: (ctx) {
+        final viewport = MediaQuery.sizeOf(ctx);
+        final previewHeight =
+            (viewport.height * 0.56).clamp(160.0, 520.0).toDouble();
         return Directionality(
           textDirection: LocalizationService.direction,
           child: AlertDialog(
+            insetPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+            contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             backgroundColor: HomeEaseTheme.card,
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -99,93 +109,108 @@ class _VerificationDeskState extends State<VerificationDesk> {
                 ),
               ],
             ),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (worker.cnicDocUrl != null &&
-                      worker.cnicDocUrl!.isNotEmpty)
-                    _buildCnicImagePreview(worker.cnicDocUrl!, height: 220)
-                  else
+            content: SizedBox(
+              width: 760,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (worker.cnicDocUrl != null &&
+                        worker.cnicDocUrl!.isNotEmpty)
+                      SizedBox(
+                        height: previewHeight,
+                        width: double.infinity,
+                        child: InteractiveViewer(
+                          maxScale: 4,
+                          child: _buildCnicImagePreview(
+                            worker.cnicDocUrl!,
+                            height: previewHeight,
+                          ),
+                        ),
+                      )
+                    else
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: HomeEaseTheme.surface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                              color:
+                                  HomeEaseTheme.outline.withValues(alpha: 0.5)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.image_not_supported_outlined,
+                                color: HomeEaseTheme.muted, size: 22),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                LocalizationService.isUrdu
+                                    ? 'اس ورکر نے شناختی کارڈ کی تصویر اپلوڈ نہیں کی۔'
+                                    : 'No CNIC document image was uploaded by this worker.',
+                                style: const TextStyle(
+                                    fontSize: 12.5, color: HomeEaseTheme.muted),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: 14),
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: HomeEaseTheme.surface,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                            color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
+                            color:
+                                HomeEaseTheme.outline.withValues(alpha: 0.5)),
                       ),
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.image_not_supported_outlined,
-                              color: HomeEaseTheme.muted, size: 22),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              LocalizationService.isUrdu
-                                  ? 'اس ورکر نے شناختی کارڈ کی تصویر اپلوڈ نہیں کی۔'
-                                  : 'No CNIC document image was uploaded by this worker.',
+                          Text(
+                            'CNIC: ${worker.formattedCnic}',
+                            style: const TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.4),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Name: ${worker.name}',
+                            style: const TextStyle(
+                                fontSize: 13, fontWeight: FontWeight.w600),
+                          ),
+                          if (worker.phone != null && worker.phone!.isNotEmpty)
+                            Text(
+                              'Phone: ${worker.phone}',
                               style: const TextStyle(
                                   fontSize: 12.5, color: HomeEaseTheme.muted),
                             ),
+                          Text(
+                            'Locality: ${worker.location.isNotEmpty ? worker.location : worker.area}, ${worker.city}',
+                            style: const TextStyle(
+                                fontSize: 12.5, color: HomeEaseTheme.muted),
+                          ),
+                          Text(
+                            'Trade: ${worker.role} • ${worker.experienceYears} Years Exp. • ${worker.rate}',
+                            style: const TextStyle(
+                                fontSize: 12.5, color: HomeEaseTheme.muted),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Status: ${worker.verificationStatus}',
+                            style: const TextStyle(
+                                fontSize: 12.5, fontWeight: FontWeight.w700),
                           ),
                         ],
                       ),
                     ),
-                  const SizedBox(height: 14),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: HomeEaseTheme.surface,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                          color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'CNIC: ${worker.formattedCnic}',
-                          style: const TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.4),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Name: ${worker.name}',
-                          style: const TextStyle(
-                              fontSize: 13, fontWeight: FontWeight.w600),
-                        ),
-                        if (worker.phone != null && worker.phone!.isNotEmpty)
-                          Text(
-                            'Phone: ${worker.phone}',
-                            style: const TextStyle(
-                                fontSize: 12.5, color: HomeEaseTheme.muted),
-                          ),
-                        Text(
-                          'Locality: ${worker.location.isNotEmpty ? worker.location : worker.area}, ${worker.city}',
-                          style: const TextStyle(
-                              fontSize: 12.5, color: HomeEaseTheme.muted),
-                        ),
-                        Text(
-                          'Trade: ${worker.role} • ${worker.experienceYears} Years Exp. • ${worker.rate}',
-                          style: const TextStyle(
-                              fontSize: 12.5, color: HomeEaseTheme.muted),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Status: ${worker.verificationStatus}',
-                          style: const TextStyle(
-                              fontSize: 12.5, fontWeight: FontWeight.w700),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             actions: [
@@ -205,10 +230,26 @@ class _VerificationDeskState extends State<VerificationDesk> {
   }
 
   Widget _buildCnicImagePreview(String path, {double height = 190}) {
-    final isRemote =
-        path.startsWith('http://') || path.startsWith('https://');
-    final hasLocalFile =
-        !isRemote && !kIsWeb && File(path).existsSync();
+    if (HardwareInteroperability.isPrivatePhoto(path)) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: PrivateAttachmentImage(
+          reference: path,
+          fit: BoxFit.contain,
+          height: height,
+          width: double.infinity,
+          placeholder: Center(
+            child: Text(
+              LocalizationService.isUrdu
+                  ? 'شناختی کارڈ کی تصویر دستیاب نہیں ہے'
+                  : 'Unable to load CNIC image',
+            ),
+          ),
+        ),
+      );
+    }
+    final isRemote = path.startsWith('http://') || path.startsWith('https://');
+    final hasLocalFile = !isRemote && !kIsWeb && File(path).existsSync();
 
     if (!isRemote && !hasLocalFile) {
       return Container(
@@ -218,7 +259,8 @@ class _VerificationDeskState extends State<VerificationDesk> {
         decoration: BoxDecoration(
           color: HomeEaseTheme.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
+          border:
+              Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.5)),
         ),
         child: Text(
           LocalizationService.isUrdu
@@ -237,7 +279,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
         child: isRemote
             ? Image.network(
                 path,
-                fit: BoxFit.cover,
+                fit: BoxFit.contain,
                 loadingBuilder: (_, child, progress) {
                   if (progress == null) return child;
                   return const Center(
@@ -255,7 +297,7 @@ class _VerificationDeskState extends State<VerificationDesk> {
               )
             : Image.file(
                 File(path),
-                fit: BoxFit.cover,
+                fit: BoxFit.contain,
                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
       ),
@@ -287,6 +329,16 @@ class _VerificationDeskState extends State<VerificationDesk> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          AdminSectionIntro(
+            icon: Icons.verified_user_outlined,
+            title: LocalizationService.isUrdu
+                ? 'تصدیق کی درخواستیں'
+                : 'Verification queue',
+            description: LocalizationService.isUrdu
+                ? 'ورکرز کی درخواستوں اور جمع شدہ دستاویزات کا جائزہ لیں۔'
+                : 'Review worker applications and submitted documents.',
+          ),
+          const SizedBox(height: 24),
           // Filter Chips (Touch targets >= 48dp)
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -397,14 +449,17 @@ class _VerificationDeskState extends State<VerificationDesk> {
               CircleAvatar(
                 radius: 26,
                 backgroundColor: HomeEaseTheme.brand.withValues(alpha: 0.15),
-                backgroundImage:
-                    (worker.avatarUrl != null && worker.avatarUrl!.startsWith('http'))
-                        ? NetworkImage(worker.avatarUrl!)
-                        : null,
-                child: (worker.avatarUrl != null && worker.avatarUrl!.startsWith('http'))
+                backgroundImage: (worker.avatarUrl != null &&
+                        worker.avatarUrl!.startsWith('http'))
+                    ? NetworkImage(worker.avatarUrl!)
+                    : null,
+                child: (worker.avatarUrl != null &&
+                        worker.avatarUrl!.startsWith('http'))
                     ? null
                     : Text(
-                        worker.name.isNotEmpty ? worker.name[0].toUpperCase() : 'W',
+                        worker.name.isNotEmpty
+                            ? worker.name[0].toUpperCase()
+                            : 'W',
                         style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -431,7 +486,8 @@ class _VerificationDeskState extends State<VerificationDesk> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: LocalizationService.getCategoryColor(worker.role)
+                            color: LocalizationService.getCategoryColor(
+                                    worker.role)
                                 .withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(8),
                           ),
@@ -662,115 +718,29 @@ class _VerificationDeskState extends State<VerificationDesk> {
             runSpacing: 10,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              // "View ID Document" button (>= 48dp)
-              Semantics(
-                button: true,
-                label: LocalizationService.tr('viewIdDoc'),
-                child: InkWell(
-                  onTap: () => _showDocumentPreview(context, worker),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    constraints:
-                        const BoxConstraints(minHeight: 48, minWidth: 140),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: HomeEaseTheme.outline.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.description_rounded,
-                            size: 18, color: HomeEaseTheme.brand),
-                        const SizedBox(width: 6),
-                        Text(
-                          LocalizationService.tr('viewIdDoc'),
-                          style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              color: HomeEaseTheme.brand),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              OutlinedButton.icon(
+                style:
+                    OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: () => _showDocumentPreview(context, worker),
+                icon: const Icon(Icons.description_outlined),
+                label: Text(LocalizationService.tr('viewIdDoc')),
               ),
-
-              // Approve Button (>= 48dp)
-              Semantics(
-                button: true,
-                label: LocalizationService.tr('approveVerification'),
-                child: InkWell(
-                  onTap: (isVerified || isBusy) ? null : () => _handleApprove(worker),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    constraints:
-                        const BoxConstraints(minHeight: 48, minWidth: 140),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: isVerified
-                          ? HomeEaseTheme.outline.withValues(alpha: 0.3)
-                          : HomeEaseTheme.statusVerified,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.check_circle_rounded,
-                            size: 18, color: Colors.white),
-                        const SizedBox(width: 6),
-                        Text(
-                          LocalizationService.tr('approveVerification'),
-                          style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: (isVerified || isBusy)
+                    ? null
+                    : () => _handleApprove(worker),
+                icon: const Icon(Icons.check_rounded),
+                label: Text(LocalizationService.tr('approveVerification')),
               ),
-
-              // Reject Button (>= 48dp)
-              Semantics(
-                button: true,
-                label: LocalizationService.tr('rejectVerification'),
-                child: InkWell(
-                  onTap: isBusy ? null : () => _handleReject(context, worker),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    constraints:
-                        const BoxConstraints(minHeight: 48, minWidth: 100),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: HomeEaseTheme.statusConflict
-                          .withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                          color: HomeEaseTheme.statusConflict
-                              .withValues(alpha: 0.4)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.cancel_rounded,
-                            size: 18, color: HomeEaseTheme.statusConflict),
-                        const SizedBox(width: 6),
-                        Text(
-                          LocalizationService.tr('rejectVerification'),
-                          style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: HomeEaseTheme.statusConflict),
-                        ),
-                      ],
-                    ),
-                  ),
+              TextButton.icon(
+                onPressed: isBusy ? null : () => _handleReject(context, worker),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  foregroundColor: Theme.of(context).colorScheme.error,
                 ),
+                icon: const Icon(Icons.cancel_outlined),
+                label: Text(LocalizationService.tr('rejectVerification')),
               ),
             ],
           ),

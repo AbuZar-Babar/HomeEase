@@ -35,7 +35,8 @@ class WorkerAvailabilityScreen extends StatefulWidget {
   final VoidCallback? onLogout;
 
   @override
-  State<WorkerAvailabilityScreen> createState() => _WorkerAvailabilityScreenState();
+  State<WorkerAvailabilityScreen> createState() =>
+      _WorkerAvailabilityScreenState();
 }
 
 class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
@@ -87,7 +88,9 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
       textDirection: LocalizationService.direction,
       child: AppScaffold(
         title: isUrdu ? 'دستیابی کا انتظام' : 'Availability manager',
-        subtitle: isUrdu ? 'اپنی موجودگی اور کام کے دن منتخب کریں' : 'Set your status and active work days.',
+        subtitle: isUrdu
+            ? 'اپنی موجودگی اور کام کے دن منتخب کریں'
+            : 'Set your status and active work days.',
         onBack: widget.onBack,
         roleBadge: widget.roleBadge,
         onToggleLanguage: widget.onToggleLanguage,
@@ -107,22 +110,30 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
-                      const Icon(Icons.verified_user_rounded, color: HomeEaseTheme.statusVerified, size: 28),
+                      const Icon(Icons.verified_user_rounded,
+                          color: HomeEaseTheme.statusVerified, size: 28),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              isUrdu ? 'تصدیق شدہ ورکر بیج' : 'Verified Profile Badge',
-                              style: const TextStyle(fontWeight: FontWeight.bold, color: HomeEaseTheme.statusVerified, fontSize: 14),
+                              isUrdu
+                                  ? 'تصدیق شدہ ورکر بیج'
+                                  : 'Verified Profile Badge',
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: HomeEaseTheme.statusVerified,
+                                  fontSize: 14),
                             ),
                             const SizedBox(height: 3),
                             Text(
                               isUrdu
                                   ? 'آپ کی پروفائل مکمل تصدیق شدہ ہے۔ آپ گھریلو تلاش کے نتائج میں نظر آ رہے ہیں۔'
                                   : 'Your profile is verified. You are active and visible in search.',
-                              style: const TextStyle(fontSize: 11, color: HomeEaseTheme.textSecondary),
+                              style: const TextStyle(
+                                  fontSize: 11,
+                                  color: HomeEaseTheme.textSecondary),
                             ),
                           ],
                         ),
@@ -139,7 +150,8 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
-                      const Icon(Icons.warning_amber_rounded, color: HomeEaseTheme.statusPending, size: 28),
+                      const Icon(Icons.warning_amber_rounded,
+                          color: HomeEaseTheme.statusPending, size: 28),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -147,9 +159,16 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
                           children: [
                             Text(
                               widget.verificationStatus == 'PendingVerification'
-                                  ? (isUrdu ? 'تصدیق کا عمل جاری ہے' : 'Verification In-Review')
-                                  : (isUrdu ? 'پروفائل غیر تصدیق شدہ' : 'Profile Unverified'),
-                              style: const TextStyle(fontWeight: FontWeight.bold, color: HomeEaseTheme.statusPending, fontSize: 14),
+                                  ? (isUrdu
+                                      ? 'تصدیق کا عمل جاری ہے'
+                                      : 'Verification In-Review')
+                                  : (isUrdu
+                                      ? 'پروفائل غیر تصدیق شدہ'
+                                      : 'Profile Unverified'),
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: HomeEaseTheme.statusPending,
+                                  fontSize: 14),
                             ),
                             const SizedBox(height: 3),
                             Text(
@@ -160,7 +179,9 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
                                   : (isUrdu
                                       ? 'براہ کرم تصدیق کے لیے شناختی کارڈ جمع کرائیں۔'
                                       : 'Please submit documents for verification.'),
-                              style: const TextStyle(fontSize: 11, color: HomeEaseTheme.textSecondary),
+                              style: const TextStyle(
+                                  fontSize: 11,
+                                  color: HomeEaseTheme.textSecondary),
                             ),
                           ],
                         ),
@@ -172,14 +193,22 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
 
             // General Status Card
             HomeEaseCard(
-              color: HomeEaseTheme.white,
+              color: Theme.of(context).colorScheme.surfaceContainer,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SectionLabel(isUrdu ? 'عمومی حالت' : 'General Status'),
+                  const SizedBox(height: 6),
+                  Text(
+                    isUrdu
+                        ? 'مصروف یا غیر حاضر ہونے پر آپ کی پروفائل تلاش میں نظر نہیں آئے گی۔'
+                        : 'When you are busy or away, your profile is hidden from search.',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                   const SizedBox(height: 12),
                   RadioListTile<String>(
-                    title: Text(isUrdu ? 'آج دستیاب ہے' : 'Available Today', style: const TextStyle(color: HomeEaseTheme.text)),
+                    title: Text(isUrdu ? 'آج دستیاب ہے' : 'Available Today',
+                        style: const TextStyle(color: HomeEaseTheme.text)),
                     value: 'Available today',
                     groupValue: _currentStatus,
                     activeColor: HomeEaseTheme.brand,
@@ -192,7 +221,8 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
                     },
                   ),
                   RadioListTile<String>(
-                    title: Text(isUrdu ? 'مصروف / بک شدہ' : 'Busy / Booked out', style: const TextStyle(color: HomeEaseTheme.text)),
+                    title: Text(isUrdu ? 'مصروف / بک شدہ' : 'Busy / Booked out',
+                        style: const TextStyle(color: HomeEaseTheme.text)),
                     value: 'Busy',
                     groupValue: _currentStatus,
                     activeColor: HomeEaseTheme.brand,
@@ -205,7 +235,9 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
                     },
                   ),
                   RadioListTile<String>(
-                    title: Text(isUrdu ? 'چھٹی پر / غیر حاضر' : 'Away / On Leave', style: const TextStyle(color: HomeEaseTheme.text)),
+                    title: Text(
+                        isUrdu ? 'چھٹی پر / غیر حاضر' : 'Away / On Leave',
+                        style: const TextStyle(color: HomeEaseTheme.text)),
                     value: 'Away',
                     groupValue: _currentStatus,
                     activeColor: HomeEaseTheme.brand,
@@ -224,11 +256,12 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
 
             // Weekly Work Days Card
             HomeEaseCard(
-              color: HomeEaseTheme.white,
+              color: Theme.of(context).colorScheme.surfaceContainer,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SectionLabel(isUrdu ? 'ہفتہ وار کام کے دن' : 'Weekly Work Days'),
+                  SectionLabel(
+                      isUrdu ? 'ہفتہ وار کام کے دن' : 'Weekly Work Days'),
                   const SizedBox(height: 8),
                   Text(
                     isUrdu
@@ -242,7 +275,8 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
                     runSpacing: 10,
                     children: _daysOfWeek.map((day) {
                       final isSelected = _selectedSlots.contains(day);
-                      final displayLabel = isUrdu ? (_urduDays[day] ?? day) : day;
+                      final displayLabel =
+                          isUrdu ? (_urduDays[day] ?? day) : day;
                       return ChoiceChip(
                         materialTapTargetSize: MaterialTapTargetSize.padded,
                         label: Text(displayLabel),
@@ -251,24 +285,26 @@ class _WorkerAvailabilityScreenState extends State<WorkerAvailabilityScreen> {
                           HapticFeedback.lightImpact();
                           _toggleDay(day);
                         },
+                        showCheckmark: true,
+                        selectedColor:
+                            Theme.of(context).colorScheme.primaryContainer,
                         labelStyle: TextStyle(
-                          color: isSelected ? HomeEaseTheme.white : HomeEaseTheme.brand,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        selectedColor: HomeEaseTheme.brand,
-                        backgroundColor: HomeEaseTheme.card,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          side: BorderSide.none,
+                          color: isSelected
+                              ? Theme.of(context).colorScheme.onPrimaryContainer
+                              : Theme.of(context).colorScheme.onSurface,
                         ),
                       );
                     }).toList(),
                   ),
                   const SizedBox(height: 24),
                   HomeEaseButton(
-                    label: isUrdu ? 'دستیابی محفوظ کریں' : 'Save Availability Settings',
+                    label: isUrdu
+                        ? 'دستیابی محفوظ کریں'
+                        : 'Save Availability Settings',
                     onPressed: () {
-                      final orderedSlots = _daysOfWeek.where((day) => _selectedSlots.contains(day)).toList();
+                      final orderedSlots = _daysOfWeek
+                          .where((day) => _selectedSlots.contains(day))
+                          .toList();
                       widget.onSave(_currentStatus, orderedSlots);
                     },
                   ),

@@ -11,7 +11,6 @@ import 'package:homeease/services/booking_repository.dart';
 import 'package:homeease/services/dispute_repository.dart';
 import 'package:homeease/services/localization_service.dart';
 import 'package:homeease/services/worker_repository.dart';
-import 'package:homeease/widgets/animated_scale_button.dart';
 import 'package:homeease/widgets/home_ease_widgets.dart';
 
 class DelayedWorkerRepository extends Fake implements WorkerRepository {
@@ -475,8 +474,10 @@ void main() {
       expect(find.text('رائے جمع کروائیں'), findsOneWidget);
 
       // 2. Verify Star buttons enforce >= 48x48 dp touch targets
-      final starTaps = find.byType(AnimatedScaleTap);
-      expect(starTaps, findsWidgets);
+      final starTaps = find.byWidgetPredicate(
+        (widget) => widget is IconButton && (widget.tooltip?.endsWith('از 5 ستارے') ?? false),
+      );
+      expect(starTaps, findsNWidgets(20));
       for (final starElement in starTaps.evaluate()) {
         final renderBox = starElement.renderObject as RenderBox?;
         if (renderBox != null && renderBox.hasSize) {

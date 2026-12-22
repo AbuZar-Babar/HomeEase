@@ -602,6 +602,17 @@ class _HomeEaseFlowState extends State<HomeEaseFlow> {
                 return;
               }
               if (!mounted) return;
+              if (auth.client != null && auth.currentSession == null) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(LocalizationService.isUrdu
+                        ? 'اپنی ای میل کی تصدیق کریں، پھر سائن ان کریں۔'
+                        : 'Confirm your email, then sign in.'),
+                  ));
+                }
+                _goTo(AppStage.signIn, clearHistory: true);
+                return;
+              }
               setState(() {
                 _currentUserRole = role;
               });

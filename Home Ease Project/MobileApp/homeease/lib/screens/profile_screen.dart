@@ -50,7 +50,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _pickAndUploadPhoto(ImageSource source) async {
     HapticFeedback.selectionClick();
-    final picked = await HardwareInteroperability.pickImageWithBytes(source: source);
+    final picked =
+        await HardwareInteroperability.pickImageWithBytes(source: source);
     if (picked == null || !mounted) return;
 
     setState(() {
@@ -115,7 +116,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            LocalizationService.isUrdu ? 'پروفائل تصویر ہٹا دی گئی۔' : 'Profile photo removed.',
+            LocalizationService.isUrdu
+                ? 'پروفائل تصویر ہٹا دی گئی۔'
+                : 'Profile photo removed.',
           ),
         ),
       );
@@ -158,9 +161,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ListTile(
                 leading: const CircleAvatar(
                   backgroundColor: HomeEaseTheme.mintSoft,
-                  child: Icon(Icons.camera_alt_rounded, color: HomeEaseTheme.brand),
+                  child: Icon(Icons.camera_alt_rounded,
+                      color: HomeEaseTheme.brand),
                 ),
-                title: Text(isUrdu ? 'کیمرے سے تصویر لیں' : 'Take Photo with Camera'),
+                title: Text(
+                    isUrdu ? 'کیمرے سے تصویر لیں' : 'Take Photo with Camera'),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickAndUploadPhoto(ImageSource.camera);
@@ -169,9 +174,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ListTile(
                 leading: const CircleAvatar(
                   backgroundColor: HomeEaseTheme.mintSoft,
-                  child: Icon(Icons.photo_library_rounded, color: HomeEaseTheme.brand),
+                  child: Icon(Icons.photo_library_rounded,
+                      color: HomeEaseTheme.brand),
                 ),
-                title: Text(isUrdu ? 'گیلری سے منتخب کریں' : 'Choose from Gallery'),
+                title: Text(
+                    isUrdu ? 'گیلری سے منتخب کریں' : 'Choose from Gallery'),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickAndUploadPhoto(ImageSource.gallery);
@@ -180,12 +187,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
               if (hasPhoto)
                 ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: HomeEaseTheme.statusConflict.withValues(alpha: 0.12),
-                    child: const Icon(Icons.delete_outline_rounded, color: HomeEaseTheme.statusConflict),
+                    backgroundColor:
+                        HomeEaseTheme.statusConflict.withValues(alpha: 0.12),
+                    child: const Icon(Icons.delete_outline_rounded,
+                        color: HomeEaseTheme.statusConflict),
                   ),
                   title: Text(
                     isUrdu ? 'موجودہ تصویر ہٹائیں' : 'Remove Current Photo',
-                    style: const TextStyle(color: HomeEaseTheme.statusConflict, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                        color: HomeEaseTheme.statusConflict,
+                        fontWeight: FontWeight.w600),
                   ),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -202,9 +213,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildProfileAvatar(String userName, String? avatarUrl) {
     Widget avatarContent;
     if (_localPreviewBytes != null && _localPreviewBytes!.isNotEmpty) {
-      avatarContent = Image.memory(_localPreviewBytes!, width: 68, height: 68, fit: BoxFit.cover);
-    } else if (!kIsWeb && _localPreviewPath != null && _localPreviewPath!.isNotEmpty) {
-      avatarContent = Image.file(File(_localPreviewPath!), width: 68, height: 68, fit: BoxFit.cover);
+      avatarContent = Image.memory(_localPreviewBytes!,
+          width: 68, height: 68, fit: BoxFit.cover);
+    } else if (!kIsWeb &&
+        _localPreviewPath != null &&
+        _localPreviewPath!.isNotEmpty) {
+      avatarContent = Image.file(File(_localPreviewPath!),
+          width: 68, height: 68, fit: BoxFit.cover);
     } else if (avatarUrl != null &&
         avatarUrl.trim().isNotEmpty &&
         (avatarUrl.startsWith('http://') || avatarUrl.startsWith('https://'))) {
@@ -215,8 +230,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
         fit: BoxFit.cover,
         errorBuilder: (_, __, ___) => _avatarInitial(userName),
       );
-    } else if (!kIsWeb && avatarUrl != null && avatarUrl.trim().isNotEmpty && File(avatarUrl).existsSync()) {
-      avatarContent = Image.file(File(avatarUrl), width: 68, height: 68, fit: BoxFit.cover);
+    } else if (!kIsWeb &&
+        avatarUrl != null &&
+        avatarUrl.trim().isNotEmpty &&
+        File(avatarUrl).existsSync()) {
+      avatarContent =
+          Image.file(File(avatarUrl), width: 68, height: 68, fit: BoxFit.cover);
     } else {
       avatarContent = _avatarInitial(userName);
     }
@@ -244,7 +263,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: SizedBox(
                       width: 24,
                       height: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2.5, color: Colors.white),
                     ),
                   )
                 : avatarContent,
@@ -260,7 +280,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 2),
               ),
-              child: const Icon(Icons.camera_alt_rounded, size: 13, color: Colors.white),
+              child: const Icon(Icons.camera_alt_rounded,
+                  size: 13, color: Colors.white),
             ),
           ),
         ],
@@ -289,7 +310,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final isUrdu = LocalizationService.isUrdu;
     final currentUser = SupabaseAuthService().currentUser;
-    final userName = currentUser?.fullName ?? (isUrdu ? 'صارف' : 'HomeEase User');
+    final userName =
+        currentUser?.fullName ?? (isUrdu ? 'صارف' : 'HomeEase User');
     final userEmail = currentUser?.email ?? 'Not signed in';
     final userPhone = (currentUser?.phone ?? '').trim().isNotEmpty
         ? currentUser!.phone.trim()
@@ -305,12 +327,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final String securityStatusText;
     final Color securityStatusColor;
     final IconData securityStatusIcon;
-    if (accountStatus.toLowerCase() == 'active' || accountStatus.toLowerCase() == 'verified') {
-      securityStatusText = isUrdu ? 'اکاؤنٹ تصدیق شدہ • فعال' : 'Verified Account • Active';
+    if (accountStatus.toLowerCase() == 'active' ||
+        accountStatus.toLowerCase() == 'verified') {
+      securityStatusText =
+          isUrdu ? 'اکاؤنٹ تصدیق شدہ • فعال' : 'Verified Account • Active';
       securityStatusColor = HomeEaseTheme.statusVerified;
       securityStatusIcon = Icons.verified_user_outlined;
     } else if (accountStatus.toLowerCase() == 'pendingverification') {
-      securityStatusText = isUrdu ? 'تصدیق کا عمل جاری ہے' : 'Pending Verification';
+      securityStatusText =
+          isUrdu ? 'تصدیق کا عمل جاری ہے' : 'Pending Verification';
       securityStatusColor = HomeEaseTheme.statusPending;
       securityStatusIcon = Icons.pending_actions_outlined;
     } else {
@@ -324,8 +349,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: AppScaffold(
         title: isUrdu ? 'میری پروفائل' : 'My Profile',
         subtitle: isUrdu
-          ? 'اکاؤنٹ کی تفصیلات اور سیٹنگز'
-          : 'Account settings, addresses, and platform preferences',
+            ? 'اکاؤنٹ کی تفصیلات اور سیٹنگز'
+            : 'Manage your photo, account, and preferences',
         roleBadge: widget.userRole,
         onBack: widget.onBack,
         onToggleLanguage: () {
@@ -341,8 +366,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             // User Header Card
             HomeEaseCard(
-              color: HomeEaseTheme.white,
-              padding: const EdgeInsets.all(18),
+              color: Theme.of(context).colorScheme.surfaceContainerHigh,
+              padding: const EdgeInsets.all(20),
               child: Row(
                 children: [
                   _buildProfileAvatar(userName, avatarUrl),
@@ -354,8 +379,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Text(
                           userName,
                           style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 23,
+                            fontWeight: FontWeight.w700,
                             color: HomeEaseTheme.textPrimary,
                           ),
                         ),
@@ -374,7 +399,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
                                 color: HomeEaseTheme.accentLight,
                                 borderRadius: BorderRadius.circular(8),
@@ -388,25 +414,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ),
                               ),
                             ),
-                            InkWell(
-                              onTap: _isUploadingPhoto ? null : () => _showPhotoOptionsSheet(hasPhoto),
-                              borderRadius: BorderRadius.circular(8),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                decoration: BoxDecoration(
-                                  color: HomeEaseTheme.mintSoft,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  hasPhoto
-                                      ? (isUrdu ? 'تصویر تبدیل کریں' : 'Change Photo')
-                                      : (isUrdu ? 'تصویر شامل کریں' : 'Add Photo'),
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: HomeEaseTheme.brand,
-                                  ),
-                                ),
+                            OutlinedButton.icon(
+                              onPressed: _isUploadingPhoto
+                                  ? null
+                                  : () => _showPhotoOptionsSheet(hasPhoto),
+                              icon: const Icon(Icons.photo_camera_outlined,
+                                  size: 18),
+                              label: Text(
+                                hasPhoto
+                                    ? (isUrdu
+                                        ? 'تصویر تبدیل کریں'
+                                        : 'Change Photo')
+                                    : (isUrdu
+                                        ? 'تصویر شامل کریں'
+                                        : 'Add Photo'),
                               ),
                             ),
                           ],
@@ -429,7 +450,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.assignment_turned_in_rounded, color: HomeEaseTheme.brand, size: 22),
+                        const Icon(Icons.assignment_turned_in_rounded,
+                            color: HomeEaseTheme.brand, size: 22),
                         const SizedBox(height: 8),
                         Text(
                           '${widget.totalBookings}',
@@ -441,7 +463,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         Text(
                           isUrdu ? 'کل بکنگز' : 'Total Bookings',
-                          style: const TextStyle(fontSize: 12, color: HomeEaseTheme.textSecondary),
+                          style: const TextStyle(
+                              fontSize: 12, color: HomeEaseTheme.textSecondary),
                         ),
                       ],
                     ),
@@ -455,7 +478,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.post_add_rounded, color: HomeEaseTheme.brand, size: 22),
+                        const Icon(Icons.post_add_rounded,
+                            color: HomeEaseTheme.brand, size: 22),
                         const SizedBox(height: 8),
                         Text(
                           '${widget.totalPostedGigs}',
@@ -467,7 +491,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         Text(
                           isUrdu ? 'پوسٹ کردہ جابز' : 'Posted Gigs',
-                          style: const TextStyle(fontSize: 12, color: HomeEaseTheme.textSecondary),
+                          style: const TextStyle(
+                              fontSize: 12, color: HomeEaseTheme.textSecondary),
                         ),
                       ],
                     ),
@@ -535,7 +560,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               color: HomeEaseTheme.card,
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.language_rounded, color: HomeEaseTheme.brand, size: 20),
+                            child: const Icon(Icons.language_rounded,
+                                color: HomeEaseTheme.brand, size: 20),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -544,17 +570,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               children: [
                                 Text(
                                   isUrdu ? 'ایپ کی زبان' : 'App Language',
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14),
                                 ),
                                 Text(
                                   isUrdu ? 'اردو (فعال)' : 'English (Active)',
-                                  style: const TextStyle(fontSize: 12, color: HomeEaseTheme.textSecondary),
+                                  style: const TextStyle(
+                                      fontSize: 12,
+                                      color: HomeEaseTheme.textSecondary),
                                 ),
                               ],
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 5),
                             decoration: BoxDecoration(
                               color: HomeEaseTheme.accentLight,
                               borderRadius: BorderRadius.circular(10),
@@ -643,7 +674,9 @@ class _ProfileDetailItem extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(fontSize: 11, color: HomeEaseTheme.textSecondary)),
+              Text(label,
+                  style: const TextStyle(
+                      fontSize: 11, color: HomeEaseTheme.textSecondary)),
               const SizedBox(height: 2),
               Text(
                 value,

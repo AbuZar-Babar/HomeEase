@@ -4,7 +4,6 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import '../services/supabase_auth_service.dart';
 import '../theme/home_ease_theme.dart';
-import '../widgets/animated_scale_button.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({
@@ -63,7 +62,8 @@ class _SignInScreenState extends State<SignInScreen> {
           ),
           backgroundColor: HomeEaseTheme.statusConflict,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
       return;
@@ -71,7 +71,8 @@ class _SignInScreenState extends State<SignInScreen> {
 
     setState(() => _isLoading = true);
     try {
-      final user = await SupabaseAuthService().signIn(email, password, _selectedRole);
+      final user =
+          await SupabaseAuthService().signIn(email, password, _selectedRole);
       if (mounted) {
         setState(() => _isLoading = false);
         if (user != null) {
@@ -89,7 +90,8 @@ class _SignInScreenState extends State<SignInScreen> {
             SnackBar(
               content: Row(
                 children: [
-                  const Icon(Icons.error_outline_rounded, color: Colors.white, size: 20),
+                  const Icon(Icons.error_outline_rounded,
+                      color: Colors.white, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -100,7 +102,8 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
               backgroundColor: HomeEaseTheme.statusConflict,
               behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
             ),
           );
         }
@@ -114,7 +117,8 @@ class _SignInScreenState extends State<SignInScreen> {
             content: Text('Authentication error: $e'),
             backgroundColor: HomeEaseTheme.statusConflict,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
         );
       }
@@ -128,68 +132,117 @@ class _SignInScreenState extends State<SignInScreen> {
 
     return Scaffold(
       backgroundColor: HomeEaseTheme.background,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isSmallScreen = constraints.maxWidth < 360;
-            final horizontalPadding = constraints.maxWidth > 500 ? 32.0 : (isSmallScreen ? 16.0 : 20.0);
+      body: AutofillGroup(
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isSmallScreen = constraints.maxWidth < 360;
+              final horizontalPadding = constraints.maxWidth > 500
+                  ? 32.0
+                  : (isSmallScreen ? 16.0 : 20.0);
 
-            return Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: SingleChildScrollView(
-                  physics: const ClampingScrollPhysics(),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: horizontalPadding,
-                    vertical: isKeyboardOpen ? 12.0 : 24.0,
+              final splitLayout =
+                  constraints.maxWidth >= 920 && !isKeyboardOpen;
+              final formPanel = Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: SingleChildScrollView(
+                    physics: const ClampingScrollPhysics(),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: horizontalPadding,
+                      vertical: isKeyboardOpen ? 12.0 : 24.0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Top back button if available
+                        if (widget.onBack != null)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: IconButton(
+                                icon: const Icon(Icons.arrow_back_rounded,
+                                    size: 22),
+                                color: HomeEaseTheme.brand,
+                                constraints: const BoxConstraints(
+                                    minWidth: 48, minHeight: 48),
+                                onPressed: widget.onBack,
+                                tooltip: 'Back',
+                              ),
+                            ),
+                          ),
+
+                        // Header / Logo Hero Section
+                        if (!splitLayout) ...[
+                          _buildHeaderHero(isSmallScreen),
+                          const SizedBox(height: 24),
+                        ],
+
+                        // Role Switcher Tabs (includes 'Continue as' label for clarity and test compatibility)
+                        _buildRoleSelector()
+                            .animate()
+                            .fadeIn(duration: 400.ms, delay: 100.ms)
+                            .slideY(
+                                begin: 0.1, end: 0, curve: Curves.easeOutCubic),
+                        const SizedBox(height: 18),
+
+                        // Main Form Card
+                        _buildFormCard()
+                            .animate()
+                            .fadeIn(duration: 450.ms, delay: 200.ms)
+                            .slideY(
+                                begin: 0.12,
+                                end: 0,
+                                curve: Curves.easeOutCubic),
+                        const SizedBox(height: 20),
+
+                        // Bottom "New here? Create account"
+                        _buildFooterAction()
+                            .animate()
+                            .fadeIn(duration: 400.ms, delay: 300.ms),
+                      ],
+                    ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                ),
+              );
+              if (!splitLayout) return formPanel;
+
+              final colors = Theme.of(context).colorScheme;
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1100),
+                  child: Row(
                     children: [
-                      // Top back button if available
-                      if (widget.onBack != null)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: IconButton(
-                              icon: const Icon(Icons.arrow_back_rounded, size: 22),
-                              color: HomeEaseTheme.brand,
-                              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                              onPressed: widget.onBack,
-                              tooltip: 'Back',
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: colors.surfaceContainerHigh,
+                              borderRadius: BorderRadius.circular(28),
+                              border: Border.all(color: colors.outlineVariant),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 32,
+                                vertical: 56,
+                              ),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: _buildHeaderHero(isSmallScreen),
+                              ),
                             ),
                           ),
                         ),
-
-                      // Header / Logo Hero Section
-                      _buildHeaderHero(isSmallScreen),
-                      const SizedBox(height: 22),
-
-                      // Role Switcher Tabs (includes 'Continue as' label for clarity and test compatibility)
-                      _buildRoleSelector()
-                          .animate()
-                          .fadeIn(duration: 400.ms, delay: 100.ms)
-                          .slideY(begin: 0.1, end: 0, curve: Curves.easeOutCubic),
-                      const SizedBox(height: 18),
-
-                      // Main Form Card
-                      _buildFormCard()
-                          .animate()
-                          .fadeIn(duration: 450.ms, delay: 200.ms)
-                          .slideY(begin: 0.12, end: 0, curve: Curves.easeOutCubic),
-                      const SizedBox(height: 20),
-
-                      // Bottom "New here? Create account"
-                      _buildFooterAction()
-                          .animate()
-                          .fadeIn(duration: 400.ms, delay: 300.ms),
+                      ),
+                      Expanded(child: formPanel),
                     ],
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -220,7 +273,8 @@ class _SignInScreenState extends State<SignInScreen> {
         Text(
           'Welcome back',
           textAlign: TextAlign.center,
-          style: HomeEaseTheme.serif(size: isSmall ? 32 : 36, weight: FontWeight.w600),
+          style: HomeEaseTheme.serif(
+              size: isSmall ? 32 : 36, weight: FontWeight.w600),
         )
             .animate()
             .fadeIn(duration: 400.ms, delay: 80.ms)
@@ -236,9 +290,7 @@ class _SignInScreenState extends State<SignInScreen> {
             fontWeight: FontWeight.w500,
             color: HomeEaseTheme.muted,
           ),
-        )
-            .animate()
-            .fadeIn(duration: 400.ms, delay: 140.ms),
+        ).animate().fadeIn(duration: 400.ms, delay: 140.ms),
       ],
     );
   }
@@ -263,7 +315,8 @@ class _SignInScreenState extends State<SignInScreen> {
           decoration: BoxDecoration(
             color: HomeEaseTheme.card,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
+            border:
+                Border.all(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
           ),
           child: Row(
             children: [
@@ -325,56 +378,38 @@ class _SignInScreenState extends State<SignInScreen> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return AnimatedScaleTap(
-      onTap: onTap,
-      scaleFactor: 0.96,
-      borderRadius: BorderRadius.circular(14),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOutCubic,
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-        decoration: BoxDecoration(
-          color: isSelected ? HomeEaseTheme.brand : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: isSelected ? HomeEaseTheme.brandGlow : [],
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      selected: isSelected,
+      child: OutlinedButton(
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: isSelected ? colors.secondaryContainer : null,
+          foregroundColor:
+              isSelected ? colors.onSecondaryContainer : colors.onSurface,
+          side: BorderSide(
+            color: isSelected ? colors.primary : colors.outlineVariant,
+          ),
+          minimumSize: const Size(48, 72),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 18,
-              color: isSelected ? Colors.white : HomeEaseTheme.muted,
-            ),
-            const SizedBox(width: 4),
-            Flexible(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: isSelected ? Colors.white : HomeEaseTheme.text,
-                    ),
+            Icon(icon, size: 20),
+            const SizedBox(height: 6),
+            Text(title, textAlign: TextAlign.center),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: isSelected
+                        ? colors.onSecondaryContainer
+                        : colors.onSurfaceVariant,
                   ),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
-                      color: isSelected ? Colors.white.withValues(alpha: 0.8) : HomeEaseTheme.muted,
-                    ),
-                  ),
-                ],
-              ),
             ),
           ],
         ),
@@ -408,26 +443,32 @@ class _SignInScreenState extends State<SignInScreen> {
             controller: _emailController,
             focusNode: _emailFocusNode,
             keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
             textInputAction: TextInputAction.next,
             style: const TextStyle(fontSize: 16, color: HomeEaseTheme.text),
             decoration: InputDecoration(
               hintText: 'name@example.com',
-              hintStyle: const TextStyle(color: HomeEaseTheme.muted, fontSize: 15.5),
-              prefixIcon: const Icon(Icons.alternate_email_rounded, size: 20, color: HomeEaseTheme.brand),
+              hintStyle:
+                  const TextStyle(color: HomeEaseTheme.muted, fontSize: 15.5),
+              prefixIcon: const Icon(Icons.alternate_email_rounded,
+                  size: 20, color: HomeEaseTheme.brand),
               filled: true,
               fillColor: HomeEaseTheme.card.withValues(alpha: 0.5),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide(color: HomeEaseTheme.outline),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
+                borderSide: BorderSide(
+                    color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: HomeEaseTheme.brand, width: 2),
+                borderSide:
+                    const BorderSide(color: HomeEaseTheme.brand, width: 2),
               ),
             ),
           ),
@@ -448,16 +489,21 @@ class _SignInScreenState extends State<SignInScreen> {
             controller: _passwordController,
             focusNode: _passwordFocusNode,
             obscureText: _obscurePassword,
+            autofillHints: const [AutofillHints.password],
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _handleSignIn(),
             style: const TextStyle(fontSize: 16, color: HomeEaseTheme.text),
             decoration: InputDecoration(
               hintText: '••••••••',
-              hintStyle: const TextStyle(color: HomeEaseTheme.muted, fontSize: 15.5),
-              prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20, color: HomeEaseTheme.brand),
+              hintStyle:
+                  const TextStyle(color: HomeEaseTheme.muted, fontSize: 15.5),
+              prefixIcon: const Icon(Icons.lock_outline_rounded,
+                  size: 20, color: HomeEaseTheme.brand),
               suffixIcon: IconButton(
                 icon: Icon(
-                  _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                  _obscurePassword
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
                   size: 20,
                   color: HomeEaseTheme.muted,
                 ),
@@ -468,68 +514,40 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
               filled: true,
               fillColor: HomeEaseTheme.card.withValues(alpha: 0.5),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide(color: HomeEaseTheme.outline),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
+                borderSide: BorderSide(
+                    color: HomeEaseTheme.outline.withValues(alpha: 0.6)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: HomeEaseTheme.brand, width: 2),
+                borderSide:
+                    const BorderSide(color: HomeEaseTheme.brand, width: 2),
               ),
             ),
           ),
 
           const SizedBox(height: 22),
 
-          // Primary Sign In Button
-          AnimatedScaleTap(
-            onTap: _isLoading ? null : _handleSignIn,
-            scaleFactor: 0.97,
-            borderRadius: BorderRadius.circular(18),
-            child: Container(
-              height: 54,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: HomeEaseTheme.coral,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: HomeEaseTheme.brandGlow,
-              ),
-              child: Center(
-                child: _isLoading
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2.5,
-                        ),
-                      )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              'Sign In as $_selectedRole',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 17,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.2,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
-                        ],
-                      ),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _isLoading ? null : _handleSignIn,
+              icon: _isLoading
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.login_rounded),
+              label: Text(
+                _isLoading ? 'Signing in…' : 'Sign In as $_selectedRole',
+                textAlign: TextAlign.center,
               ),
             ),
           ),

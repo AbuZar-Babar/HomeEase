@@ -873,7 +873,7 @@ void main() {
       expect(find.text('Abbottabad Worker Map'), findsOneWidget);
 
       // Verify back navigation returns to HomeSearchScreen
-      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.tap(find.byTooltip('Back'));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
 
@@ -901,13 +901,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // 1. Back button container touch target (>= 48x48dp)
-      final backBtnContainer = find.ancestor(
-        of: find.byIcon(Icons.arrow_back_rounded),
-        matching: find.byType(Container),
-      ).first;
-      expect(backBtnContainer, findsOneWidget);
-      final backRenderBox = tester.renderObject<RenderBox>(backBtnContainer);
+      // 1. Back button touch target (>= 48x48dp)
+      final backButton = find.byTooltip('Back');
+      expect(backButton, findsOneWidget);
+      final backRenderBox = tester.renderObject<RenderBox>(backButton);
       expect(backRenderBox.size.height, greaterThanOrEqualTo(48.0));
       expect(backRenderBox.size.width, greaterThanOrEqualTo(48.0));
 

@@ -4,8 +4,10 @@
 \chapter{Design and Architecture}
 \label{chap:design}
 
-\section{System Architecture}
-HomeEase implements a five-layer client-cloud architecture separating presentation widgets, application flow and domain engines, typed data repositories, and Supabase cloud infrastructure~\cite{pressman2020,supabase2025}. Figure~\ref{fig:arch} illustrates the production system architecture aligned directly with the implemented Flutter codebase (\texttt{lib/}) and cloud backend.
+This chapter presents the Software Design Description (SDD) of HomeEase: its conceptual multi-tier architecture, internal layered package organization, class-based data representation and live PostgreSQL schema, functional process flows, and behavioral sequence and state machine models.
+
+\section{System Architecture}\label{sec:arch}
+HomeEase implements a three-tier client--cloud conceptual architecture separating the unified Flutter presentation client (Tier 1), Supabase managed backend services and local domain engines (Tier 2A/2B), and PostgreSQL 17 relational persistence with object storage (Tier 3)~\cite{pressman2020,supabase2025}. \figref{fig:arch} illustrates the production system architecture aligned directly with the implemented Flutter codebase (\texttt{lib/}) and live cloud infrastructure.
 
 \begin{figure}[H]
 \centering
@@ -14,9 +16,28 @@ HomeEase implements a five-layer client-cloud architecture separating presentati
 \label{fig:arch}
 \end{figure}
 
+\tabref{tab:archtech} summarizes the responsibility, underlying technology, and security mechanism of each major architectural component depicted in \figref{fig:arch}.
+
+\begin{table}[H]
+  \centering
+  \caption{Technologies, components and security mechanisms used in the system architecture}
+  \label{tab:archtech}
+  \small
+  \begin{tabular}{|L{2.8cm}|L{3.8cm}|L{3.2cm}|L{4.0cm}|}
+    \hline
+    \textbf{Component} & \textbf{Description} & \textbf{Technology used} & \textbf{Security mechanism} \\ \hline
+    Flutter Client App & Household, Worker, and Admin user interfaces & Flutter / Dart 3 (\texttt{supabase\_\allowbreak flutter}) & TLS 1.3 transport, CNIC gate routing, client validation \\ \hline
+    Domain Engines & XAI worker ranking, interval guard, EN/UR localization & Pure Dart services (\texttt{lib/services/}) & Deterministic local execution; approved-only filter \\ \hline
+    Auth \& API Gateway & Registration, login, session management, REST endpoints & Supabase GoTrue \& PostgREST & JWT Bearer tokens, RBAC role metadata, RLS policies \\ \hline
+    Relational Database & 9 tables for profiles, workers, jobs, bookings, disputes, logs & Supabase PostgreSQL 17 & Row Level Security (RLS), foreign keys, CHECK constraints \\ \hline
+    Object Storage & Binary evidence for CNICs, receipts, and disputes & Supabase Storage buckets & Authenticated uploads; URL binding per record \\ \hline
+    Map \& Payment APIs & Abbottabad street tiles and P2P transfer channels & OpenStreetMap (\texttt{flutter\_map}), Easypaisa/JazzCash & HTTPS tile fetches; receipt image + Txn ID escrow proof \\ \hline
+  \end{tabular}
+\end{table}
+
 \clearpage
-\section{Architecture Style and Package Organization}
-The Flutter client adopts a \textbf{Feature-Layered Repository Pattern}~\cite{sommerville2016}. UI screens never issue raw SQL or HTTP requests directly; instead, they delegate state transitions to \texttt{HomeEaseFlow}, domain calculations to \texttt{AIRecommendationEngine} and \texttt{BookingConflictEngine}, and cloud persistence to typed repositories. Figure~\ref{fig:pkg} presents the UML package diagram of the Dart source tree.
+\section{Architecture Style/Pattern}\label{sec:archstyle}
+Internally, the Flutter application adopts a \textbf{Feature-Layered Repository Pattern}~\cite{sommerville2016}. This architectural style suits HomeEase because it isolates presentation screens (\texttt{lib/screens/}) from business algorithms (\texttt{AIRecommendationEngine}, \texttt{BookingConflictEngine}) and cloud persistence (\texttt{lib/services/}), enabling both fast unit testing with mock clients and graceful offline fallback. UI widgets delegate navigation and gating to \texttt{HomeEaseFlow}, while typed repositories mediate all PostgREST and Storage calls. \figref{fig:pkg} presents the UML package diagram mapping every source directory and external dependency.
 
 \begin{figure}[H]
 \centering
@@ -26,9 +47,11 @@ The Flutter client adopts a \textbf{Feature-Layered Repository Pattern}~\cite{so
 \end{figure}
 
 \clearpage
-\section{Data Representation}
+\section{Data Representation}\label{sec:datarep}
+Following Pressman's design modeling order, this section presents the class-based structural models (\figref{fig:class}), the relational Entity Relationship Diagram (\figref{fig:erd}), and the live PostgreSQL data dictionary (\tabref{tab:dbtables}).
+
 \subsection{Class Diagram}
-Figure~\ref{fig:class} depicts the exact Dart domain models (\texttt{lib/models/}) and service/repository classes (\texttt{lib/services/}) implemented in the 100\% application, including \texttt{AppUser}, \texttt{WorkerProfile}, \texttt{AIRecommendationResult}, \texttt{NotificationModel}, \texttt{JobPost}, \texttt{JobApplication}, \texttt{Booking}, \texttt{Review}, \texttt{Dispute}, \texttt{SupabaseAuthService}, \texttt{AIRecommendationEngine}, \texttt{BookingRepository}, and \texttt{DisputeRepository}.
+\figref{fig:class} depicts the exact Dart domain models (\texttt{lib/models/}) and service/repository classes (\texttt{lib/services/}) implemented in the 100\% application, including \texttt{AppUser}, \texttt{WorkerProfile}, \texttt{AIRecommendationResult}, \texttt{NotificationModel}, \texttt{JobPost}, \texttt{JobApplication}, \texttt{Booking}, \texttt{Review}, \texttt{Dispute}, \texttt{SupabaseAuthService}, \texttt{AIRecommendationEngine}, \texttt{BookingRepository}, \texttt{DisputeRepository}, and \texttt{LocalizationService}.
 
 \begin{figure}[H]
 \centering
@@ -39,7 +62,7 @@ Figure~\ref{fig:class} depicts the exact Dart domain models (\texttt{lib/models/
 
 \clearpage
 \subsection{Entity Relationship Diagram}
-Figure~\ref{fig:erd} presents the production Entity Relationship Diagram (ERD) matching the nine live Supabase PostgreSQL tables (\texttt{public} schema) and three Storage buckets created across the project's SQL migrations.
+\figref{fig:erd} presents the production relational Entity Relationship Diagram (ERD) in crow's foot notation matching the nine live Supabase PostgreSQL tables (\texttt{public} schema), \texttt{auth.users}, and three Storage buckets created across the project's SQL migrations, complete with primary keys (PK), foreign keys (FK), and column data types.
 
 \begin{figure}[H]
 \centering
@@ -49,7 +72,7 @@ Figure~\ref{fig:erd} presents the production Entity Relationship Diagram (ERD) m
 \end{figure}
 
 \subsection{Live PostgreSQL Data Dictionary}
-The production Supabase PostgreSQL 17 database (\texttt{ap-southeast-1}) enforces Row Level Security (RLS) across all nine \texttt{public} tables and stores binary evidence in three public Storage buckets, as detailed in Table~\ref{tab:dbtables}.
+The production Supabase PostgreSQL 17 database (\texttt{ap-southeast-1}) enforces Row Level Security (RLS) across all nine \texttt{public} tables and stores binary evidence in three Storage buckets, as detailed in \tabref{tab:dbtables}.
 
 \begin{table}[H]
 \centering
@@ -60,9 +83,9 @@ The production Supabase PostgreSQL 17 database (\texttt{ap-southeast-1}) enforce
 \hline
 \textbf{Table / Bucket} & \textbf{Key Columns / Purpose} & \textbf{Governance / RLS Policy} \\ \hline
 \texttt{profiles} & \texttt{id}, \texttt{email}, \texttt{phone}, \texttt{full\_name}, \texttt{role}, \texttt{avatar\_url} & Self read/update; Admin full read \\ \hline
-\texttt{worker\_profiles} & \texttt{id}, \texttt{skills}, \texttt{locality}, \texttt{cnic}, \texttt{cnic\_doc\_url}, \texttt{verification\_status}, \texttt{rating} & Public read for approved workers; Admin update \\ \hline
+\texttt{worker\_\allowbreak profiles} & \texttt{id}, \texttt{skills}, \texttt{locality}, \texttt{cnic}, \texttt{cnic\_doc\_url}, \texttt{verification\_status}, \texttt{rating} & Public read for approved workers; Admin update \\ \hline
 \texttt{jobs} & \texttt{id}, \texttt{employer\_id}, \texttt{title}, \texttt{category}, \texttt{locality}, \texttt{budget}, \texttt{status} & Household create/manage; Verified workers read \\ \hline
-\texttt{job\_applications} & \texttt{id}, \texttt{job\_id}, \texttt{worker\_id}, \texttt{proposed\_rate}, \texttt{notes}, \texttt{status} & Worker submit; Household accept/reject \\ \hline
+\texttt{job\_\allowbreak applications} & \texttt{id}, \texttt{job\_id}, \texttt{worker\_id}, \texttt{proposed\_rate}, \texttt{notes}, \texttt{status} & Worker submit; Household accept/reject \\ \hline
 \texttt{bookings} & \texttt{id}, \texttt{status}, \texttt{payment\_method}, \texttt{receipt\_url}, \texttt{transaction\_id} & Transacting parties + Admin read/update \\ \hline
 \texttt{reviews} & \texttt{id}, \texttt{booking\_id}, \texttt{rating}, \texttt{punctuality\_rating}, \texttt{behavior\_rating} & Household post after \texttt{completed} booking \\ \hline
 \texttt{disputes} & \texttt{id}, \texttt{booking\_id}, \texttt{category}, \texttt{evidence\_path}, \texttt{admin\_id}, \texttt{status} & Parties file; Admin adjudicate \\ \hline
@@ -73,20 +96,22 @@ Storage Buckets & \texttt{verification-docs}, \texttt{receipts}, \texttt{dispute
 \end{table}
 
 \clearpage
-\section{Process Flow and Representation}
-Figure~\ref{fig:procflow} models the three-swimlane operational workflow across the Household User, HomeEase/Supabase Cloud, and Domestic Worker/Platform Admin---spanning CNIC onboarding, Admin verification gating, XAI/OSM discovery, overlap-checked booking, and P2P escrow settlement.
+\section{Process Flow/Representation}\label{sec:process}
+Following the Object-Oriented modeling approach, \figref{fig:procflow} presents a four-swimlane UML Activity Diagram spanning \textbf{Household (Mobile/Web)}, \textbf{HomeEase System (Supabase \& XAI)}, \textbf{Domestic Worker (App)}, and \textbf{Platform Admin (AdminDesk)}---modeling CNIC onboarding, Admin verification gating, XAI/OSM discovery, overlap-checked booking, P2P escrow settlement, and dispute adjudication.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth,height=0.58\textheight,keepaspectratio]{ProcessFlow.png}
-\caption{HomeEase End-to-End 3-Swimlane Business Process Flow}
+\caption{HomeEase End-to-End 4-Swimlane Activity and Process Flow Diagram}
 \label{fig:procflow}
 \end{figure}
 
 \clearpage
-\section{Behavioral Design Models}
+\section{Design Models}\label{sec:designmodels}
+This section presents the behavioral design models of HomeEase: the internal design-level sequence diagram and the finite state machine diagrams governing critical platform lifecycles.
+
 \subsection{Sequence Diagram}
-Figure~\ref{fig:seq} traces the chronological interaction across Domestic Worker, Household User, Flutter App, Supabase Cloud, and Platform Admin across all three operational phases: CNIC Gate onboarding, XAI discovery with conflict-guarded booking, and P2P escrow release or dispute adjudication.
+\figref{fig:seq} traces the chronological message exchange across Domestic Worker, Platform Admin, Household User, Flutter App, Supabase Cloud, and OSM/Payment channels across all three operational phases: CNIC Gate onboarding, XAI discovery with conflict-guarded booking, and P2P escrow release or dispute adjudication.
 
 \begin{figure}[H]
 \centering
@@ -97,7 +122,7 @@ Figure~\ref{fig:seq} traces the chronological interaction across Domestic Worker
 
 \clearpage
 \subsection{State Transition Diagram}
-Figure~\ref{fig:state} defines the three finite state machines enforced in production: (1) \texttt{worker\_profiles.verification\_status} (\texttt{pending} $\rightarrow$ \texttt{approved} / \texttt{rejected}); (2) \texttt{bookings.status} (\texttt{pending} $\rightarrow$ \texttt{accepted} $\rightarrow$ \texttt{in\_progress} $\rightarrow$ \texttt{payment\_submitted} $\rightarrow$ \texttt{completed}, plus \texttt{cancelled} and \texttt{disputed}); and (3) \texttt{disputes.status} (\texttt{open} $\rightarrow$ \texttt{in\_review} $\rightarrow$ \texttt{resolved} / \texttt{dismissed}).
+\figref{fig:state} defines the three finite state machines enforced in production: (1) \texttt{worker\_profiles.verification\_status} (\texttt{pending} $\rightarrow$ \texttt{approved} / \texttt{rejected}); (2) \texttt{bookings.status} (\texttt{pending} $\rightarrow$ \texttt{accepted} $\rightarrow$ \texttt{in\_progress} $\rightarrow$ \texttt{payment\_submitted} $\rightarrow$ \texttt{completed}, plus \texttt{cancelled} and \texttt{disputed}); and (3) \texttt{disputes.status} (\texttt{open} $\rightarrow$ \texttt{in\_review} $\rightarrow$ \texttt{resolved} / \texttt{dismissed}).
 
 \begin{figure}[H]
 \centering

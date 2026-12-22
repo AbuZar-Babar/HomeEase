@@ -725,7 +725,10 @@ void main() {
       expect(find.text('Receipt Attached'), findsOneWidget);
 
       // 3. Submit manual receipt
-      await tester.tap(find.widgetWithText(HomeEaseButton, 'Submit Payment Receipt'));
+      final submitButton = find.widgetWithText(HomeEaseButton, 'Submit Payment Receipt');
+      await tester.ensureVisible(submitButton);
+      await tester.pumpAndSettle();
+      await tester.tap(submitButton);
       // Wait for internal 300ms submission delay
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
@@ -826,7 +829,13 @@ void main() {
 
       expect(find.text('HomeEase Digital Receipt'), findsOneWidget);
       expect(find.text('PAID • VERIFIED ESCROW'), findsOneWidget);
-      expect(find.text('PKR 3200'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(DigitalReceiptDialog),
+          matching: find.text('PKR 3200'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Rashid Khan (Domestic Cleaner)'), findsOneWidget);
 
       // Dismiss cleanly

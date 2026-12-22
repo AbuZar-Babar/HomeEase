@@ -737,6 +737,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                     ),
                   ),
                   IconButton(
+                    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                     icon: const Icon(Icons.close_rounded, color: HomeEaseTheme.muted),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
@@ -789,6 +790,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                     hintText: '•••••',
                     prefixIcon: const Icon(Icons.pin_rounded, color: Color(0xFF00A859)),
                     suffixIcon: IconButton(
+                      tooltip: _obscureEpPin ? 'Show PIN' : 'Hide PIN',
                       icon: Icon(_obscureEpPin ? Icons.visibility_off_rounded : Icons.visibility_rounded),
                       onPressed: () => setState(() => _obscureEpPin = !_obscureEpPin),
                     ),
@@ -807,7 +809,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF00A859),
+                      backgroundColor: const Color(0xFF087044),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       elevation: 0,
                     ),
@@ -840,6 +842,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                     hintText: '••••',
                     prefixIcon: const Icon(Icons.lock_outline_rounded, color: Color(0xFFFF6600)),
                     suffixIcon: IconButton(
+                      tooltip: _obscureJcPin ? 'Show PIN' : 'Hide PIN',
                       icon: Icon(_obscureJcPin ? Icons.visibility_off_rounded : Icons.visibility_rounded),
                       onPressed: () => setState(() => _obscureJcPin = !_obscureJcPin),
                     ),
@@ -858,7 +861,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFFF6600),
+                      backgroundColor: const Color(0xFF9C420C),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       elevation: 0,
                     ),
@@ -916,7 +919,8 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                           hintText: '123',
                           prefixIcon: const Icon(Icons.security_rounded, color: Color(0xFF635BFF), size: 18),
                           suffixIcon: IconButton(
-                            icon: Icon(_obscureCardCvc ? Icons.visibility_off_rounded : Icons.visibility_rounded),
+                            tooltip: _obscureCardCvc ? 'Show security code' : 'Hide security code',
+                      icon: Icon(_obscureCardCvc ? Icons.visibility_off_rounded : Icons.visibility_rounded),
                             onPressed: () => setState(() => _obscureCardCvc = !_obscureCardCvc),
                           ),
                           errorText: _cvcError,
@@ -937,7 +941,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF635BFF),
+                      backgroundColor: const Color(0xFF4D46AD),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       elevation: 0,
                     ),
@@ -1035,7 +1039,7 @@ class _PaymentGatewaySheetState extends State<PaymentGatewaySheet> {
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: (_codAcknowledged && !_isProcessing) ? HomeEaseTheme.brand : Colors.grey.shade400,
+                      backgroundColor: (_codAcknowledged && !_isProcessing) ? HomeEaseTheme.actionFill : HomeEaseTheme.surfaceHigh,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       elevation: 0,
                     ),
